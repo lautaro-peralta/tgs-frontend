@@ -10,6 +10,7 @@
 import { ApplicationConfig, provideZoneChangeDetection, importProvidersFrom } from '@angular/core';
 import { provideRouter } from '@angular/router';
 import { provideHttpClient, withInterceptors, HttpClient } from '@angular/common/http';
+import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
 import { routes } from './app.routes';
 import { authInterceptor } from './interceptors/auth.interceptor'; // <- Interceptor FUNCIONAL
 
@@ -47,6 +48,9 @@ async function loadEcharts() {
     components.TooltipComponent,
     components.GridComponent,
     components.LegendComponent,
+    components.DataZoomComponent,
+    components.MarkLineComponent,
+    components.MarkPointComponent,
     renderers.CanvasRenderer,
   ]);
 
@@ -79,6 +83,9 @@ export const appConfig: ApplicationConfig = {
 
     // Configuración del router con lazy loading
     provideRouter(routes),
+
+    // Animaciones (el navbar usa @slideIn), cargadas aparte del bundle inicial
+    provideAnimationsAsync(),
 
     // Configuración de HTTP client con interceptor de autenticación
     // IMPORTANTE: HttpClient debe estar disponible antes de TranslateModule
