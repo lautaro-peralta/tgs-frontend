@@ -3,6 +3,10 @@ import { Router, ActivatedRouteSnapshot, RouterStateSnapshot, UrlTree } from '@a
 import { authGuard, guestGuard, roleGuard, inboxGuard } from './auth.guard';
 import { AuthService } from '../services/auth/auth';
 import { Role } from '../models/user/user.model';
+import { firstValueFrom, isObservable, of, Subject } from 'rxjs';
+
+/** Los guards responden al instante o cuando se restauró la sesión. */
+const settle = (result: unknown) => isObservable(result) ? firstValueFrom(result) : result;
 
 describe('Auth Guards', () => {
   let mockAuthService: jasmine.SpyObj<AuthService>;
@@ -16,7 +20,7 @@ describe('Auth Guards', () => {
       'isAuthenticated',
       'currentRoles',
       'refreshIfStale'
-    ]);
+    ], { sessionRestored$: of(undefined) });
 
     mockRouter = jasmine.createSpyObj('Router', ['createUrlTree']);
 
@@ -46,15 +50,16 @@ describe('Auth Guards', () => {
       expect(mockAuthService.isAuthenticated).toHaveBeenCalled();
     });
 
-    it('should deny access for unauthenticated users', () => {
+    it('should deny access for unauthenticated users', async () => {
       mockAuthService.isAuthenticated.and.returnValue(false);
-      mockRouter.createUrlTree.and.returnValue({} as UrlTree);
+      const homeTree = {} as UrlTree;
+      mockRouter.createUrlTree.and.returnValue(homeTree);
 
       const result = TestBed.runInInjectionContext(() =>
         authGuard(mockRoute, mockState)
       );
 
-      expect(result).toBeTruthy();
+      expect(await settle(result)).toBe(homeTree);
       expect(mockRouter.createUrlTree).toHaveBeenCalledWith(['/']);
     });
 
@@ -89,6 +94,40 @@ describe('Auth Guards', () => {
       );
 
       expect(result).toBe(true);
+    });
+  });
+
+  describe('on page reload, before the session is restored', () => {
+    let restored: Subject<void>;
+
+    beforeEach(() => {
+      restored = new Subject<void>();
+      (Object.getOwnPropertyDescriptor(mockAuthService, 'sessionRestored$')!.get as jasmine.Spy).and.returnValue(restored);
+      mockAuthService.isAuthenticated.and.returnValue(false);
+      mockRouter.createUrlTree.and.returnValue({} as UrlTree);
+    });
+
+    it('should wait for the session instead of redirecting', async () => {
+      const result = TestBed.runInInjectionContext(() => authGuard(mockRoute, mockState));
+      const settled = settle(result);
+      expect(mockRouter.createUrlTree).not.toHaveBeenCalled();
+
+      mockAuthService.isAuthenticated.and.returnValue(true);
+      restored.next();
+
+      expect(await settled).toBe(true);
+    });
+
+    it('should check the roles of the restored session', async () => {
+      const result = TestBed.runInInjectionContext(() => roleGuard([Role.ADMIN])(mockRoute, mockState));
+      const settled = settle(result);
+
+      mockAuthService.isAuthenticated.and.returnValue(true);
+      mockAuthService.currentRoles.and.returnValue([Role.USER]);
+      restored.next();
+
+      expect(await settled).not.toBe(true);
+      expect(mockRouter.createUrlTree).toHaveBeenCalledWith(['/']);
     });
   });
 
@@ -174,9 +213,10 @@ describe('Auth Guards', () => {
       expect(mockRouter.createUrlTree).toHaveBeenCalledWith(['/']);
     });
 
-    it('should redirect unauthenticated users to home', () => {
+    it('should redirect unauthenticated users to home', async () => {
       mockAuthService.isAuthenticated.and.returnValue(false);
-      mockRouter.createUrlTree.and.returnValue({} as UrlTree);
+      const homeTree = {} as UrlTree;
+      mockRouter.createUrlTree.and.returnValue(homeTree);
 
       const guard = roleGuard([Role.ADMIN]);
 
@@ -184,7 +224,7 @@ describe('Auth Guards', () => {
         guard(mockRoute, mockState)
       );
 
-      expect(result).toBeTruthy();
+      expect(await settle(result)).toBe(homeTree);
       expect(mockRouter.createUrlTree).toHaveBeenCalledWith(['/']);
     });
 
@@ -240,15 +280,16 @@ describe('Auth Guards', () => {
       expect(result).toBe(true);
     });
 
-    it('should redirect unauthenticated users to login', () => {
+    it('should redirect unauthenticated users to login', async () => {
       mockAuthService.isAuthenticated.and.returnValue(false);
-      mockRouter.createUrlTree.and.returnValue({} as UrlTree);
+      const homeTree = {} as UrlTree;
+      mockRouter.createUrlTree.and.returnValue(homeTree);
 
       const result = TestBed.runInInjectionContext(() =>
         inboxGuard(mockRoute, mockState)
       );
 
-      expect(result).toBeTruthy();
+      expect(await settle(result)).toBe(homeTree);
       expect(mockRouter.createUrlTree).toHaveBeenCalledWith(['/login']);
     });
 
