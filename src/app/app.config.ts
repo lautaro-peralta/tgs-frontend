@@ -13,6 +13,7 @@ import { provideHttpClient, withInterceptors, HttpClient } from '@angular/common
 import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
 import { routes } from './app.routes';
 import { authInterceptor } from './interceptors/auth.interceptor'; // <- Interceptor FUNCIONAL
+import { fullListInterceptor } from './interceptors/full-list.interceptor';
 
 // Módulos para internacionalización
 import { TranslateModule, TranslateLoader } from '@ngx-translate/core';
@@ -91,6 +92,7 @@ export const appConfig: ApplicationConfig = {
     // IMPORTANTE: HttpClient debe estar disponible antes de TranslateModule
     provideHttpClient(
       withInterceptors([
+        fullListInterceptor, // va primero: cada página que pide pasa también por authInterceptor
         authInterceptor, // <- usa el interceptor funcional exportado desde ./interceptors/auth.interceptor
       ])
     ),
