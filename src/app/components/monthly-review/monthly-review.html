@@ -309,12 +309,8 @@
           <!-- Empty state -->
           <ng-template #emptyState>
             <div class="empty-state" *ngIf="!loading()">
-              <h3>{{ (fMonthApplied() || fStatusApplied()) ? 'Sin resultados' : 'No hay revisiones' }}</h3>
-              <p class="muted">
-                {{ (fMonthApplied() || fStatusApplied())
-                ? 'Probá ajustar los filtros'
-                : 'Creá una nueva revisión para comenzar.' }}
-              </p>
+              <h3>{{ 'monthlyReview.emptyTitle' | translate }}</h3>
+              <p class="muted">{{ 'monthlyReview.emptyHint' | translate }}</p>
             </div>
           </ng-template>
         </section>

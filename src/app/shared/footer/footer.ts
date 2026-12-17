@@ -50,8 +50,8 @@ export class FooterComponent {
     {
       title: 'footer.sections.resources',
       links: [
-        { label: 'footer.links.docs', external: 'https://github.com/lautaro-peralta' },
-        { label: 'footer.links.api', external: 'https://github.com/lautaro-peralta' },
+        { label: 'footer.links.docs', external: 'https://github.com/lautaro-peralta/garrsys#readme' },
+        { label: 'footer.links.api', external: 'https://tgs-backend-u5xz.onrender.com/api-docs' },
         { label: 'footer.links.support', path: '/contactanos' },
       ],
     },
@@ -62,7 +62,7 @@ export class FooterComponent {
     {
       name: 'GitHub',
       icon: 'github',
-      url: 'https://github.com/lautaro-peralta',
+      url: 'https://github.com/lautaro-peralta/garrsys',
       ariaLabel: 'footer.social.github',
     },
     {
