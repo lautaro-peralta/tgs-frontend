@@ -436,7 +436,8 @@ export class MonthlyReviewComponent implements OnInit {
 
   /** Anillo con el reparto de revisiones por estado. */
   private buildStatusChart(valores: number[]): EChartsOption {
-    const estados = ['Pendiente', 'En Revisión', 'Completado', 'Aprobado', 'Rechazado'];
+    const estados = ['pending', 'inReview', 'completed', 'approved', 'rejected']
+      .map(estado => this.tr.instant(`monthlyReview.stats.${estado}`));
     const colores = ['#f59e0b', '#3b82f6', '#6b7280', '#4a8d72', '#a94545'];
 
     return {

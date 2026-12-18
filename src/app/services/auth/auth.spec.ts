@@ -396,6 +396,32 @@ describe('AuthService', () => {
       expect(service.isAuthenticated()).toBe(true);
       expect(service.user()).toEqual(mockUser);
     });
+
+    it('should use the refresh token when the access token expired', () => {
+      localStorage.setItem('auth_user', JSON.stringify(mockUser));
+      let restored = false;
+      service.sessionRestored$.subscribe(() => restored = true);
+
+      service.initialize();
+      httpMock.expectOne('/api/users/me').flush(null, { status: 401, statusText: 'Unauthorized' });
+      expect(restored).toBe(false);
+
+      httpMock.expectOne('/api/auth/refresh').flush(mockAuthResponse);
+      expect(service.isAuthenticated()).toBe(true);
+      expect(restored).toBe(true);
+    });
+
+    it('should not try to refresh for a visitor without a session', () => {
+      let restored = false;
+      service.sessionRestored$.subscribe(() => restored = true);
+
+      service.initialize();
+      httpMock.expectOne('/api/users/me').flush(null, { status: 401, statusText: 'Unauthorized' });
+
+      httpMock.expectNone('/api/auth/refresh');
+      expect(service.isAuthenticated()).toBe(false);
+      expect(restored).toBe(true);
+    });
   });
 
   describe('Error Handling', () => {

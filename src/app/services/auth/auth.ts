@@ -11,7 +11,7 @@
 import { Injectable, inject, signal, computed } from '@angular/core';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Router } from '@angular/router';
-import { Observable, BehaviorSubject, throwError, of, timer } from 'rxjs';
+import { Observable, BehaviorSubject, ReplaySubject, throwError, of, timer } from 'rxjs';
 import { tap, catchError, map, take, timeout } from 'rxjs/operators';
 import { Role, User } from '../../models/user/user.model';
 import { LoggerService } from '../logger/logger';
@@ -127,6 +127,10 @@ export class AuthService {
   private userSubject = new BehaviorSubject<User | null>(null);
   public user$ = this.userSubject.asObservable();
   
+  private readonly sessionRestoredSubject = new ReplaySubject<void>(1);
+  /** Emite cuando terminó el intento de restaurar la sesión al cargar, haya o no usuario */
+  readonly sessionRestored$ = this.sessionRestoredSubject.asObservable();
+
   private toast = inject(ToastService);
 
   // ============================================================================
@@ -161,14 +165,20 @@ export class AuthService {
       }
     }
 
-    this.me().subscribe({
+    this.me().pipe(
+      // El access token dura 15 minutos. Si venció pero hubo una sesión,
+      // el refresh token todavía puede recuperarla.
+      catchError(err => storedUser ? this.refresh() : throwError(() => err))
+    ).subscribe({
       next: () => {
         this.scheduleTokenRefresh();
+        this.sessionRestoredSubject.next();
       },
       error: () => {
         // Limpiar localStorage si la sesión no es válida
         localStorage.removeItem('auth_token');
         localStorage.removeItem('auth_user');
+        this.sessionRestoredSubject.next();
       }
     });
   }

@@ -156,6 +156,9 @@ export const authInterceptor: HttpInterceptorFn = (req, next): Observable<HttpEv
           });
         }
 
+        // Se mira antes de refrescar, porque un refresh fallido borra al usuario
+        const hadSession = authService.isAuthenticated() || localStorage.getItem('auth_user') !== null;
+
         // Marcar que estamos refrescando
         isRefreshing = true;
         logger.debug('[AuthInterceptor] Starting token refresh...');
@@ -179,6 +182,9 @@ export const authInterceptor: HttpInterceptorFn = (req, next): Observable<HttpEv
 
             // Rechazar todos los requests pendientes
             rejectPendingRequests(refreshError);
+
+            // Un visitante que nunca inició sesión no tiene nada que cerrar: ni aviso ni redirección
+            if (!hadSession) return throwError(() => refreshError);
 
             // Limpiar sesión y redirigir al login
             logger.debug('[AuthInterceptor] Logging out and redirecting to home');
