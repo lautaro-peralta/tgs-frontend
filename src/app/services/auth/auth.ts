@@ -54,6 +54,7 @@ export class AuthService {
   
   /** Marca temporal del último sync exitoso con el backend */
   private _lastSyncAt = 0;
+  private sessionGeneration = 0;
   
   /** Timer para auto-refresh del token */
   private _refreshTimer?: any;
@@ -216,39 +217,24 @@ export class AuthService {
     );
   }
 
-  /**
-   * Cierra la sesión del usuario
-   * OPTIMIZADO: Limpia el estado local inmediatamente sin esperar al backend
-   */
   logout(): Observable<void> {
-    // ✅ OPTIMIZACIÓN 1: Cancelar el timer de refresh
-    this.cancelTokenRefresh();
-
-    // ✅ OPTIMIZACIÓN 2: Limpiar estado local INMEDIATAMENTE (sin esperar backend)
-    this.clearUser();
-
-    localStorage.removeItem('garrsys.session');
-
-    // ✅ OPTIMIZACIÓN 3: Redirigir inmediatamente
-    this.router.navigate(['/']);
-
-    // ✅ OPTIMIZACIÓN 4: Notificar al backend en segundo plano (con timeout)
-    // Si el backend no responde en 5 segundos, ignorar el error
-    this.http.post<void>(
+    return this.http.post<void>(
       `${API_URL}/api/auth/logout`,
       {},
       { withCredentials: true }
     ).pipe(
-      timeout(5000), // Timeout de 5 segundos
-      catchError(err => {
-        // Ignorar errores del backend - ya limpiamos el estado local
-        this.logger.warn('[AuthService] Logout backend falló o tardó, estado local ya limpiado:', err);
-        return of(undefined as any);
-      })
-    ).subscribe(); // Fire and forget
+      timeout(5000),
+      tap(() => this.endSession()),
+      map(() => undefined)
+    );
+  }
 
-    // Retornar observable completado inmediatamente
-    return of(undefined as any);
+  endSession(redirect = true): void {
+    this.sessionGeneration++;
+    this.cancelTokenRefresh();
+    this.clearUser();
+    localStorage.removeItem('garrsys.session');
+    if (redirect) void this.router.navigate(['/']);
   }
 
   /**
@@ -256,6 +242,7 @@ export class AuthService {
    * NOTA: Este método es llamado automáticamente por el interceptor
    */
   refresh(): Observable<User> {
+    const generation = this.sessionGeneration;
     return this.http.post<AuthResponse>(
       `${API_URL}/api/auth/refresh`,
       {},
@@ -263,14 +250,17 @@ export class AuthService {
     ).pipe(
       map(response => response.data),
       tap(user => {
+        if (generation !== this.sessionGeneration) return;
         this.setUser(user);
         this.dismissSessionWarning();
         this.scheduleTokenRefresh();
       }),
       catchError(err => {
         this.logger.error('[AuthService] Refresh failed:', err);
-        this.clearUser();
-        this.cancelTokenRefresh();
+        if (generation === this.sessionGeneration && err.status === 401) {
+          this.clearUser();
+          this.cancelTokenRefresh();
+        }
         return throwError(() => err);
       })
     );
@@ -290,12 +280,15 @@ export class AuthService {
    * Obtiene el usuario actual desde el servidor
    */
   me(): Observable<User> {
+    const generation = this.sessionGeneration;
     return this.http.get<AuthResponse>(
       `${API_URL}/api/users/me`,
       { withCredentials: true }
     ).pipe(
       map(response => response.data),
-      tap(user => this.setUser(user)),
+      tap(user => {
+        if (generation === this.sessionGeneration) this.setUser(user);
+      }),
       catchError(this.handleError.bind(this))
     );
   }

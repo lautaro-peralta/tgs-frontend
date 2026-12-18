@@ -314,6 +314,10 @@
       "emailOrUsername": "you@email.com or your_username",
       "password": "••••••••"
     },
+    "logoutError": {
+      "title": "Could not sign out",
+      "message": "The server did not confirm sign-out. Try again when your connection is restored."
+    },
     "forgotPassword": {
       "title": "Forgot your password?",
       "subtitle": "Enter your email and we'll send you a link to reset your password",
@@ -322,14 +326,15 @@
       "sending": "Sending...",
       "sendButton": "Send link",
       "backButton": "Back",
-      "successTitle": "Email sent",
-      "successMessage": "We've sent a reset link to your email",
-      "checkEmail": "Check your inbox and click the link",
+      "successTitle": "Check your email",
+      "successMessage": "If the email belongs to a verified account, you’ll receive a password reset link.",
+      "checkEmail": "The link expires in 30 minutes.",
       "tryAgain": "Try again",
       "errors": {
+        "unavailable": "Email recovery is unavailable. Contact us for help.",
         "enterEmail": "Please enter your email",
         "sendFailed": "Error sending email",
-        "cooldown": "Please wait 5 minutes before requesting another reset",
+        "cooldown": "Too many requests. Wait a few minutes and try again.",
         "requestFailed": "Error processing request"
       }
     },
@@ -347,7 +352,7 @@
       "uppercase": "At least one uppercase letter (A-Z)",
       "lowercase": "At least one lowercase letter (a-z)",
       "number": "At least one number (0-9)",
-      "special": "At least one special character (@$!%*?&)",
+      "special": "At least one special character, such as @, # or !",
       "processing": "Processing...",
       "resetButton": "Reset password",
       "successTitle": "Password reset",
@@ -362,13 +367,13 @@
         "linkInvalid": "This link is invalid",
         "validationFailed": "Error validating link",
         "passwordsMismatch": "Passwords do not match",
-        "minLengthError": "Password must be at least 8 characters",
+        "minLengthError": "Your password must contain 8 to 128 characters",
         "uppercaseError": "Password must contain at least one uppercase letter",
         "lowercaseError": "Password must contain at least one lowercase letter",
         "numberError": "Password must contain at least one number",
-        "specialError": "Password must contain at least one special character (@$!%*?&)",
+        "specialError": "Your password must include a special character",
         "resetFailed": "Error resetting password",
-        "requestNew": "The link has expired. Please request a new one.",
+        "requestNew": "This link has expired or is no longer valid. Request a new one.",
         "requestFailed": "We couldn't process your request. Please try again."
       }
     },
@@ -402,7 +407,7 @@
       "uppercase": "At least one uppercase letter (A-Z)",
       "lowercase": "At least one lowercase letter (a-z)",
       "number": "At least one number (0-9)",
-      "special": "At least one special character (@$!%*?&)"
+      "special": "At least one special character, such as @, # or !"
     }
   },
   "credential": {
@@ -488,7 +493,7 @@
     "ariaAuth": "Authentication",
     "ariaAuthMobile": "Authentication options",
     "ariaBranding": "Branding",
-    "accountHelp": "Help with your account"
+    "accountHelp": "Forgot your password?"
   },
   "common": {
     "close": "Close",

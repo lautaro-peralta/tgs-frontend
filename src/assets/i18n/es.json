@@ -332,6 +332,10 @@
       "emailOrUsername": "tu@email.com o tu_usuario",
       "password": "••••••••"
     },
+    "logoutError": {
+      "title": "No se pudo cerrar sesión",
+      "message": "No recibimos confirmación del servidor. Volvé a intentar cuando se restablezca la conexión."
+    },
     "forgotPassword": {
       "title": "¿Olvidaste tu contraseña?",
       "subtitle": "Ingresá tu email y te enviaremos un enlace para restablecer tu contraseña",
@@ -340,14 +344,15 @@
       "sending": "Enviando...",
       "sendButton": "Enviar enlace",
       "backButton": "Volver",
-      "successTitle": "Email enviado",
-      "successMessage": "Te enviamos un enlace de restablecimiento a tu correo",
-      "checkEmail": "Revisá tu bandeja de entrada y hacé clic en el enlace",
+      "successTitle": "Revisá tu correo",
+      "successMessage": "Si el correo corresponde a una cuenta verificada, vas a recibir un enlace para restablecer tu contraseña.",
+      "checkEmail": "El enlace vence en 30 minutos.",
       "tryAgain": "Intentar nuevamente",
       "errors": {
+        "unavailable": "La recuperación por correo no está disponible. Contactanos para obtener ayuda.",
         "enterEmail": "Por favor ingresa tu email",
         "sendFailed": "Error al enviar el email",
-        "cooldown": "Por favor espera 5 minutos antes de solicitar otro restablecimiento",
+        "cooldown": "Hubo demasiadas solicitudes. Esperá unos minutos y volvé a intentar.",
         "requestFailed": "Error al procesar la solicitud"
       }
     },
@@ -365,7 +370,7 @@
       "uppercase": "Al menos una mayúscula (A-Z)",
       "lowercase": "Al menos una minúscula (a-z)",
       "number": "Al menos un número (0-9)",
-      "special": "Al menos un carácter especial (@$!%*?&)",
+      "special": "Al menos un carácter especial, como @, # o !",
       "processing": "Procesando...",
       "resetButton": "Restablecer contraseña",
       "successTitle": "Contraseña restablecida",
@@ -380,13 +385,13 @@
         "linkInvalid": "Este enlace es inválido",
         "validationFailed": "Error al validar el enlace",
         "passwordsMismatch": "Las contraseñas no coinciden",
-        "minLengthError": "La contraseña debe tener al menos 8 caracteres",
+        "minLengthError": "La contraseña debe tener entre 8 y 128 caracteres",
         "uppercaseError": "La contraseña debe contener al menos una mayúscula",
         "lowercaseError": "La contraseña debe contener al menos una minúscula",
         "numberError": "La contraseña debe contener al menos un número",
-        "specialError": "La contraseña debe contener al menos un carácter especial (@$!%*?&)",
+        "specialError": "La contraseña debe contener un carácter especial",
         "resetFailed": "Error al restablecer la contraseña",
-        "requestNew": "El enlace ha expirado. Por favor solicita uno nuevo.",
+        "requestNew": "El enlace venció o ya no es válido. Solicitá uno nuevo.",
         "requestFailed": "No pudimos procesar tu solicitud. Intentá de nuevo."
       }
     },
@@ -420,7 +425,7 @@
       "uppercase": "Al menos una mayúscula (A-Z)",
       "lowercase": "Al menos una minúscula (a-z)",
       "number": "Al menos un número (0-9)",
-      "special": "Al menos un carácter especial (@$!%*?&)"
+      "special": "Al menos un carácter especial, como @, # o !"
     }
   },
   "home": {
@@ -503,7 +508,7 @@
     "ariaAuth": "Autenticación",
     "ariaAuthMobile": "Opciones de autenticación",
     "ariaBranding": "Marca",
-    "accountHelp": "Ayuda con tu cuenta"
+    "accountHelp": "¿Olvidaste tu contraseña?"
   },
   "common": {
     "close": "Cerrar",

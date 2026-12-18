@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { HttpClient, provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { of, throwError } from 'rxjs';
+import { throwError } from 'rxjs';
 import { authInterceptor } from './auth.interceptor';
 import { AuthService } from '../services/auth/auth';
 import { NavigationStateService } from '../services/ui/navigation-state';
@@ -13,12 +13,11 @@ describe('authInterceptor', () => {
 
   beforeEach(() => {
     auth = jasmine.createSpyObj<AuthService>('AuthService', [
-      'isAuthenticated', 'hasSessionHint', 'refresh', 'notifySessionExpired', 'logout',
+      'isAuthenticated', 'hasSessionHint', 'refresh', 'notifySessionExpired', 'endSession',
     ]);
     auth.isAuthenticated.and.returnValue(false);
     auth.hasSessionHint.and.returnValue(false);
-    auth.refresh.and.returnValue(throwError(() => new Error('no refresh token')));
-    auth.logout.and.returnValue(of(undefined));
+    auth.refresh.and.returnValue(throwError(() => ({ status: 401 })));
 
     TestBed.configureTestingModule({
       providers: [
@@ -42,20 +41,20 @@ describe('authInterceptor', () => {
   it('leaves a visitor who never logged in where they are', () => {
     expect(requestAnswered401()).toHaveBeenCalled();
     expect(auth.notifySessionExpired).not.toHaveBeenCalled();
-    expect(auth.logout).not.toHaveBeenCalled();
+    expect(auth.endSession).not.toHaveBeenCalled();
   });
 
   it('tells a logged-in user that the session ended', () => {
     auth.isAuthenticated.and.returnValue(true);
     expect(requestAnswered401()).toHaveBeenCalled();
     expect(auth.notifySessionExpired).toHaveBeenCalled();
-    expect(auth.logout).toHaveBeenCalled();
+    expect(auth.endSession).toHaveBeenCalled();
   });
 
   it('tells a returning user whose stored session could not be restored', () => {
     auth.hasSessionHint.and.returnValue(true);
     requestAnswered401();
     expect(auth.notifySessionExpired).toHaveBeenCalled();
-    expect(auth.logout).toHaveBeenCalled();
+    expect(auth.endSession).toHaveBeenCalled();
   });
 });

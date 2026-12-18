@@ -221,6 +221,20 @@ describe('AuthService', () => {
       const req = httpMock.expectOne('/api/auth/logout');
       req.flush({ success: true });
     });
+
+    it('preserves the session when the API cannot confirm logout', () => {
+      localStorage.setItem('garrsys.session', '1');
+      const onError = jasmine.createSpy('onError');
+      service.logout().subscribe({ error: onError });
+
+      httpMock.expectOne('/api/auth/logout').flush(null, {
+        status: 503, statusText: 'Service unavailable',
+      });
+
+      expect(onError).toHaveBeenCalled();
+      expect(service.hasSessionHint()).toBeTrue();
+      expect(router.navigate).not.toHaveBeenCalled();
+    });
   });
 
   describe('Role Checks', () => {
