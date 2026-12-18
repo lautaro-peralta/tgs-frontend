@@ -1,0 +1,6 @@
+Sora Variable, Inter Variable and JetBrains Mono Variable are the Latin
+WOFF2 distributions from Fontsource. See the adjacent SIL OFL texts.
+
+Material Symbols Outlined is a static instance of Google's variable font,
+distributed by the material-symbols package (0.51.0) under Apache-2.0.
+The instance fixes the axes at FILL 0, GRAD 0, optical size 24 and weight 500.

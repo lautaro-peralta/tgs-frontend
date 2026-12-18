@@ -358,28 +358,9 @@ export class EmailVerificationComponent implements OnInit {
 
       logger.debug('[EmailVerification] ✅ Email verificado en el backend');
 
-      // 2️⃣ Obtener email del usuario para notificar a la pestaña original
-      let userEmail = verifyRes?.email || verifyRes?.data?.email;
-
-      // Si no viene en la respuesta, intentar obtenerlo de pendingAuth
-      if (!userEmail) {
-        const raw = localStorage.getItem('pendingAuth');
-        if (raw) {
-          try {
-            const { email } = JSON.parse(raw);
-            userEmail = email;
-          } catch (e) {
-            logger.warn('[EmailVerification] No se pudo obtener email de pendingAuth');
-          }
-        }
-      }
-
-      // 3️⃣ Notificar a la pestaña original que el email fue verificado
+      const userEmail = verifyRes?.email || verifyRes?.data?.email;
       if (userEmail) {
-        logger.debug('[EmailVerification] Notificando a otras pestañas que el email fue verificado:', userEmail);
         this.syncService.notifyEmailVerified(userEmail);
-      } else {
-        logger.warn('[EmailVerification] No se pudo obtener el email para notificar');
       }
 
       // 4️⃣ Mostrar mensaje de éxito (sin auto-login ni redirección)
@@ -400,15 +381,6 @@ export class EmailVerificationComponent implements OnInit {
 
       if (alreadyVerified) {
         logger.debug('[EmailVerification] Email ya verificado - tratando como éxito');
-
-        // Intentar obtener email de pendingAuth para notificar
-        const raw = localStorage.getItem('pendingAuth');
-        if (raw) {
-          try {
-            const { email } = JSON.parse(raw);
-            this.syncService.notifyEmailVerified(email);
-          } catch {}
-        }
 
         this.state.set('ok');
         return;

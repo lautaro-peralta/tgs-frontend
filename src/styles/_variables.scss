@@ -324,3 +324,40 @@ $breakpoint-2xl: 1536px;
     clear: both;
   }
 }
+
+
+@mixin info-page {
+  :host {
+    --focus: rgba(195, 164, 98, .22);
+  }
+
+  .glass {
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+  }
+
+  .hero {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: var(--sp-3);
+    padding: var(--panel-padding);
+  }
+
+  .hero__head h1 {
+    margin: 0 0 var(--sp-2);
+  }
+
+  .lead {
+    max-width: 65ch;
+    margin: 0;
+    color: var(--muted);
+  }
+
+  .crumb {
+    color: var(--muted);
+    font-size: .875rem;
+  }
+}

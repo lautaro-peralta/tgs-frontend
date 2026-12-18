@@ -7,7 +7,8 @@
     <aside class="stats-panel" *ngIf="!isAuthority() || isAdmin()">
       <!-- Botón para expandir/colapsar gráficos (solo móvil) -->
       <button class="btn btn-primary mobile-charts-toggle" type="button" (click)="toggleCharts()">
-        {{ chartsExpanded() ? '📊 Ocultar Gráficos' : '📊 Ver Gráficos y Estadísticas' }}
+        <span class="material-symbols-outlined" aria-hidden="true">bar_chart</span>
+        {{ (chartsExpanded() ? 'sales.toggle.hideCharts' : 'sales.toggle.showCharts') | translate }}
       </button>
 
       <div class="glass-dark card" [class.charts-collapsed]="!chartsExpanded()">
@@ -22,7 +23,7 @@
         <!-- KPIs principales -->
         <div class="stats-grid">
           <div class="stat-card">
-            <div class="stat-icon">💰</div>
+            <div class="stat-icon"><span class="material-symbols-outlined icon-sm" aria-hidden="true">payments</span></div>
             <div class="stat-content">
               <span class="stat-label">{{ 'sales.stats.totalRevenue' | translate : {} : 'Ingresos Totales' }}</span>
               <span class="stat-value">{{ stats()!.totalRevenue | currency:'ARS' }}</span>
@@ -50,7 +51,7 @@
         <div class="charts-grid">
           <!-- Ventas por Mes -->
           <div class="chart-card">
-            <h3 class="chart-title">📈 {{ 'sales.stats.salesByMonth' | translate : {} : 'Ventas por Mes' }}</h3>
+            <h3 class="chart-title"><span class="material-symbols-outlined icon-sm" aria-hidden="true">show_chart</span> {{ 'sales.stats.salesByMonth' | translate : {} : 'Ventas por Mes' }}</h3>
             @if (salesChartOptions()) {
             <div echarts [options]="salesChartOptions()!" [theme]="'dark'" class="chart-container chart-box"></div>
             }
@@ -66,7 +67,7 @@
 
           <!-- Ventas por Distribuidor (solo para Admin y Authority) -->
           <div class="chart-card span-full" *ngIf="isAdmin() || isAuthority()">
-            <h3 class="chart-title">🚚 {{ 'sales.stats.salesByDistributor' | translate : {} : 'Ventas por Distribuidor'
+            <h3 class="chart-title"><span class="material-symbols-outlined icon-sm" aria-hidden="true">local_shipping</span> {{ 'sales.stats.salesByDistributor' | translate : {} : 'Ventas por Distribuidor'
               }}</h3>
             @if (distributorsChartOptions()) {
             <div echarts [options]="distributorsChartOptions()!" [theme]="'dark'" class="chart-container chart-box"></div>

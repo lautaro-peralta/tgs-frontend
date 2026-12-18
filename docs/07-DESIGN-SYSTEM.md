@@ -40,7 +40,7 @@ La escala tipográfica usa `clamp()` para adaptarse fluidamente al viewport sin 
 | `--h2` | `clamp(22px, 2.4vw, 28px)` | Subtítulos de sección |
 | `--h3` | `clamp(18px, 2vw, 22px)` | Encabezados de componente |
 
-El sistema define 3 roles tipográficos, cada uno con su propio token de fuente en `:root` (`src/styles.scss`), cargados vía Google Fonts CSS2 desde `src/index.html`:
+El sistema define 3 roles tipográficos, cada uno con su propio token de fuente en `:root` (`src/styles.scss`), servidos desde `src/assets/fonts` y declarados con `@font-face`:
 
 | Token | Fuente | Pesos | Uso |
 |-------|--------|-------|-----|
@@ -62,6 +62,11 @@ Sistema de escala de 8pt con un slot adicional en 4px para micro-espacios:
 | `--sp-4` | `16px` |
 | `--sp-5` | `24px` |
 | `--sp-6` | `32px` |
+
+Las páginas comparten el margen lateral de `.app-main` (`--page-gutter`),
+el espacio entre secciones (`--section-gap`) y el relleno de panel
+(`--panel-padding`). Los botones usan variantes planas con foco visible.
+Las pantallas de gestión comparten controles y superficies desde `styles/_crud.scss`.
 
 ### Navbar
 

@@ -13,8 +13,8 @@ $gold-border: rgba(195, 164, 98, .35);
 $shadow-card: 0 10px 28px rgba(0, 0, 0, .45), inset 0 1px 0 rgba(255, 255, 255, .06);
 $shadow-input: inset 0 1px 0 rgba(255, 255, 255, .06), 0 0 0 0 rgba(195, 164, 98, 0);
 $shadow-input-focus: inset 0 1px 0 rgba(255, 255, 255, .08), 0 0 0 3px rgba(195, 164, 98, .18);
-$shadow-btn: 0 6px 16px rgba(195, 164, 98, .22), inset 0 1px 0 rgba(255, 255, 255, .10);
-$shadow-btn-hover: 0 10px 22px rgba(195, 164, 98, .30);
+$shadow-btn: none;
+$shadow-btn-hover: none;
 
 @mixin glass($bg, $border: $glass-border-strong, $blur: 16px, $sat: 120%) {
   background: $bg;
@@ -29,9 +29,7 @@ $shadow-btn-hover: 0 10px 22px rgba(195, 164, 98, .30);
 }
 
 @mixin button-grad {
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, .10), rgba(0, 0, 0, .18)),
-    linear-gradient(180deg, var(--accent), var(--accent-700));
+  background: var(--accent);
 }
 
 /* ================================ */
@@ -39,10 +37,7 @@ $shadow-btn-hover: 0 10px 22px rgba(195, 164, 98, .30);
 .account {
   display: flex;
   flex-direction: column;
-  gap: var(--sp-6, 2rem);
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 2rem;
+  gap: var(--section-gap);
 }
 
 .account>header {
@@ -298,100 +293,13 @@ form.profile-form {
 /* ================================ */
 
 .credential-card {
-  max-width: 850px;
-  margin: 1rem auto;
-  @include glass(rgba(12, 14, 18, 0.85), rgba(195, 164, 98, 0.5), 28px, 150%);
-  border-radius: 20px;
-  box-shadow:
-    0 30px 80px rgba(0, 0, 0, 0.8),
-    0 0 0 2px rgba(195, 164, 98, 0.4),
-    inset 0 2px 0 rgba(255, 255, 255, 0.12),
-    inset 0 -2px 0 rgba(0, 0, 0, 0.6);
+  width: min(100%, 850px);
+  margin-inline: auto;
+  background: var(--bg-elev);
+  border: 1px solid var(--accent-900);
+  border-radius: var(--radius);
   overflow: hidden;
   position: relative;
-  animation: fadeInScale 0.7s cubic-bezier(0.4, 0, 0.2, 1);
-
-  // Efecto de brillo profesional con múltiples capas
-  &::before {
-    content: '';
-    position: absolute;
-    top: -50%;
-    left: -150%;
-    width: 80%;
-    height: 200%;
-    background: linear-gradient(
-      110deg,
-      transparent 0%,
-      transparent 35%,
-      rgba(195, 164, 98, 0.03) 40%,
-      rgba(195, 164, 98, 0.15) 48%,
-      rgba(255, 215, 120, 0.25) 50%,
-      rgba(195, 164, 98, 0.15) 52%,
-      rgba(195, 164, 98, 0.03) 60%,
-      transparent 65%,
-      transparent 100%
-    );
-    filter: blur(8px);
-    animation: shine 6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
-    pointer-events: none;
-    z-index: 10;
-    transform: skewX(-15deg);
-  }
-
-  // Segunda capa de brillo más sutil
-  &::after {
-    content: '';
-    position: absolute;
-    top: -50%;
-    left: -150%;
-    width: 60%;
-    height: 200%;
-    background: linear-gradient(
-      100deg,
-      transparent 0%,
-      transparent 40%,
-      rgba(255, 240, 180, 0.1) 48%,
-      rgba(255, 240, 180, 0.2) 50%,
-      rgba(255, 240, 180, 0.1) 52%,
-      transparent 60%,
-      transparent 100%
-    );
-    filter: blur(12px);
-    animation: shine 6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
-    animation-delay: 0.3s;
-    pointer-events: none;
-    z-index: 9;
-    transform: skewX(-20deg);
-  }
-
-  @keyframes fadeInScale {
-    from {
-      opacity: 0;
-      transform: translateY(30px) scale(0.96);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0) scale(1);
-    }
-  }
-
-  @keyframes shine {
-    0% {
-      left: -150%;
-      opacity: 0;
-    }
-    10% {
-      opacity: 1;
-    }
-    30% {
-      left: 150%;
-      opacity: 0.8;
-    }
-    100% {
-      left: 150%;
-      opacity: 0;
-    }
-  }
 }
 
 /* Header del carnet - Más elegante */

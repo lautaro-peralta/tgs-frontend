@@ -238,6 +238,11 @@ export class SaleComponent implements OnInit {
     this.loading.set(true);
     this.error.set(null);
 
+    if (!this.canCreate()) {
+      this.loadSales();
+      return;
+    }
+
     forkJoin({
       prods: this.prodSrv.getAllProducts(),
       clis: this.cliSrv.getAllClients(),

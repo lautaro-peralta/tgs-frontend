@@ -415,35 +415,35 @@
   },
   "home": {
     "welcome": "Bienvenido/a,",
-    "tagline": "La plataforma que lleva tu negocio al siguiente nivel",
+    "tagline": "Gestión de ventas, inventario y distribución",
     "pill": "GarrSYS en pocas palabras",
     "intro": {
-      "title": "Todo en un mismo lugar",
-      "lead": "Centralizá productos, clientes, ventas y zonas con una interfaz clara. Menos pasos, menos fricción y más foco en lo importante: tu negocio.",
+      "title": "Qué podés hacer en GarrSYS",
+      "lead": "La demo académica combina un catálogo, una tienda y herramientas de gestión para distintos roles.",
       "cards": {
         "1": {
-          "title": "Gestión simplificada",
-          "detail": "Unificá productos, clientes y ventas en una sola interfaz, con flujos claros y métricas accionables."
+          "title": "Productos e inventario",
+          "detail": "Consultá el catálogo, filtrá productos y administrá el stock según tus permisos."
         },
         "2": {
-          "title": "Rendimiento y claridad",
-          "detail": "Pantallas ágiles, estados bien definidos y filtros que ayudan a decidir más rápido y mejor."
+          "title": "Tienda y compras",
+          "detail": "Armá un carrito y consultá el historial de pedidos de prueba."
         },
         "3": {
-          "title": "Listo para escalar",
-          "detail": "Organizá zonas, autoridades y decisiones con controles que crecen con tu operación."
+          "title": "Zonas y distribuidores",
+          "detail": "Revisá cómo se organiza la distribución por zonas y qué productos ofrece cada distribuidor."
         },
         "4": {
-          "title": "Reportes en tiempo real",
-          "detail": "Visualizá KPIs y tendencias al instante para detectar oportunidades y anticipar desvíos."
+          "title": "Ventas y previsiones",
+          "detail": "Consultá ingresos, ventas por período y proyecciones en las revisiones mensuales."
         },
         "5": {
-          "title": "Seguridad y roles",
-          "detail": "Definí permisos por área o función para cuidar la información y ordenar el trabajo."
+          "title": "Cuentas y roles",
+          "detail": "Solicitá un rol y seguí el estado de la solicitud desde tu bandeja de entrada."
         },
         "6": {
-          "title": "Integraciones y API",
-          "detail": "Conectá tus sistemas, importá datos y automatizá procesos sin fricción."
+          "title": "API y documentación",
+          "detail": "La documentación del proyecto explica cómo levantar el sistema y consultar los endpoints desde Swagger."
         }
       },
       "cta": "Ver resumen completo"
@@ -492,7 +492,8 @@
     },
     "ariaAuth": "Autenticación",
     "ariaAuthMobile": "Opciones de autenticación",
-    "ariaBranding": "Marca"
+    "ariaBranding": "Marca",
+    "accountHelp": "Ayuda con tu cuenta"
   },
   "common": {
     "close": "Cerrar",
@@ -722,6 +723,8 @@
     },
     "noProductsAvailable": "No hay productos disponibles",
     "toggle": {
+      "showCharts": "Mostrar gráficos",
+      "hideCharts": "Ocultar gráficos",
       "close": "Cerrar",
       "new": "Nueva Venta"
     },
@@ -1973,8 +1976,8 @@
   },
   "about": {
     "title": "Sobre nosotros",
-    "lead": "Somos un equipo apasionado por crear soluciones eficientes y escalables.",
-    "mission": "Impulsamos a equipos a trabajar con claridad, foco y simplicidad.",
+    "lead": "GarrSYS es un proyecto de Desarrollo de Software de UTN Rosario.",
+    "mission": "Simula la gestión de productos, inventario, ventas y distribución en un escenario ficticio.",
     "sections": {
       "missionTitle": "Nuestra Misión",
       "valuesTitle": "Nuestros Valores",
@@ -2016,43 +2019,17 @@
   },
   "contact": {
     "title": "Contacto",
-    "lead": "Estamos aquí para ayudarte. Comunicate por cualquiera de nuestros canales.",
+    "lead": "Escribile al equipo de GarrSYS por consultas sobre el proyecto, privacidad o seguridad.",
     "sections": {
-      "channels": "Canales Principales",
-      "hours": "Horarios de Atención",
-      "location": "Ubicación",
+      "channels": "Correo del proyecto",
       "usefulLinksTitle": "Enlaces Útiles",
       "usefulLinksLead": "Acceso rápido a documentación y recursos"
     },
     "channels": {
       "email": {
         "label": "Email",
-        "value": "thegarrisonsystem@gmail.com",
-        "hint": "Respondemos en ~24 hs hábiles"
-      },
-      "phone": {
-        "label": "Teléfono",
-        "value": "+54 341 555-1234",
-        "hint": "Lun a Vie · 09-18 h"
-      },
-      "whatsapp": {
-        "label": "WhatsApp",
-        "value": "+54 9 341 555-1234",
-        "hint": "Respuesta rápida"
+        "value": "thegarrisonsystem@gmail.com"
       }
-    },
-    "hours": {
-      "support": {
-        "label": "Soporte",
-        "value": "Lun a Vie · 09:00-18:00"
-      },
-      "commercial": {
-        "label": "Comercial",
-        "value": "Lun a Vie · 10:00-17:00"
-      }
-    },
-    "location": {
-      "address": "Zeballos 1341, S2000 Rosario, Santa Fe, Argentina"
     },
     "links": {
       "github": {
@@ -2064,16 +2041,7 @@
         "label": "UTN Rosario",
         "value": "frro.utn.edu.ar",
         "hint": "Facultad Regional Rosario"
-      },
-      "techSupport": {
-        "label": "Soporte Técnico",
-        "value": "thegarrisonsystem@gmail.com",
-        "hint": "Contacto directo por email"
       }
-    },
-    "mapsIconAlt": "Icono de Google Maps",
-    "actions": {
-      "viewOnMaps": "Ver en Google Maps"
     }
   },
   "faqs": {
@@ -2082,19 +2050,19 @@
     "items": {
       "howToStart": {
         "q": "¿Cómo comienzo?",
-        "a": "Creá tu cuenta o iniciá sesión. Luego cargá productos y clientes desde Gestión."
+        "a": "Iniciá sesión con la cuenta de prueba indicada en la guía del proyecto o creá una cuenta con datos destinados a la evaluación."
       },
       "exportData": {
-        "q": "¿Puedo exportar datos?",
-        "a": "Sí, las vistas principales permiten exportar listados para informes y auditorías."
+        "q": "¿Qué datos puedo usar?",
+        "a": "Usá datos ficticios. Las ventas son simuladas y no hay cobros o envíos reales."
       },
       "managePermissions": {
-        "q": "¿Cómo manejo permisos?",
-        "a": "Definí roles por áreas (ventas, administración, etc.) y asigná accesos selectivos."
+        "q": "¿Cómo se asignan los permisos?",
+        "a": "Solicitá un rol desde tu cuenta. Un administrador revisa la solicitud y el rol asignado habilita las pantallas correspondientes."
       },
       "systemIntegration": {
-        "q": "¿Se integra con otros sistemas?",
-        "a": "Ofrecemos API e importadores para conectar tu stack actual."
+        "q": "¿Dónde está documentada la API?",
+        "a": "El enlace API del pie de página lleva a la documentación Swagger."
       }
     }
   },
@@ -2109,7 +2077,7 @@
       "name": "Universidad Tecnológica Nacional - Facultad Regional Rosario"
     },
     "sections": {
-      "company": "Empresa",
+      "company": "Proyecto",
       "legal": "Legal",
       "resources": "Recursos"
     },
@@ -2133,77 +2101,57 @@
   "legal": {
     "backHome": "Volver al inicio",
     "lastUpdated": "Última actualización",
-    "lastUpdatedDate": "Noviembre 2025",
-    "questions": "¿Tenés dudas sobre estos términos?",
+    "lastUpdatedDate": "17 de diciembre de 2026",
+    "questions": "¿Tenés preguntas o querés ejercer un derecho sobre tus datos?",
     "contactUs": "Contactanos",
     "cookieBanner": {
-      "message": "By order of the Peaky Blinders: este sitio usa solo las cookies necesarias para funcionar (sesión, idioma, carrito). Acepta, rechaza o lee el trato completo.",
-      "accept": "Aceptar",
-      "decline": "Rechazar",
+      "message": "GarrSYS usa cookies de sesión y almacenamiento local para funciones como el idioma y el carrito. Consultá qué datos guarda tu navegador.",
+      "accept": "Entendido",
       "moreInfo": "Más información"
     },
     "terms": {
       "title": "Términos y Condiciones",
       "sections": {
         "acceptance": {
-          "title": "1. Aceptación de los Términos",
+          "title": "Alcance de la demostración",
           "content": [
-            "Al acceder y utilizar GarrSYS, aceptás estar sujeto a estos Términos y Condiciones. Si no estás de acuerdo con alguna parte de estos términos, no debés utilizar nuestro sistema.",
-            "GarrSYS es una plataforma de gestión empresarial diseñada para facilitar la administración de productos, ventas, socios comerciales y operaciones relacionadas."
+            "GarrSYS es un proyecto académico desarrollado para la materia Desarrollo de Software de UTN Rosario. El catálogo, las ventas y los hechos narrativos forman parte de una simulación. Esta demo no procesa pagos ni despacha productos."
           ]
         },
         "usage": {
-          "title": "2. Uso del Sistema",
+          "title": "Uso autorizado",
           "content": [
-            "El sistema GarrSYS está destinado exclusivamente para uso interno de la organización y sus miembros autorizados. Te comprometés a:"
-          ],
-          "list": [
-            "Utilizar el sistema de manera responsable y conforme a la ley",
-            "Mantener la confidencialidad de tus credenciales de acceso",
-            "No intentar acceder a áreas del sistema para las que no tenés autorización",
-            "No compartir información sensible fuera de la plataforma",
-            "Reportar cualquier actividad sospechosa o vulnerabilidad de seguridad"
+            "Usá datos de prueba. Evitá ingresar documentos, domicilios, teléfonos reales o información de otras personas. Para realizar pruebas de seguridad, acordá el alcance y el entorno con el equipo del proyecto."
           ]
         },
         "roles": {
-          "title": "3. Roles y Permisos",
+          "title": "Cuentas y permisos",
           "content": [
-            "GarrSYS implementa un sistema de roles con diferentes niveles de acceso:"
-          ],
-          "list": [
-            "ADMIN: Acceso completo al sistema, gestión de usuarios y configuración",
-            "DISTRIBUTOR: Gestión de productos, inventario y operaciones comerciales",
-            "PARTNER: Acceso a información relevante y funcionalidades específicas",
-            "CLANDESTINE: Operaciones especiales con permisos limitados",
-            "SHELBY: Supervisión y aprobación de decisiones estratégicas"
+            "Las acciones disponibles dependen de los roles asignados en el servidor. Las cuentas de evaluación se entregan para los fines y el entorno acordados."
           ]
         },
         "responsibilities": {
-          "title": "4. Responsabilidades del Usuario",
+          "title": "Incidentes y consultas",
           "content": [
-            "Como usuario de GarrSYS, sos responsable de todas las actividades realizadas bajo tu cuenta. Debés notificar inmediatamente cualquier uso no autorizado de tu cuenta.",
-            "La información ingresada al sistema debe ser precisa y actualizada. Los datos incorrectos pueden afectar la operación del negocio."
+            "Si detectás un incidente, escribí al contacto publicado en esta página. No incluyas contraseñas, tokens ni datos personales en el reporte."
           ]
         },
         "intellectual": {
-          "title": "5. Propiedad Intelectual",
+          "title": "Referencias y materiales de terceros",
           "content": [
-            "Todo el contenido, diseño, código fuente y funcionalidades de GarrSYS son propiedad de la organización y están protegidos por las leyes de propiedad intelectual aplicables.",
-            "No está permitido copiar, modificar, distribuir o vender ninguna parte del sistema sin autorización expresa."
+            "Peaky Blinders y sus personajes se mencionan como inspiración de la ambientación académica. La demostración es independiente de los titulares de la serie. Las marcas y obras de terceros pertenecen a sus titulares."
           ]
         },
         "liability": {
-          "title": "6. Limitación de Responsabilidad",
+          "title": "Disponibilidad",
           "content": [
-            "GarrSYS se proporciona \"tal cual\" sin garantías de ningún tipo. No nos hacemos responsables por pérdidas de datos, interrupciones del servicio o daños derivados del uso del sistema.",
-            "Es responsabilidad del usuario mantener copias de seguridad de información crítica."
+            "La demo puede interrumpirse y los datos de prueba pueden reiniciarse. Usala con información que se pueda descartar. Se respetan los derechos aplicables."
           ]
         },
         "modifications": {
-          "title": "7. Modificaciones",
+          "title": "Cambios",
           "content": [
-            "Nos reservamos el derecho de modificar estos términos en cualquier momento. Los cambios entrarán en vigor inmediatamente después de su publicación en el sistema.",
-            "Es responsabilidad del usuario revisar periódicamente estos términos."
+            "La fecha al inicio indica cuándo se actualizó esta página."
           ]
         }
       }
@@ -2212,88 +2160,52 @@
       "title": "Política de Privacidad",
       "sections": {
         "information": {
-          "title": "1. Información que Recopilamos",
+          "title": "Responsable y datos tratados",
           "content": [
-            "GarrSYS recopila y almacena información necesaria para el funcionamiento del sistema de gestión empresarial. Esta información incluye:"
-          ],
-          "list": [
-            "Datos de perfil: nombre, email, nombre de usuario",
-            "Información de roles y permisos dentro del sistema",
-            "Datos de productos, inventario y transacciones comerciales",
-            "Registros de actividad y auditoría del sistema",
-            "Información de socios comerciales y distribuidores"
+            "El equipo académico de GarrSYS opera esta demostración. Usá el correo enlazado al pie para consultas sobre tus datos.",
+            "Al crear una cuenta se registran el usuario y el correo electrónico. El perfil puede incluir nombre, DNI, teléfono, domicilio y foto cuando completás esos campos. El sistema también registra roles, solicitudes, operaciones simuladas y datos técnicos de sesión, como la dirección IP y el agente del navegador."
           ]
         },
         "usage": {
-          "title": "2. Cómo Utilizamos tu Información",
+          "title": "Finalidades",
           "content": [
-            "La información recopilada se utiliza exclusivamente para los siguientes propósitos:"
-          ],
-          "list": [
-            "Gestión de cuentas de usuario y autenticación",
-            "Administración de inventario y operaciones comerciales",
-            "Generación de reportes y estadísticas empresariales",
-            "Auditoría y seguimiento de transacciones",
-            "Comunicaciones relacionadas con el negocio",
-            "Mejora y optimización del sistema"
+            "Los datos permiten gestionar el acceso, verificar el correo y el perfil, mostrar el resultado de las operaciones simuladas y diagnosticar errores. Para evaluar los flujos usá los datos ficticios previstos para la demostración."
           ]
         },
         "protection": {
-          "title": "3. Protección de Datos",
+          "title": "Seguridad",
           "content": [
-            "Implementamos medidas de seguridad técnicas y organizativas para proteger tu información:"
-          ],
-          "list": [
-            "Encriptación de contraseñas mediante Argon2",
-            "Autenticación basada en JWT (JSON Web Tokens)",
-            "Control de acceso basado en roles (RBAC)",
-            "Registros de auditoría de acciones críticas",
-            "Protección contra accesos no autorizados"
+            "El servidor guarda hashes de las contraseñas con Argon2 y usa cookies HttpOnly para la sesión. Los permisos se aplican en el servidor."
           ]
         },
         "sharing": {
-          "title": "4. Compartir Información",
+          "title": "Proveedores",
           "content": [
-            "No vendemos, alquilamos ni compartimos tu información personal con terceros, excepto en los siguientes casos:"
-          ],
-          "list": [
-            "Cuando sea necesario para cumplir con obligaciones legales",
-            "Con socios comerciales autorizados dentro del sistema",
-            "Para proteger los derechos y seguridad de la organización",
-            "En caso de fusión, adquisición o venta de activos"
+            "La demo usa Vercel para la web, Render para la API y Neon para la base de datos. Según la configuración, el correo se entrega por un proveedor SMTP o SendGrid y las imágenes de productos se alojan en UploadThing. Estos proveedores pueden procesar datos técnicos fuera de Argentina."
           ]
         },
         "retention": {
-          "title": "5. Retención de Datos",
+          "title": "Conservación",
           "content": [
-            "Conservamos tu información personal durante el tiempo necesario para cumplir con los propósitos descritos en esta política, incluyendo requisitos legales, contables o de auditoría.",
-            "Los datos de transacciones comerciales se mantienen de acuerdo con las regulaciones fiscales y contables aplicables."
+            "Cerrar sesión no elimina los datos de la cuenta ni los registros asociados. El equipo recibe solicitudes de supresión por el canal de contacto."
           ]
         },
         "rights": {
-          "title": "6. Tus Derechos",
+          "title": "Derechos sobre tus datos",
           "content": [
-            "Como usuario de GarrSYS, tenés los siguientes derechos sobre tus datos personales:"
-          ],
-          "list": [
-            "Acceder a la información que tenemos sobre vos",
-            "Solicitar la corrección de datos inexactos",
-            "Solicitar la eliminación de tu cuenta y datos asociados",
-            "Exportar tus datos en un formato estructurado",
-            "Retirar el consentimiento para el procesamiento de datos"
+            "Según la Ley 25.326, podés solicitar acceso, rectificación, actualización o supresión de tus datos. Contactá al equipo desde esta página. La Agencia de Acceso a la Información Pública recibe denuncias y reclamos sobre protección de datos personales."
           ]
         },
         "cookies": {
-          "title": "7. Cookies y Tecnologías Similares",
+          "title": "Almacenamiento del navegador",
           "content": [
-            "GarrSYS utiliza localStorage y sessionStorage para mantener tu sesión activa y mejorar la experiencia de usuario. Para más detalles, consultá nuestra Política de Cookies."
+            "Consultá la política de cookies para conocer las cookies de sesión y las funciones que guardan preferencias localmente."
           ]
         },
         "changes": {
-          "title": "8. Cambios a esta Política",
+          "title": "Cambios",
           "content": [
-            "Podemos actualizar esta Política de Privacidad periódicamente. Te notificaremos sobre cambios significativos a través del sistema.",
-            "La fecha de última actualización se muestra en la parte superior de este documento."
+            "La fecha al inicio indica cuándo se actualizó esta página."
           ]
         }
       }
@@ -2302,91 +2214,57 @@
       "title": "Política de Cookies",
       "sections": {
         "what": {
-          "title": "1. ¿Qué son las Cookies y Tecnologías de Almacenamiento?",
+          "title": "Cookies y almacenamiento local",
           "content": [
-            "Las cookies son pequeños archivos de texto que se almacenan en tu navegador cuando visitás un sitio web. GarrSYS utiliza tecnologías de almacenamiento web modernas para mejorar tu experiencia.",
-            "Utilizamos principalmente localStorage y sessionStorage en lugar de cookies tradicionales para gestionar la sesión y preferencias del usuario."
+            "El navegador guarda cookies para iniciar y mantener una sesión. Algunas funciones guardan preferencias en localStorage."
           ]
         },
         "technologies": {
-          "title": "2. Tecnologías que Utilizamos",
+          "title": "Cookies de sesión",
           "content": [
-            "GarrSYS emplea las siguientes tecnologías de almacenamiento:"
-          ],
-          "list": [
-            "localStorage: Para almacenar tokens de autenticación y preferencias persistentes",
-            "sessionStorage: Para datos temporales durante tu sesión",
-            "IndexedDB: Para almacenamiento local de datos de la aplicación (si aplica)"
+            "El servidor fija access_token y refresh_token con la marca HttpOnly. En producción se envían por HTTPS y usan SameSite=Strict."
           ]
         },
         "purpose": {
-          "title": "3. Propósito del Almacenamiento Local",
+          "title": "Duración",
           "content": [
-            "Utilizamos estas tecnologías para los siguientes propósitos esenciales:"
-          ],
-          "list": [
-            "Mantener tu sesión activa mientras navegás por el sistema",
-            "Recordar tus preferencias de idioma (español/inglés)",
-            "Almacenar tokens JWT para autenticación segura",
-            "Guardar configuraciones de interfaz de usuario",
-            "Mejorar el rendimiento mediante caché de datos"
+            "La cookie de acceso dura 15 minutos. La de renovación dura siete días y se emite de nuevo al renovar la sesión."
           ]
         },
         "types": {
-          "title": "4. Tipos de Almacenamiento que Usamos",
-          "list": [
-            "Estrictamente Necesario: Tokens de autenticación (accessToken, refreshToken) - Estos son esenciales para el funcionamiento del sistema",
-            "Funcional: Preferencias de idioma y configuración de usuario - Mejoran tu experiencia en el sistema",
-            "De Rendimiento: Caché de datos para reducir llamadas al servidor - Optimizan la velocidad del sistema"
+          "title": "Preferencias y datos locales",
+          "content": [
+            "El almacenamiento local recuerda el idioma, el carrito, las imágenes guardadas localmente, si hubo una sesión y si cerraste el aviso."
           ]
         },
         "management": {
-          "title": "5. Gestión de Datos Almacenados",
+          "title": "Cerrar sesión",
           "content": [
-            "Tenés control total sobre los datos almacenados en tu navegador:"
-          ],
-          "list": [
-            "Podés cerrar sesión en cualquier momento para eliminar tokens de autenticación",
-            "Podés limpiar el localStorage manualmente desde las herramientas de desarrollo del navegador",
-            "Los tokens de sesión expiran automáticamente después de un período de inactividad",
-            "Al cerrar el navegador, los datos en sessionStorage se eliminan automáticamente"
+            "Cerrar sesión elimina las cookies de autenticación cuando el servidor recibe la solicitud. Las preferencias y el carrito se gestionan por separado."
           ]
         },
         "security": {
-          "title": "6. Seguridad",
+          "title": "Credenciales",
           "content": [
-            "Los tokens almacenados están protegidos mediante las siguientes medidas:"
-          ],
-          "list": [
-            "Los tokens JWT están firmados criptográficamente",
-            "Los refresh tokens tienen una vida útil limitada",
-            "No almacenamos contraseñas en el navegador",
-            "Los datos sensibles están encriptados antes de almacenarse"
+            "Las contraseñas y los tokens de sesión no se guardan en localStorage."
           ]
         },
         "thirdParty": {
-          "title": "7. Cookies de Terceros",
+          "title": "Servicios externos",
           "content": [
-            "GarrSYS no utiliza cookies de terceros para publicidad o seguimiento. Sin embargo, si integramos servicios externos en el futuro (como análisis o mapas), estos podrían establecer sus propias cookies.",
-            "Te notificaremos cualquier cambio en el uso de cookies de terceros."
+            "La app no incluye scripts de publicidad ni de analítica. Algunas imágenes de productos se solicitan al proveedor de alojamiento de imágenes, que recibe los datos técnicos de esas peticiones."
           ]
         },
         "disable": {
-          "title": "8. Cómo Deshabilitar el Almacenamiento",
+          "title": "Controles del navegador",
           "content": [
-            "Si querés deshabilitar el almacenamiento local, podés hacerlo desde la configuración de tu navegador. Sin embargo, tené en cuenta que esto afectará significativamente la funcionalidad del sistema:"
-          ],
-          "list": [
-            "No vas a poder iniciar sesión ni mantener tu sesión activa",
-            "Tus preferencias de idioma no se guardarán",
-            "La experiencia de usuario será degradada"
+            "Podés borrar los datos del sitio desde tu navegador. Si bloqueás las cookies, la sesión puede no funcionar. Si borrás el almacenamiento local, se restablecen las preferencias y el carrito."
           ]
         },
         "updates": {
-          "title": "9. Actualizaciones de esta Política",
+          "title": "Cambios",
           "content": [
-            "Podemos actualizar esta Política de Cookies cuando implementemos nuevas funcionalidades o tecnologías de almacenamiento.",
-            "La fecha de última actualización se muestra en la parte superior de este documento."
+            "La fecha al inicio indica cuándo se actualizó esta página."
           ]
         }
       }

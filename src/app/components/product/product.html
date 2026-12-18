@@ -247,7 +247,7 @@
       <!-- Imagen (archivo) -->
       <label class="label">
         <span>{{ 'product.imageFile' | translate }}</span>
-        <input class="input" type="file" accept="image/*" (change)="onFileSelected($event)" />
+        <input class="input" type="file" accept="image/jpeg,image/png,image/webp" (change)="onFileSelected($event)" />
         <small class="muted">
           {{ 'product.imageFileHint' | translate : {} : 'Opcional: subí una imagen desde tu dispositivo' }}
         </small>

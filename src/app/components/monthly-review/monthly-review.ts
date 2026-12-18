@@ -28,6 +28,7 @@ import { ConfirmService } from '../../shared/confirm/confirm.service';
 
 @Component({
   selector: 'app-monthly-review',
+  host: { class: 'crud-page' },
   standalone: true,
   imports: [
     CommonModule,

@@ -12,11 +12,11 @@ describe('authInterceptor', () => {
   let auth: jasmine.SpyObj<AuthService>;
 
   beforeEach(() => {
-    localStorage.removeItem('auth_user');
     auth = jasmine.createSpyObj<AuthService>('AuthService', [
-      'isAuthenticated', 'refresh', 'notifySessionExpired', 'logout',
+      'isAuthenticated', 'hasSessionHint', 'refresh', 'notifySessionExpired', 'logout',
     ]);
     auth.isAuthenticated.and.returnValue(false);
+    auth.hasSessionHint.and.returnValue(false);
     auth.refresh.and.returnValue(throwError(() => new Error('no refresh token')));
     auth.logout.and.returnValue(of(undefined));
 
@@ -31,8 +31,6 @@ describe('authInterceptor', () => {
     http = TestBed.inject(HttpClient);
     backend = TestBed.inject(HttpTestingController);
   });
-
-  afterEach(() => localStorage.removeItem('auth_user'));
 
   function requestAnswered401(): jasmine.Spy {
     const onError = jasmine.createSpy('error');
@@ -55,7 +53,7 @@ describe('authInterceptor', () => {
   });
 
   it('tells a returning user whose stored session could not be restored', () => {
-    localStorage.setItem('auth_user', '{}');
+    auth.hasSessionHint.and.returnValue(true);
     requestAnswered401();
     expect(auth.notifySessionExpired).toHaveBeenCalled();
     expect(auth.logout).toHaveBeenCalled();

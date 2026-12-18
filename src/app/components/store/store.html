@@ -1,4 +1,4 @@
-<main class="store" role="main" [attr.aria-label]="'nav.store' | translate">
+<section class="store" [attr.aria-label]="'nav.store' | translate">
   <header class="store__header">
     <h1 class="store__title">{{ 'store.title' | translate }}</h1>
 
@@ -251,4 +251,4 @@
   <app-purchase-success-modal *ngIf="showSuccessModal() && purchaseData()" [data]="purchaseData()!"
     (close)="onCloseSuccessModal()">
   </app-purchase-success-modal>
-</main>
+</section>

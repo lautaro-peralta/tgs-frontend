@@ -20,6 +20,7 @@ import { ConfirmService } from '../../shared/confirm/confirm.service';
  */
 @Component({
   selector: 'app-admin',
+  host: { class: 'crud-page' },
   standalone: true,
   imports: [CommonModule, FormsModule, ReactiveFormsModule, TranslateModule, DialogDirective],
   templateUrl: './admin.html',

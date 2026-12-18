@@ -400,35 +400,35 @@
   },
   "home": {
     "welcome": "Welcome,",
-    "tagline": "The platform that takes your business to the next level",
+    "tagline": "Sales, stock and distribution management",
     "pill": "GarrSYS in a nutshell",
     "intro": {
-      "title": "Everything in one place",
-      "lead": "Centralize products, customers, sales and zones with a clear interface. Fewer steps, less friction and more focus on what matters: your business.",
+      "title": "What you can do in GarrSYS",
+      "lead": "The university demo brings together a catalog, a store, and management tools for different roles.",
       "cards": {
         "1": {
-          "title": "Simplified management",
-          "detail": "Unify products, customers and sales in a single interface, with clear flows and actionable metrics."
+          "title": "Products and stock",
+          "detail": "Browse the catalog, filter products, and manage stock where your role permits it."
         },
         "2": {
-          "title": "Performance and clarity",
-          "detail": "Agile screens, well-defined states and filters that help you decide faster and better."
+          "title": "Store and purchases",
+          "detail": "Build a cart and review your test order history."
         },
         "3": {
-          "title": "Ready to scale",
-          "detail": "Organize zones, authorities and decisions with controls that grow with your operation."
+          "title": "Zones and distributors",
+          "detail": "See how distribution is organized by zone and which products each distributor offers."
         },
         "4": {
-          "title": "Real-time reports",
-          "detail": "View KPIs and trends instantly to detect opportunities and anticipate deviations."
+          "title": "Sales and forecasts",
+          "detail": "Review revenue, sales by period, and projections in the monthly reports."
         },
         "5": {
-          "title": "Security and roles",
-          "detail": "Define permissions by area or function to protect information and organize work."
+          "title": "Accounts and roles",
+          "detail": "Request a role and track its status in your inbox."
         },
         "6": {
-          "title": "Integrations and API",
-          "detail": "Connect your systems, import data and automate processes without friction."
+          "title": "API and documentation",
+          "detail": "The project docs explain how to run the system and browse its API in Swagger."
         }
       },
       "cta": "See full overview"
@@ -477,7 +477,8 @@
     },
     "ariaAuth": "Authentication",
     "ariaAuthMobile": "Authentication options",
-    "ariaBranding": "Branding"
+    "ariaBranding": "Branding",
+    "accountHelp": "Help with your account"
   },
   "common": {
     "close": "Close",
@@ -707,6 +708,8 @@
     },
     "noProductsAvailable": "No products available",
     "toggle": {
+      "showCharts": "Show charts",
+      "hideCharts": "Hide charts",
       "close": "Close",
       "new": "New Sale"
     },
@@ -1976,8 +1979,8 @@
   },
   "about": {
     "title": "About Us",
-    "lead": "We are a team passionate about creating efficient and scalable solutions.",
-    "mission": "We empower teams to work with clarity, focus, and simplicity.",
+    "lead": "GarrSYS is a university project for the Software Development course at UTN Rosario.",
+    "mission": "It simulates product, stock, sales, and distribution management in a fictional setting.",
     "sections": {
       "missionTitle": "Our Mission",
       "valuesTitle": "Our Values",
@@ -2019,46 +2022,17 @@
   },
   "contact": {
     "title": "Contact",
-    "lead": "We're here to help. Reach out through any of our channels.",
+    "lead": "Contact the GarrSYS team about the project, privacy, or security.",
     "sections": {
-      "channels": "Main Channels",
-      "hours": "Business Hours",
-      "location": "Location",
+      "channels": "Project email",
       "usefulLinksTitle": "Useful Links",
       "usefulLinksLead": "Quick access to documentation and resources"
     },
     "channels": {
       "email": {
         "label": "Email",
-        "value": "thegarrisonsystem@gmail.com",
-        "hint": "We respond within ~24 business hours"
-      },
-      "phone": {
-        "label": "Phone",
-        "value": "+54 341 555-1234",
-        "hint": "Mon to Fri · 09–18 h"
-      },
-      "whatsapp": {
-        "label": "WhatsApp",
-        "value": "+54 9 341 555-1234",
-        "hint": "Quick response"
+        "value": "thegarrisonsystem@gmail.com"
       }
-    },
-    "hours": {
-      "support": {
-        "label": "Support",
-        "value": "Mon to Fri · 09:00-18:00"
-      },
-      "commercial": {
-        "label": "Sales",
-        "value": "Mon to Fri · 10:00-17:00"
-      }
-    },
-    "location": {
-      "address": "Zeballos 1341, S2000 Rosario, Santa Fe, Argentina"
-    },
-    "actions": {
-      "viewOnMaps": "View on Google Maps"
     },
     "links": {
       "github": {
@@ -2070,14 +2044,8 @@
         "label": "UTN Rosario",
         "value": "frro.utn.edu.ar",
         "hint": "Rosario Regional Faculty"
-      },
-      "techSupport": {
-        "label": "Technical Support",
-        "value": "thegarrisonsystem@gmail.com",
-        "hint": "Direct email contact"
       }
-    },
-    "mapsIconAlt": "Google Maps icon"
+    }
   },
   "faqs": {
     "title": "Frequently Asked Questions",
@@ -2085,95 +2053,75 @@
     "items": {
       "howToStart": {
         "q": "How do I get started?",
-        "a": "Create your account or sign in. Then load products and customers from Management."
+        "a": "Sign in with the test account from the project guide, or create an account using data intended for evaluation."
       },
       "exportData": {
-        "q": "Can I export data?",
-        "a": "Yes, main views allow exporting lists for reports and audits."
+        "q": "What data can I use?",
+        "a": "Use fictional data. Sales are simulated and no actual payments or shipping occur."
       },
       "managePermissions": {
-        "q": "How do I manage permissions?",
-        "a": "Define roles by areas (sales, administration, etc.) and assign selective access."
+        "q": "How are permissions assigned?",
+        "a": "Request a role from your account. An administrator reviews it and the assigned role enables the relevant screens."
       },
       "systemIntegration": {
-        "q": "Does it integrate with other systems?",
-        "a": "We offer API and importers to connect your current stack."
+        "q": "Where is the API documented?",
+        "a": "The API link in the footer opens the Swagger documentation."
       }
     }
   },
   "legal": {
     "backHome": "Back to home",
     "lastUpdated": "Last updated",
-    "questions": "Have questions about these terms?",
+    "questions": "Have a question or want to exercise a right over your data?",
     "contactUs": "Contact us",
     "cookieBanner": {
-      "message": "By order of the Peaky Blinders: this site uses only strictly necessary cookies to run the business (session, language, cart). Accept, decline or read the full terms.",
-      "accept": "Accept",
-      "decline": "Decline",
+      "message": "GarrSYS uses session cookies and local storage for features such as language preferences and the cart. See what your browser stores.",
+      "accept": "Got it",
       "moreInfo": "More information"
     },
     "terms": {
       "title": "Terms and Conditions",
       "sections": {
         "acceptance": {
-          "title": "1. Acceptance of Terms",
+          "title": "Scope of the demo",
           "content": [
-            "By accessing and using GarrSYS, you agree to be bound by these Terms and Conditions. If you do not agree with any part of these terms, you should not use our system.",
-            "GarrSYS is a business management platform designed to facilitate the administration of products, sales, business partners and related operations."
+            "GarrSYS is a university project for the Software Development course at UTN Rosario. The catalog, sales, and story elements are simulations. The demo does not process payments or ship goods."
           ]
         },
         "usage": {
-          "title": "2. System Usage",
+          "title": "Authorized use",
           "content": [
-            "The GarrSYS system is intended exclusively for internal use by the organization and its authorized members. You agree to:"
-          ],
-          "list": [
-            "Use the system responsibly and in accordance with the law",
-            "Maintain the confidentiality of your access credentials",
-            "Not attempt to access areas of the system for which you are not authorized",
-            "Not share sensitive information outside the platform",
-            "Report any suspicious activity or security vulnerabilities"
+            "Use test data. Avoid entering real documents, street addresses, phone numbers, or information about other people. Agree on the scope and environment with the project team before security testing."
           ]
         },
         "roles": {
-          "title": "3. Roles and Permissions",
+          "title": "Accounts and permissions",
           "content": [
-            "GarrSYS implements a role-based system with different access levels:"
-          ],
-          "list": [
-            "ADMIN: Full system access, user management and configuration",
-            "DISTRIBUTOR: Product, inventory and business operations management",
-            "PARTNER: Access to relevant information and specific functionalities",
-            "CLANDESTINE: Special operations with limited permissions",
-            "SHELBY: Supervision and approval of strategic decisions"
+            "The actions you can take depend on the roles assigned by the server. Evaluation accounts are provided for the agreed purpose and environment."
           ]
         },
         "responsibilities": {
-          "title": "4. User Responsibilities",
+          "title": "Incidents and questions",
           "content": [
-            "As a GarrSYS user, you are responsible for all activities performed under your account. You must immediately notify any unauthorized use of your account.",
-            "Information entered into the system must be accurate and up-to-date. Incorrect data can affect business operations."
+            "If you find an issue, use the contact on this page. Leave passwords, tokens, and personal data out of your report."
           ]
         },
         "intellectual": {
-          "title": "5. Intellectual Property",
+          "title": "References and third-party materials",
           "content": [
-            "All content, design, source code and functionalities of GarrSYS are property of the organization and are protected by applicable intellectual property laws.",
-            "Copying, modifying, distributing or selling any part of the system without express authorization is not permitted."
+            "Peaky Blinders and its characters are referenced as inspiration for the academic setting. The demo is independent of the rights holders. Third-party marks and works belong to their respective owners."
           ]
         },
         "liability": {
-          "title": "6. Limitation of Liability",
+          "title": "Availability",
           "content": [
-            "GarrSYS is provided \"as is\" without warranties of any kind. We are not responsible for data loss, service interruptions or damages arising from the use of the system.",
-            "It is the user's responsibility to maintain backups of critical information."
+            "The demo may be interrupted and test data may be reset. Use information you can discard. Applicable rights remain in effect."
           ]
         },
         "modifications": {
-          "title": "7. Modifications",
+          "title": "Changes",
           "content": [
-            "We reserve the right to modify these terms at any time. Changes will take effect immediately after publication in the system.",
-            "It is the user's responsibility to periodically review these terms."
+            "The date at the top shows when this page was updated."
           ]
         }
       }
@@ -2182,88 +2130,52 @@
       "title": "Privacy Policy",
       "sections": {
         "information": {
-          "title": "1. Information We Collect",
+          "title": "Operator and data processed",
           "content": [
-            "GarrSYS collects and stores information necessary for the operation of the business management system. This information includes:"
-          ],
-          "list": [
-            "Profile data: name, email, username",
-            "Role and permission information within the system",
-            "Product, inventory and business transaction data",
-            "Activity logs and system audits",
-            "Business partner and distributor information"
+            "The GarrSYS academic team operates this demo. Use the contact link below for questions about your data.",
+            "Creating an account records your username and email. Your profile may include a name, national ID, phone number, address, and photo if you provide them. The system also records roles, requests, simulated operations, and technical session information such as IP addresses and browser user agents."
           ]
         },
         "usage": {
-          "title": "2. How We Use Your Information",
+          "title": "Purposes",
           "content": [
-            "The information collected is used exclusively for the following purposes:"
-          ],
-          "list": [
-            "User account management and authentication",
-            "Inventory and business operations administration",
-            "Report and business statistics generation",
-            "Transaction auditing and tracking",
-            "Business-related communications",
-            "System improvement and optimization"
+            "Data supports sign-in, email and profile verification, the results of simulated operations, and troubleshooting. Use the fictional test data provided for the demo when evaluating these workflows."
           ]
         },
         "protection": {
-          "title": "3. Data Protection",
+          "title": "Security",
           "content": [
-            "We implement technical and organizational security measures to protect your information:"
-          ],
-          "list": [
-            "Password encryption using Argon2",
-            "JWT (JSON Web Tokens) based authentication",
-            "Role-based access control (RBAC)",
-            "Audit logs of critical actions",
-            "Protection against unauthorized access"
+            "The server hashes passwords with Argon2 and uses HttpOnly session cookies. It enforces permissions on the server."
           ]
         },
         "sharing": {
-          "title": "4. Sharing Information",
+          "title": "Providers",
           "content": [
-            "We do not sell, rent or share your personal information with third parties, except in the following cases:"
-          ],
-          "list": [
-            "When necessary to comply with legal obligations",
-            "With authorized business partners within the system",
-            "To protect the organization's rights and security",
-            "In case of merger, acquisition or asset sale"
+            "The demo uses Vercel for the web client, Render for the API, and Neon for the database. Depending on the deployment, email is sent through SMTP or SendGrid, and product images are hosted on UploadThing. These services may process technical data outside Argentina."
           ]
         },
         "retention": {
-          "title": "5. Data Retention",
+          "title": "Retention",
           "content": [
-            "We retain your personal information for as long as necessary to fulfill the purposes described in this policy, including legal, accounting or audit requirements.",
-            "Business transaction data is maintained in accordance with applicable tax and accounting regulations."
+            "Signing out does not remove your account data or related records. You can send a deletion request through the project contact."
           ]
         },
         "rights": {
-          "title": "6. Your Rights",
+          "title": "Your rights",
           "content": [
-            "As a GarrSYS user, you have the following rights regarding your personal data:"
-          ],
-          "list": [
-            "Access the information we have about you",
-            "Request correction of inaccurate data",
-            "Request deletion of your account and associated data",
-            "Export your data in a structured format",
-            "Withdraw consent for data processing"
+            "Under Argentine Law 25,326, you may request access to, correction, updating, or deletion of your personal data. Contact the team using the link below. Argentina’s Access to Public Information Agency receives personal data protection complaints."
           ]
         },
         "cookies": {
-          "title": "7. Cookies and Similar Technologies",
+          "title": "Browser storage",
           "content": [
-            "GarrSYS uses localStorage and sessionStorage to maintain your active session and improve user experience. For more details, see our Cookie Policy."
+            "See the cookie policy for details on session cookies and the features that store preferences locally."
           ]
         },
         "changes": {
-          "title": "8. Changes to this Policy",
+          "title": "Changes",
           "content": [
-            "We may update this Privacy Policy periodically. We will notify you of significant changes through the system.",
-            "The last updated date is shown at the top of this document."
+            "The date at the top shows when this page was updated."
           ]
         }
       }
@@ -2272,96 +2184,62 @@
       "title": "Cookie Policy",
       "sections": {
         "what": {
-          "title": "1. What are Cookies and Storage Technologies?",
+          "title": "Cookies and local storage",
           "content": [
-            "Cookies are small text files that are stored in your browser when you visit a website. GarrSYS uses modern web storage technologies to enhance your experience.",
-            "We primarily use localStorage and sessionStorage instead of traditional cookies to manage sessions and user preferences."
+            "The browser stores cookies for signing in and keeping a session open. Some features store preferences in localStorage."
           ]
         },
         "technologies": {
-          "title": "2. Technologies We Use",
+          "title": "Session cookies",
           "content": [
-            "GarrSYS employs the following storage technologies:"
-          ],
-          "list": [
-            "localStorage: To store authentication tokens and persistent preferences",
-            "sessionStorage: For temporary data during your session",
-            "IndexedDB: For local storage of application data (if applicable)"
+            "The server sets access_token and refresh_token as HttpOnly. In production they are sent over HTTPS and use SameSite=Strict."
           ]
         },
         "purpose": {
-          "title": "3. Purpose of Local Storage",
+          "title": "Duration",
           "content": [
-            "We use these technologies for the following essential purposes:"
-          ],
-          "list": [
-            "Maintain your active session while navigating the system",
-            "Remember your language preferences (English/Spanish)",
-            "Store JWT tokens for secure authentication",
-            "Save user interface settings",
-            "Improve performance through data caching"
+            "The access cookie lasts 15 minutes. The refresh cookie lasts seven days and is issued again when the session is renewed."
           ]
         },
         "types": {
-          "title": "4. Types of Storage We Use",
-          "list": [
-            "Strictly Necessary: Authentication tokens (accessToken, refreshToken) - These are essential for system operation",
-            "Functional: Language preferences and user configuration - Improve your system experience",
-            "Performance: Data cache to reduce server calls - Optimize system speed"
+          "title": "Preferences and local data",
+          "content": [
+            "Local storage remembers the language, cart, locally cached images, whether there was a session, and whether you dismissed this notice."
           ]
         },
         "management": {
-          "title": "5. Stored Data Management",
+          "title": "Signing out",
           "content": [
-            "You have full control over the data stored in your browser:"
-          ],
-          "list": [
-            "You can log out at any time to delete authentication tokens",
-            "You can manually clear localStorage from browser developer tools",
-            "Session tokens automatically expire after a period of inactivity",
-            "When closing the browser, sessionStorage data is automatically deleted"
+            "Signing out clears the authentication cookies when the server receives the request. Preferences and the cart are managed separately."
           ]
         },
         "security": {
-          "title": "6. Security",
+          "title": "Credentials",
           "content": [
-            "Stored tokens are protected by the following measures:"
-          ],
-          "list": [
-            "JWT tokens are cryptographically signed",
-            "Refresh tokens have a limited lifespan",
-            "We do not store passwords in the browser",
-            "Sensitive data is encrypted before being stored"
+            "Passwords and session tokens are not stored in localStorage."
           ]
         },
         "thirdParty": {
-          "title": "7. Third-Party Cookies",
+          "title": "External services",
           "content": [
-            "GarrSYS does not use third-party cookies for advertising or tracking. However, if we integrate external services in the future (such as analytics or maps), they may set their own cookies.",
-            "We will notify you of any changes in the use of third-party cookies."
+            "The app does not include advertising or analytics scripts. Some product images are fetched from the image hosting provider, which receives technical information about those requests."
           ]
         },
         "disable": {
-          "title": "8. How to Disable Storage",
+          "title": "Browser controls",
           "content": [
-            "If you wish to disable local storage, you can do so from your browser settings. However, please note that this will significantly affect system functionality:"
-          ],
-          "list": [
-            "You will not be able to log in or maintain your active session",
-            "Your language preferences will not be saved",
-            "The user experience will be degraded"
+            "You can delete site data in your browser settings. Blocking cookies may prevent sign-in. Deleting local storage resets preferences and the cart."
           ]
         },
         "updates": {
-          "title": "9. Updates to this Policy",
+          "title": "Changes",
           "content": [
-            "We may update this Cookie Policy when we implement new functionalities or storage technologies.",
-            "The last updated date is shown at the top of this document."
+            "The date at the top shows when this page was updated."
           ]
         }
       }
     },
-    "lastUpdatedDate": "November 2025"
+    "lastUpdatedDate": "December 17, 2026"
   },
   "footer": {
     "tagline": "Distribution management and control system",
@@ -2371,7 +2249,7 @@
       "name": "National Technological University - Rosario Regional Faculty"
     },
     "sections": {
-      "company": "Company",
+      "company": "Project",
       "legal": "Legal",
       "resources": "Resources"
     },

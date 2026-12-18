@@ -1,11 +1,5 @@
-/**
- * Componente de página principal
- *
- * Maneja login/registro y el flujo de verificación de email (banner + reenvío),
- * respetando la estética existente. Incluye animaciones de placeholders y
- * soporte para las tarjetas de introducción (introItems + flip con teclado).
- */
-import { Component, computed, effect, inject, signal, OnInit, OnDestroy } from '@angular/core';
+/** Portada, acceso, registro y verificación de correo. */
+import { Component, computed, effect, inject, signal, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
@@ -27,7 +21,8 @@ type IntroItem = { titleKey: string; detailKey: string };
   templateUrl: './home.html',
   styleUrls: ['./home.scss'],
 })
-export class HomeComponent implements OnInit, OnDestroy {
+export class HomeComponent implements OnDestroy {
+  private pendingLogin?: { email: string; password: string };
   private fb = inject(FormBuilder);
   private auth = inject(AuthService);
   private router = inject(Router);
@@ -50,9 +45,6 @@ export class HomeComponent implements OnInit, OnDestroy {
   resendCooldown = signal(0); // Segundos restantes para poder reenviar
   canResend = signal(false); // Si puede reenviar el email
 
-  // Cleanup functions para polling
-  private stopPolling?: () => void;
-  private removeStorageListener?: () => void;
   private cooldownInterval?: any;
 
   // --- Auth panel / animaciones de entrada/salida ---
@@ -70,7 +62,6 @@ export class HomeComponent implements OnInit, OnDestroy {
   setMode(m: 'login' | 'register') {
     if (this.mode() === m) return;
     this.mode.set(m);
-    this.restartAnimationForMode();
   }
 
   // --- Logo fallback ---
@@ -105,85 +96,7 @@ export class HomeComponent implements OnInit, OnDestroy {
   // Mostrar requisitos de contraseña
   showRegisterPasswordRequirements = false;
 
-  // Transición de login (velo con blur)
-  authTransitioning = false;
-  authPhase: 'loading' | 'success' = 'loading';
-  private authTimers: any[] = [];
-
-  // --- Animación de éxito de login ---
-  authSuccess = false;
-  private authSuccessTimer?: any;
-
-  // --- Placeholders animados (separados por modo) ---
-  animatedEmailLogin = '';        // email (login)
-  animatedPasswordLogin = '';     // password (login)
-  animatedNameRegister = '';      // username (register)
-  animatedEmailRegister = '';     // email (register)
-  animatedPasswordRegister = '';  // password (register)
-
-  // --- Tokens para cancelar bucles de animación (separados por modo) ---
-  private emailLoginToken = 0;
-  private passwordLoginToken = 0;
-  private nameRegisterToken = 0;
-  private emailRegisterToken = 0;
-  private passwordRegisterToken = 0;
-
-  private bumpEmailLoginToken(): number { return ++this.emailLoginToken; }
-  private bumpPasswordLoginToken(): number { return ++this.passwordLoginToken; }
-  private bumpNameRegisterToken(): number { return ++this.nameRegisterToken; }
-  private bumpEmailRegisterToken(): number { return ++this.emailRegisterToken; }
-  private bumpPasswordRegisterToken(): number { return ++this.passwordRegisterToken; }
-
-  // --- Datos para animación (placeholders de ejemplo) ---
-  private loginCharacters = [
-    { name: 'Anakin Skywalker', email: 'anakinskywalker@theforce.com' },
-    { name: 'Luke Skywalker', email: 'lukeskywalker@jedi.com' },
-    { name: 'Leia Organa', email: 'leia@rebellion.com' },
-    { name: 'Obi-Wan Kenobi', email: 'obiwan@jedi.com' },
-    { name: 'Yoda', email: 'yoda@dagobah.com' },
-    { name: 'Darth Vader', email: 'darthvader@empire.com' },
-    { name: 'Han Solo', email: 'hansolo@falcon.com' },
-    { name: 'Chewbacca', email: 'chewie@kashyyyk.com' },
-  ];
-  private registerCharacters = [
-    { name: 'Frodo Baggins', email: 'frodo@shire.com' },
-    { name: 'Gandalf The Grey', email: 'gandalf@istari.com' },
-    { name: 'Aragorn', email: 'aragorn@gondor.com' },
-    { name: 'Legolas', email: 'legolas@woodland.com' },
-    { name: 'Gimli', email: 'gimli@erebor.com' },
-    { name: 'Boromir', email: 'boromir@gondor.com' },
-  ];
-  private loginCharacterIndex = 0;
-  private registerCharacterIndex = 0;
-
-  // Contraseñas temáticas para animación
-  private loginPasswords = [
-    'May_The_Force_2024',
-    'UseTheForce123!',
-    'DarkSide_Rules',
-    'Jedi_Master_77',
-    'RebelAlliance!',
-    'Imperial_Order',
-    'Millennium_Falcon',
-    'Wookiee_Power!'
-  ];
-  private loginPasswordIndex = 0;
-
-  // --- Estados animación (separados por modo) ---
-  private isTypingEmailLogin = false;
-  private isTypingPasswordLogin = false;
-  private isDeletingEmailLogin = false;
-  private isDeletingPasswordLogin = false;
-
-  private isTypingNameRegister = false;
-  private isTypingEmailRegister = false;
-  private isTypingPasswordRegister = false;
-  private isDeletingNameRegister = false;
-  private isDeletingEmailRegister = false;
-  private isDeletingPasswordRegister = false;
-
-  private loginAnimationRunning = false;
-  private registerAnimationRunning = false;
+  private welcomeTimer?: ReturnType<typeof setTimeout>;
 
   // ==========================
   // Intro cards (diseño original)
@@ -199,9 +112,6 @@ export class HomeComponent implements OnInit, OnDestroy {
 
   // Set con índices de tarjetas "flipped"/expandibles
   flipped = new Set<number>();
-
-  // Partículas de fondo: propiedad fija en vez de recrear un array en cada CD
-  readonly particles = Array.from({ length: 30 }, (_, i) => i);
 
   toggleFlip(i: number, ev?: Event) {
     ev?.preventDefault();
@@ -261,100 +171,10 @@ export class HomeComponent implements OnInit, OnDestroy {
     }
   });
 
-  // ==========================
-  // Handlers de focus/blur (animación placeholders)
-  // ==========================
-  onEmailFocus() {
-    // SOLO procesar el focus si estamos en el modo correcto
-    const isLogin = this.mode() === 'login';
-    if (isLogin) {
-      this.bumpEmailLoginToken();
-      this.isTypingEmailLogin = false;
-      this.isDeletingEmailLogin = false;
-      this.animatedEmailLogin = '';
-    } else {
-      this.bumpEmailRegisterToken();
-      this.isTypingEmailRegister = false;
-      this.isDeletingEmailRegister = false;
-      this.animatedEmailRegister = '';
-    }
-  }
-
-  onEmailBlur() {
-    // SOLO reanudar animación si estamos en el modo correcto Y el campo está vacío
-    const isLogin = this.mode() === 'login';
-
-    if (isLogin) {
-      const emailLogin = this.loginForm.get('email')?.value || '';
-      if (!emailLogin && !this.loginAnimationRunning) {
-        setTimeout(() => this.startLoginAnimation(), 100);
-      }
-    } else {
-      const emailRegister = this.registerForm.get('email')?.value || '';
-      if (!emailRegister && !this.registerAnimationRunning) {
-        setTimeout(() => this.startRegisterAnimation(), 100);
-      }
-    }
-  }
-
-  onNameFocus() {
-    // SOLO procesar el focus si estamos en modo registro
-    if (this.mode() !== 'register') return;
-
-    this.bumpNameRegisterToken();
-    this.isTypingNameRegister = false;
-    this.isDeletingNameRegister = false;
-    this.animatedNameRegister = '';
-  }
-
-  onNameBlur() {
-    // SOLO reanudar animación si estamos en modo registro Y el campo está vacío
-    if (this.mode() !== 'register') return;
-
-    const nameValue = this.registerForm.get('username')?.value || '';
-    if (!nameValue && !this.registerAnimationRunning) {
-      setTimeout(() => this.startRegisterAnimation(), 100);
-    }
-  }
-
-  onPasswordFocus() {
-    // SOLO procesar el focus si estamos en el modo correcto
-    const isLogin = this.mode() === 'login';
-    if (isLogin) {
-      this.bumpPasswordLoginToken();
-      this.isTypingPasswordLogin = false;
-      this.isDeletingPasswordLogin = false;
-      this.animatedPasswordLogin = '';
-    } else {
-      this.bumpPasswordRegisterToken();
-      this.isTypingPasswordRegister = false;
-      this.isDeletingPasswordRegister = false;
-      this.animatedPasswordRegister = '';
-    }
-  }
-
-  onPasswordBlur() {
-    // SOLO reanudar animación si estamos en el modo correcto Y el campo está vacío
-    const isLogin = this.mode() === 'login';
-
-    if (isLogin) {
-      const passwordValue = this.loginForm.get('password')?.value || '';
-      if (!passwordValue && !this.loginAnimationRunning) {
-        setTimeout(() => this.startLoginAnimation(), 100);
-      }
-    } else {
-      const passwordValue = this.registerForm.get('password')?.value || '';
-      if (!passwordValue && !this.registerAnimationRunning) {
-        setTimeout(() => this.startRegisterAnimation(), 100);
-      }
-    }
-  }
-
   // Handlers específicos para el password del registro (con requisitos)
   onRegisterPasswordFocus() {
     if (this.mode() !== 'register') return;
     this.showRegisterPasswordRequirements = true;
-    this.onPasswordFocus(); // Mantener la lógica de animación existente
   }
 
   onRegisterPasswordBlur() {
@@ -364,7 +184,6 @@ export class HomeComponent implements OnInit, OnDestroy {
     if (!passwordValue) {
       this.showRegisterPasswordRequirements = false;
     }
-    this.onPasswordBlur(); // Mantener la lógica de animación existente
   }
 
   // Métodos para validar requisitos de contraseña
@@ -394,515 +213,18 @@ export class HomeComponent implements OnInit, OnDestroy {
   }
   // ==========================
 
-  ngOnInit() {
-    this.startStarWarsAnimation();
-
-    // Escuchar cambios en localStorage como fallback para verificación de email
-    this.removeStorageListener = this.syncService.listenToStorageEvents();
-  }
-
   ngOnDestroy() {
-    logger.debug('[Home] 🧹 Limpiando recursos en ngOnDestroy');
-
-    // Invalidar todo lo pendiente
-    this.bumpEmailLoginToken();
-    this.bumpPasswordLoginToken();
-    this.bumpNameRegisterToken();
-    this.bumpEmailRegisterToken();
-    this.bumpPasswordRegisterToken();
-
-    this.loginAnimationRunning = false;
-    this.registerAnimationRunning = false;
-
-    this.isTypingEmailLogin = this.isTypingPasswordLogin = this.isDeletingEmailLogin = this.isDeletingPasswordLogin = false;
-    this.isTypingNameRegister = this.isTypingEmailRegister = this.isTypingPasswordRegister = false;
-    this.isDeletingNameRegister = this.isDeletingEmailRegister = this.isDeletingPasswordRegister = false;
-
-    this.loginCharacterIndex = 0;
-    this.registerCharacterIndex = 0;
-    this.loginPasswordIndex = 0;
-
-    // ✅ OPTIMIZACIÓN: Limpiar todos los timers pendientes
-    logger.debug('[Home] Limpiando', this.authTimers.length, 'timers pendientes');
-    this.authTimers.forEach(t => clearTimeout(t));
-    this.authTimers = [];
-
-    // ✅ Limpiar timer de éxito de auth si existe
-    if (this.authSuccessTimer) {
-      clearTimeout(this.authSuccessTimer);
-      this.authSuccessTimer = undefined;
+    this.pendingLogin = undefined;
+    if (this.welcomeTimer !== undefined) {
+      clearTimeout(this.welcomeTimer);
+      if (this.transition.mode() === 'login') this.transition.finish();
     }
-
-    // Limpiar recursos de verificación de email
+    clearInterval(this.cooldownInterval);
     this.destroy$.next();
     this.destroy$.complete();
-
-    // Limpiar polling si está activo
-    if (this.stopPolling) {
-      logger.debug('[Home] Deteniendo polling de verificación');
-      this.stopPolling();
-      this.stopPolling = undefined;
-    }
-
-    // Remover listener de storage
-    if (this.removeStorageListener) {
-      logger.debug('[Home] Removiendo listener de storage');
-      this.removeStorageListener();
-      this.removeStorageListener = undefined;
-    }
-
-    // Limpiar el temporizador de cooldown
-    if (this.cooldownInterval) {
-      clearInterval(this.cooldownInterval);
-    }
-
-    // Limpiar el servicio de sincronización
     this.syncService.reset();
-
-    logger.debug('[Home] ✅ Recursos limpiados correctamente');
   }
 
-  emailAnimOn(): boolean {
-    // Solo activar si estamos en el modo correcto
-    const isLogin = this.mode() === 'login';
-    if (isLogin) {
-      return this.isTypingEmailLogin || this.isDeletingEmailLogin || !!this.animatedEmailLogin;
-    } else {
-      return this.isTypingEmailRegister || this.isDeletingEmailRegister || !!this.animatedEmailRegister;
-    }
-  }
-
-  nameAnimOn(): boolean {
-    // Solo activar en modo registro
-    if (this.mode() !== 'register') return false;
-    return this.isTypingNameRegister || this.isDeletingNameRegister || !!this.animatedNameRegister;
-  }
-
-  passwordAnimOn(): boolean {
-    // Solo activar si estamos en el modo correcto
-    const isLogin = this.mode() === 'login';
-    if (isLogin) {
-      return this.isTypingPasswordLogin || this.isDeletingPasswordLogin || !!this.animatedPasswordLogin;
-    } else {
-      return this.isTypingPasswordRegister || this.isDeletingPasswordRegister || !!this.animatedPasswordRegister;
-    }
-  }
-
-  // Getters para los placeholders animados - FORZAR cadena vacía si no es el modo correcto
-  get animatedPlaceholder(): string {
-    const isLogin = this.mode() === 'login';
-    if (isLogin) {
-      // En login, solo devolver el placeholder de login (ignorar el de registro)
-      return this.animatedEmailLogin;
-    } else {
-      // En registro, solo devolver el placeholder de registro (ignorar el de login)
-      return this.animatedEmailRegister;
-    }
-  }
-
-  get animatedNamePlaceholder(): string {
-    // El nombre solo existe en registro, devolver vacío en login
-    if (this.mode() !== 'register') return '';
-    return this.animatedNameRegister;
-  }
-
-  get animatedPasswordPlaceholder(): string {
-    const isLogin = this.mode() === 'login';
-    if (isLogin) {
-      // En login, solo devolver el placeholder de login (ignorar el de registro)
-      return this.animatedPasswordLogin;
-    } else {
-      // En registro, solo devolver el placeholder de registro (ignorar el de login)
-      return this.animatedPasswordRegister;
-    }
-  }
-
-  // ===== Inicio / reinicio animación =====
-  private startStarWarsAnimation() {
-    // Invalidar tokens para cancelar cualquier animación en curso
-    this.bumpEmailLoginToken();
-    this.bumpPasswordLoginToken();
-    this.bumpNameRegisterToken();
-    this.bumpEmailRegisterToken();
-    this.bumpPasswordRegisterToken();
-
-    // Resetear todos los estados de animación
-    this.isTypingEmailLogin = this.isTypingPasswordLogin = this.isDeletingEmailLogin = this.isDeletingPasswordLogin = false;
-    this.isTypingNameRegister = this.isTypingEmailRegister = this.isTypingPasswordRegister = false;
-    this.isDeletingNameRegister = this.isDeletingEmailRegister = this.isDeletingPasswordRegister = false;
-    this.loginAnimationRunning = false;
-    this.registerAnimationRunning = false;
-
-    this.loginCharacterIndex = 0;
-    this.registerCharacterIndex = 0;
-
-    // Limpiar placeholders
-    this.animatedEmailLogin = '';
-    this.animatedPasswordLogin = '';
-    this.animatedNameRegister = '';
-    this.animatedEmailRegister = '';
-    this.animatedPasswordRegister = '';
-
-    // Iniciar solo la animación del modo actual
-    this.startAnimationForCurrentMode();
-  }
-
-  private startAnimationForCurrentMode() {
-    // Iniciar solo la animación del modo actual
-    // Las animaciones previas ya fueron detenidas por startStarWarsAnimation o restartAnimationForMode
-    if (this.mode() === 'login') {
-      this.startLoginAnimation();
-    } else {
-      this.startRegisterAnimation();
-    }
-  }
-
-  private async startLoginAnimation() {
-    // SOLO iniciar si estamos en modo login
-    if (this.mode() !== 'login') return;
-
-    // Si ya está corriendo, no iniciar otra vez
-    if (this.loginAnimationRunning) return;
-
-    this.loginAnimationRunning = true;
-
-    // Asegurar que los placeholders de registro estén vacíos
-    this.animatedNameRegister = '';
-    this.animatedEmailRegister = '';
-    this.animatedPasswordRegister = '';
-
-    while (this.loginAnimationRunning && this.mode() === 'login') {
-      // Tokens únicos para el ciclo completo
-      const emailToken = this.bumpEmailLoginToken();
-      const passwordToken = this.bumpPasswordLoginToken();
-
-      const email = this.loginCharacters[this.loginCharacterIndex].email;
-      const password = this.loginPasswords[this.loginPasswordIndex];
-
-      // 1. Animar entrada de email
-      await this.typeEmailLogin(email, emailToken);
-      if (emailToken !== this.emailLoginToken || !this.loginAnimationRunning || this.mode() !== 'login') break;
-
-      // 2. Animar entrada de password
-      await this.typePasswordLogin(password, passwordToken);
-      if (passwordToken !== this.passwordLoginToken || !this.loginAnimationRunning || this.mode() !== 'login') break;
-
-      // 3. Pausa de 3 segundos con todo completo
-      await this.delay(3000);
-      if (emailToken !== this.emailLoginToken || passwordToken !== this.passwordLoginToken || !this.loginAnimationRunning || this.mode() !== 'login') break;
-
-      // 4. Animar salida de password (primero)
-      await this.deletePasswordLogin(password, passwordToken);
-      if (passwordToken !== this.passwordLoginToken || !this.loginAnimationRunning || this.mode() !== 'login') break;
-
-      // 5. Animar salida de email (después)
-      await this.deleteEmailLogin(email, emailToken);
-      if (emailToken !== this.emailLoginToken || !this.loginAnimationRunning || this.mode() !== 'login') break;
-
-      // Descanso breve sin texto
-      await this.delay(800);
-      if (emailToken !== this.emailLoginToken || passwordToken !== this.passwordLoginToken || !this.loginAnimationRunning || this.mode() !== 'login') break;
-
-      this.loginCharacterIndex = (this.loginCharacterIndex + 1) % this.loginCharacters.length;
-      this.loginPasswordIndex = (this.loginPasswordIndex + 1) % this.loginPasswords.length;
-    }
-
-    // Limpiar al salir
-    this.animatedEmailLogin = '';
-    this.animatedPasswordLogin = '';
-    this.loginAnimationRunning = false;
-  }
-
-
-  private async startRegisterAnimation() {
-    // SOLO iniciar si estamos en modo registro
-    if (this.mode() !== 'register') return;
-
-    // Si ya está corriendo, no iniciar otra vez
-    if (this.registerAnimationRunning) return;
-
-    this.registerAnimationRunning = true;
-    this.runRegisterAnimationLoop();
-  }
-
-  private restartAnimationForMode() {
-    // Invalidar todo lo que esté en curso
-    this.bumpEmailLoginToken();
-    this.bumpPasswordLoginToken();
-    this.bumpNameRegisterToken();
-    this.bumpEmailRegisterToken();
-    this.bumpPasswordRegisterToken();
-
-    // Detener ambas animaciones
-    this.loginAnimationRunning = false;
-    this.registerAnimationRunning = false;
-
-    this.isTypingEmailLogin = this.isTypingPasswordLogin = this.isDeletingEmailLogin = this.isDeletingPasswordLogin = false;
-    this.isTypingNameRegister = this.isTypingEmailRegister = this.isTypingPasswordRegister = false;
-    this.isDeletingNameRegister = this.isDeletingEmailRegister = this.isDeletingPasswordRegister = false;
-
-    this.loginCharacterIndex = 0;
-    this.registerCharacterIndex = 0;
-
-    // LIMPIAR TODOS los placeholders inmediatamente
-    this.animatedEmailLogin = '';
-    this.animatedPasswordLogin = '';
-    this.animatedNameRegister = '';
-    this.animatedEmailRegister = '';
-    this.animatedPasswordRegister = '';
-
-    // Iniciar solo la animación del modo actual después de un breve delay
-    setTimeout(() => this.startAnimationForCurrentMode(), 50);
-  }
-
-  private async runRegisterAnimationLoop() {
-    // Asegurar que los placeholders de login estén vacíos
-    this.animatedEmailLogin = '';
-    this.animatedPasswordLogin = '';
-
-    while (this.registerAnimationRunning && this.mode() === 'register') {
-      // Tokens únicos para el ciclo completo
-      const nameToken = this.bumpNameRegisterToken();
-      const emailToken = this.bumpEmailRegisterToken();
-      const passwordToken = this.bumpPasswordRegisterToken();
-
-      const character = this.registerCharacters[this.registerCharacterIndex];
-      const password = this.loginPasswords[this.loginPasswordIndex];
-
-      // 1. Animar entrada de username
-      await this.typeNameRegister(character.name, nameToken);
-      if (nameToken !== this.nameRegisterToken || !this.registerAnimationRunning || this.mode() !== 'register') break;
-
-      // 2. Animar entrada de email
-      await this.typeEmailRegister(character.email, emailToken);
-      if (emailToken !== this.emailRegisterToken || !this.registerAnimationRunning || this.mode() !== 'register') break;
-
-      // 3. Animar entrada de password
-      await this.typePasswordRegister(password, passwordToken);
-      if (passwordToken !== this.passwordRegisterToken || !this.registerAnimationRunning || this.mode() !== 'register') break;
-
-      // 4. Pausa de 3 segundos con todo completo
-      await this.delay(3000);
-      if (nameToken !== this.nameRegisterToken || emailToken !== this.emailRegisterToken || passwordToken !== this.passwordRegisterToken || !this.registerAnimationRunning || this.mode() !== 'register') break;
-
-      // 5. Animar salida de password (primero)
-      await this.deletePasswordRegister(password, passwordToken);
-      if (passwordToken !== this.passwordRegisterToken || !this.registerAnimationRunning || this.mode() !== 'register') break;
-
-      // 6. Animar salida de email (después)
-      await this.deleteEmailRegister(character.email, emailToken);
-      if (emailToken !== this.emailRegisterToken || !this.registerAnimationRunning || this.mode() !== 'register') break;
-
-      // 7. Animar salida de username (último)
-      await this.deleteNameRegister(character.name, nameToken);
-      if (nameToken !== this.nameRegisterToken || !this.registerAnimationRunning || this.mode() !== 'register') break;
-
-      // Descanso breve sin texto
-      await this.delay(800);
-      if (nameToken !== this.nameRegisterToken || emailToken !== this.emailRegisterToken || passwordToken !== this.passwordRegisterToken || !this.registerAnimationRunning || this.mode() !== 'register') break;
-
-      this.registerCharacterIndex = (this.registerCharacterIndex + 1) % this.registerCharacters.length;
-      this.loginPasswordIndex = (this.loginPasswordIndex + 1) % this.loginPasswords.length;
-    }
-
-    // Limpiar al salir
-    this.animatedNameRegister = '';
-    this.animatedEmailRegister = '';
-    this.animatedPasswordRegister = '';
-    this.registerAnimationRunning = false;
-  }
-
-  // ===== Lógica de tipeo/borrado LOGIN =====
-  private async typeEmailLogin(text: string, token: number) {
-    if (this.isTypingEmailLogin) return;
-    this.isTypingEmailLogin = true;
-
-    for (let i = 0; i <= text.length; i++) {
-      if (token !== this.emailLoginToken || this.mode() !== 'login') break;
-      this.animatedEmailLogin = text.substring(0, i);
-      // Asegurar que el registro esté vacío
-      this.animatedEmailRegister = '';
-
-      let speed = 120;
-      if (i < text.length * 0.3) speed = 150;
-      else if (i > text.length * 0.7) speed = 80;
-      if (text[i] === '@' || text[i] === '.') speed = 200;
-
-      await this.delay(speed);
-    }
-
-    if (token === this.emailLoginToken) this.isTypingEmailLogin = false;
-  }
-
-  private async deleteEmailLogin(text: string, token: number) {
-    if (this.isDeletingEmailLogin) return;
-    this.isDeletingEmailLogin = true;
-
-    const starting = this.animatedEmailLogin || text;
-
-    for (let i = starting.length; i >= 0; i--) {
-      if (token !== this.emailLoginToken) break;
-      this.animatedEmailLogin = starting.substring(0, i);
-      await this.delay(60);
-    }
-
-    if (token === this.emailLoginToken) this.isDeletingEmailLogin = false;
-  }
-
-  private async typePasswordLogin(text: string, token: number) {
-    if (this.isTypingPasswordLogin) return;
-    this.isTypingPasswordLogin = true;
-
-    for (let i = 0; i <= text.length; i++) {
-      if (token !== this.passwordLoginToken || this.mode() !== 'login') break;
-      this.animatedPasswordLogin = text.substring(0, i);
-      // Asegurar que el registro esté vacío
-      this.animatedPasswordRegister = '';
-
-      let speed = 100;
-      if (i < text.length * 0.3) speed = 130;
-      else if (i > text.length * 0.7) speed = 70;
-      if (text[i] === '_' || text[i] === '!' || text[i] === '@') speed = 180;
-
-      await this.delay(speed);
-    }
-
-    if (token === this.passwordLoginToken) this.isTypingPasswordLogin = false;
-  }
-
-  private async deletePasswordLogin(text: string, token: number) {
-    if (this.isDeletingPasswordLogin) return;
-    this.isDeletingPasswordLogin = true;
-
-    const starting = this.animatedPasswordLogin || text;
-
-    for (let i = starting.length; i >= 0; i--) {
-      if (token !== this.passwordLoginToken) break;
-      this.animatedPasswordLogin = starting.substring(0, i);
-      await this.delay(50);
-    }
-
-    if (token === this.passwordLoginToken) this.isDeletingPasswordLogin = false;
-  }
-
-  // ===== Lógica de tipeo/borrado REGISTRO =====
-  private async typeNameRegister(text: string, token: number) {
-    if (this.isTypingNameRegister) return;
-    this.isTypingNameRegister = true;
-
-    for (let i = 0; i <= text.length; i++) {
-      if (token !== this.nameRegisterToken || this.mode() !== 'register') break;
-      this.animatedNameRegister = text.substring(0, i);
-      // Asegurar que el login esté vacío
-      this.animatedEmailLogin = '';
-      this.animatedPasswordLogin = '';
-
-      let speed = 120;
-      if (i < text.length * 0.3) speed = 150;
-      else if (i > text.length * 0.7) speed = 80;
-      if (text[i] === ' ') speed = 200;
-      else if (text[i] === '-' || text[i] === "'") speed = 180;
-
-      await this.delay(speed);
-    }
-
-    if (token === this.nameRegisterToken) this.isTypingNameRegister = false;
-  }
-
-  private async deleteNameRegister(text: string, token: number) {
-    if (this.isDeletingNameRegister) return;
-    this.isDeletingNameRegister = true;
-
-    const starting = this.animatedNameRegister || text;
-
-    for (let i = starting.length; i >= 0; i--) {
-      if (token !== this.nameRegisterToken) break;
-      this.animatedNameRegister = starting.substring(0, i);
-      await this.delay(60);
-    }
-
-    if (token === this.nameRegisterToken) this.isDeletingNameRegister = false;
-  }
-
-  private async typeEmailRegister(text: string, token: number) {
-    if (this.isTypingEmailRegister) return;
-    this.isTypingEmailRegister = true;
-
-    for (let i = 0; i <= text.length; i++) {
-      if (token !== this.emailRegisterToken || this.mode() !== 'register') break;
-      this.animatedEmailRegister = text.substring(0, i);
-      // Asegurar que el login esté vacío
-      this.animatedEmailLogin = '';
-
-      let speed = 120;
-      if (i < text.length * 0.3) speed = 150;
-      else if (i > text.length * 0.7) speed = 80;
-      if (text[i] === '@' || text[i] === '.') speed = 200;
-
-      await this.delay(speed);
-    }
-
-    if (token === this.emailRegisterToken) this.isTypingEmailRegister = false;
-  }
-
-  private async deleteEmailRegister(text: string, token: number) {
-    if (this.isDeletingEmailRegister) return;
-    this.isDeletingEmailRegister = true;
-
-    const starting = this.animatedEmailRegister || text;
-
-    for (let i = starting.length; i >= 0; i--) {
-      if (token !== this.emailRegisterToken) break;
-      this.animatedEmailRegister = starting.substring(0, i);
-      await this.delay(60);
-    }
-
-    if (token === this.emailRegisterToken) this.isDeletingEmailRegister = false;
-  }
-
-  private async typePasswordRegister(text: string, token: number) {
-    if (this.isTypingPasswordRegister) return;
-    this.isTypingPasswordRegister = true;
-
-    for (let i = 0; i <= text.length; i++) {
-      if (token !== this.passwordRegisterToken || this.mode() !== 'register') break;
-      this.animatedPasswordRegister = text.substring(0, i);
-      // Asegurar que el login esté vacío
-      this.animatedPasswordLogin = '';
-
-      let speed = 100;
-      if (i < text.length * 0.3) speed = 130;
-      else if (i > text.length * 0.7) speed = 70;
-      if (text[i] === '_' || text[i] === '!' || text[i] === '@') speed = 180;
-
-      await this.delay(speed);
-    }
-
-    if (token === this.passwordRegisterToken) this.isTypingPasswordRegister = false;
-  }
-
-  private async deletePasswordRegister(text: string, token: number) {
-    if (this.isDeletingPasswordRegister) return;
-    this.isDeletingPasswordRegister = true;
-
-    const starting = this.animatedPasswordRegister || text;
-
-    for (let i = starting.length; i >= 0; i--) {
-      if (token !== this.passwordRegisterToken) break;
-      this.animatedPasswordRegister = starting.substring(0, i);
-      await this.delay(50);
-    }
-
-    if (token === this.passwordRegisterToken) this.isDeletingPasswordRegister = false;
-  }
-
-  private delay(ms: number): Promise<void> {
-    return new Promise(resolve => setTimeout(resolve, ms));
-  }
-
-  // ==========================
-  // Acciones auth
-  // ==========================
   async submitLogin() {
     if (this.loginForm.invalid) {
       this.loginForm.markAllAsTouched();
@@ -933,33 +255,9 @@ export class HomeComponent implements OnInit, OnDestroy {
     const { email, password } = this.loginForm.getRawValue()!;
 
     try {
-      // ✅ Guardar credenciales ANTES del login (para auto-login post-verificación)
-      localStorage.setItem('pendingAuth', JSON.stringify({ email, password }));
-      
       await firstValueFrom(this.auth.login({ email: email!, password: password! }));
 
-      // ✅ Login exitoso - limpiar pendingAuth y cerrar panel
-      localStorage.removeItem('pendingAuth');
-      logger.debug('[Home] Login exitoso, cerrando panel auth');
-
-      // Transición con velo y blur antes de mostrar el home
-      this.authTransitioning = true;
-      this.authPhase = 'loading';
-      this.transition.start('login');
-      this.authTimers.forEach(t => clearTimeout(t));
-      this.authTimers = [];
-
-      const __t1 = setTimeout(() => { this.authPhase = 'success'; this.transition.setSuccess(); }, 1400);
-      const __t2 = setTimeout(() => {
-        this.authTransitioning = false;
-        this.transition.finish();
-        if (this.showAuthPanel) {
-          this.hiding = true;
-          setTimeout(() => { this.showAuthPanel = false; this.hiding = false; }, 240);
-        }
-      }, 2400);
-      this.authTimers.push(__t1, __t2);
-
+      this.showWelcome();
     } catch (error: any) {
       // ✅ Detectar error de verificación
       if (this.emailVerificationService.isEmailVerificationError(error)) {
@@ -986,17 +284,13 @@ export class HomeComponent implements OnInit, OnDestroy {
           logger.warn('[Home] ⚠️ Backend NO devolvió el email real. Usando valor ingresado:', emailToVerify);
         }
 
-        // ✅ Guardar credenciales con email real ANTES de iniciar polling
         logger.debug('[Home] Guardando credenciales para auto-login con email:', emailToVerify);
-        localStorage.setItem('pendingAuth', JSON.stringify({
+        this.pendingLogin = {
           email: emailToVerify,
           password: password!
-        }));
+        };
 
-        logger.debug('[Home] Iniciando polling con email:', emailToVerify);
 
-        // ✅ Iniciar polling para detectar cuando el email sea verificado
-        this.stopPolling = this.syncService.startPollingVerification(emailToVerify, 3000);
 
         // ✅ Iniciar temporizador SIEMPRE al activar waitingForVerification
         this.startResendCooldown();
@@ -1036,9 +330,8 @@ export class HomeComponent implements OnInit, OnDestroy {
             }
           });
 
-        // NO limpiar pendingAuth aquí
       } else {
-        localStorage.removeItem('pendingAuth');
+        this.pendingLogin = undefined;
 
         // Detectar y traducir errores comunes del backend
         const errorMessage = error?.message || error?.error?.message || '';
@@ -1066,19 +359,7 @@ export class HomeComponent implements OnInit, OnDestroy {
     // Intentar obtener el email de múltiples fuentes
     let emailToUse = this.actualEmail(); // Primero el email real (cuando se loguea con username)
 
-    if (!emailToUse) {
-      // Si no está en actualEmail, intentar desde pendingAuth en localStorage
-      const pendingAuth = localStorage.getItem('pendingAuth');
-      if (pendingAuth) {
-        try {
-          const parsed = JSON.parse(pendingAuth);
-          emailToUse = parsed.email;
-          logger.debug('[Home] Email obtenido de pendingAuth:', emailToUse);
-        } catch (e) {
-          logger.error('[Home] Error parseando pendingAuth:', e);
-        }
-      }
-    }
+    emailToUse ||= this.pendingLogin?.email ?? null;
 
     if (!emailToUse) {
       // Fallback a los formularios
@@ -1152,106 +433,65 @@ export class HomeComponent implements OnInit, OnDestroy {
    * Maneja cuando el email fue verificado desde otra pestaña (auto-login)
    */
   private handleEmailVerifiedFromAnotherTab(email: string): void {
-    logger.debug('[Home] 🎯 Auto-login iniciado. Email verificado:', email);
-
-    // Obtener credenciales de pendingAuth
-    const raw = localStorage.getItem('pendingAuth');
-    if (!raw) {
-      logger.warn('[Home] ⚠️ No hay credenciales pendientes para auto-login');
-      this.waitingForVerification.set(false);
+    const pending = this.pendingLogin;
+    if (!pending || pending.email.trim().toLowerCase() !== email.trim().toLowerCase()) {
       return;
     }
 
-    try {
-      const { email: savedEmail, password } = JSON.parse(raw);
-      logger.debug('[Home] 📝 Credenciales guardadas. Email:', savedEmail);
+    this.pendingLogin = undefined;
+    const { email: savedEmail, password } = pending;
+    this.loadingLogin = true;
+    this.loadingRegister = true;
+    this.auth.login({ email: savedEmail, password })
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: () => {
+          this.waitingForVerification.set(false);
+          this.needsEmailVerification.set(false);
+          this.loadingLogin = false;
+          this.loadingRegister = false;
+          this.showWelcome();
+        },
+        error: (err) => {
+          logger.error('[Home] ❌ Error en auto-login:', err);
+          logger.error('[Home]   - Status:', err?.status);
+          logger.error('[Home]   - Message:', err?.message);
+          logger.error('[Home]   - Error body:', err?.error);
 
-      // Verificar que el email coincida (case-insensitive)
-      const emailsMatch = savedEmail.toLowerCase().trim() === email.toLowerCase().trim();
-      logger.debug('[Home] 🔍 Comparando emails:');
-      logger.debug('  - Guardado:', savedEmail.toLowerCase().trim());
-      logger.debug('  - Verificado:', email.toLowerCase().trim());
-      logger.debug('  - Coinciden:', emailsMatch);
+          this.loadingLogin = false;
+          this.loadingRegister = false;
+          this.waitingForVerification.set(false);
+          this.errorLogin = this.translate.instant('auth.errors.auto_login_failed');
+          this.errorRegister = this.translate.instant('auth.errors.auto_login_failed');
+        }
+      });
+  }
 
-      if (!emailsMatch) {
-        logger.error('[Home] ❌ Los emails NO coinciden! No se puede hacer auto-login.');
-        this.waitingForVerification.set(false);
-        return;
-      }
+  private showWelcome(): void {
+    this.pendingLogin = undefined;
+    this.loginForm.controls.password.reset();
+    this.registerForm.controls.password.reset();
+    this.showAuthPanel = false;
+    this.hiding = false;
+    this.transition.start('login');
+    this.transition.setSuccess();
+    clearTimeout(this.welcomeTimer);
+    this.welcomeTimer = setTimeout(() => {
+      this.welcomeTimer = undefined;
+      this.transition.finish();
+    }, 700);
+  }
 
-      logger.debug('[Home] ✅ Emails coinciden. Procediendo con auto-login...');
-
-      // Hacer auto-login
-      logger.debug('[Home] 🔐 Llamando a auth.login con email:', savedEmail);
-      this.loadingLogin = true;
-      this.loadingRegister = true;
-      this.auth.login({ email: savedEmail, password })
-        .pipe(takeUntil(this.destroy$))
-        .subscribe({
-          next: (user) => {
-            logger.debug('[Home] 🎉 Auto-login EXITOSO!');
-            logger.debug('[Home]   - Usuario:', user);
-            this.waitingForVerification.set(false);
-            this.needsEmailVerification.set(false);
-            this.loadingLogin = false;
-            this.loadingRegister = false;
-
-            // Limpiar credenciales pendientes
-            localStorage.removeItem('pendingAuth');
-
-            // Detener polling si está activo
-            if (this.stopPolling) {
-              this.stopPolling();
-              this.stopPolling = undefined;
-            }
-
-            // Transición con velo y blur antes de mostrar el home
-            this.authTransitioning = true;
-            this.authPhase = 'loading';
-            this.transition.start('login');
-            this.authTimers.forEach(t => clearTimeout(t));
-            this.authTimers = [];
-
-            const __t1 = setTimeout(() => {
-              this.authPhase = 'success';
-              this.transition.setSuccess();
-            }, 1400);
-
-            const __t2 = setTimeout(() => {
-              this.authTransitioning = false;
-              this.transition.finish();
-              if (this.showAuthPanel) {
-                this.hiding = true;
-                setTimeout(() => {
-                  this.showAuthPanel = false;
-                  this.hiding = false;
-                }, 240);
-              }
-            }, 2400);
-
-            this.authTimers.push(__t1, __t2);
-          },
-          error: (err) => {
-            logger.error('[Home] ❌ Error en auto-login:', err);
-            logger.error('[Home]   - Status:', err?.status);
-            logger.error('[Home]   - Message:', err?.message);
-            logger.error('[Home]   - Error body:', err?.error);
-
-            this.loadingLogin = false;
-            this.loadingRegister = false;
-            this.waitingForVerification.set(false);
-            this.errorLogin = this.translate.instant('auth.errors.auto_login_failed');
-            this.errorRegister = this.translate.instant('auth.errors.auto_login_failed');
-            localStorage.removeItem('pendingAuth');
-          }
-        });
-    } catch (e) {
-      logger.error('[Home] Error parseando pendingAuth:', e);
-      this.waitingForVerification.set(false);
-    }
+  returnToLogin(): void {
+    this.loginForm.patchValue({ email: this.pendingLogin?.email ?? this.loginForm.controls.email.value });
+    this.pendingLogin = undefined;
+    this.waitingForVerification.set(false);
+    this.needsEmailVerification.set(false);
+    this.setMode('login');
   }
 
   async submitRegister() {
+    this.pendingLogin = undefined;
     // Resetear estado de verificación ANTES de validar
     this.needsEmailVerification.set(false);
     this.emailSent.set(false);
@@ -1287,14 +527,18 @@ export class HomeComponent implements OnInit, OnDestroy {
     try {
       const { username, email, password } = this.registerForm.getRawValue()!;
 
-      // ✅ Guardar credenciales ANTES del registro (para auto-login post-verificación)
-      localStorage.setItem('pendingAuth', JSON.stringify({ email, password }));
-
       const reg = await firstValueFrom(
         this.auth.register({ username: username!, email: email!, password: password! })
       );
 
-      logger.debug('[Home] Registro exitoso:', reg);
+      if (reg.verificationRequired === false) {
+        this.loginForm.patchValue({ email, password });
+        this.setMode('login');
+        await this.submitLogin();
+        return;
+      }
+
+      this.pendingLogin = { email: email!, password: password! };
 
       // ✅ Siempre mostrar banner de verificación después del registro
       this.needsEmailVerification.set(true);
@@ -1305,8 +549,6 @@ export class HomeComponent implements OnInit, OnDestroy {
       // ✅ Mensaje informativo
       logger.debug('[Home] Esperando verificación de email para:', email);
 
-      // ✅ Iniciar polling para detectar cuando el email sea verificado
-      this.stopPolling = this.syncService.startPollingVerification(email!, 3000);
 
       // Iniciar temporizador de 30 segundos para reenvío
       this.startResendCooldown();
@@ -1315,7 +557,7 @@ export class HomeComponent implements OnInit, OnDestroy {
       logger.error('[Home] Register error:', e);
 
       // ✅ Si falla el registro, limpiar pendingAuth
-      localStorage.removeItem('pendingAuth');
+      this.pendingLogin = undefined;
 
       if (this.emailVerificationService.isEmailVerificationError(e)) {
         this.needsEmailVerification.set(true);
