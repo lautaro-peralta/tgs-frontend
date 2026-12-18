@@ -61,6 +61,9 @@
     },
     "add": "Agregar",
     "cart": {
+      "offerUnavailable": "Hay ofertas que ya no están disponibles. Quitalas del carrito antes de seguir.",
+      "priceUpdated": "Cambiaron algunos precios. Revisá el total antes de confirmar la compra.",
+      "priceCheckFailed": "No se pudieron confirmar los precios. Probá de nuevo.",
       "open": "Abrir carrito",
       "items": "Carrito ({{count}})",
       "empty": "Tu carrito está vacío",
@@ -68,10 +71,8 @@
       "clear": "Vaciar",
       "goToCheckout": "Realizar compra",
       "total": "Total",
-      "orderSplit": "Pedido dividido en {{count}} ubicaciones",
-      "orderSplitDesc": "Crearemos {{count}} órdenes de compra, una por cada ubicación.",
-      "productCount_one": "producto",
-      "productCount_other": "productos",
+      "orderSplit": "Pedido a {{count}} distribuidores",
+      "orderSplitDesc": "Se confirma una compra por distribuidor.",
       "subtotal": "Subtotal",
       "multiplePurchaseNote": "Se crearán {{count}} compras separadas. Recibirás una confirmación por cada una.",
       "unavailable": "Productos no disponibles",
@@ -215,6 +216,15 @@
     }
   },
   "product": {
+    "distributorPricing": {
+      "distributor": "Distribuidor",
+      "action": "Precio por distribuidor",
+      "amount": "Precio de venta",
+      "base": "Precio base",
+      "reset": "Usar precio base",
+      "saved": "Precio del distribuidor actualizado.",
+      "failed": "No se pudo actualizar el precio del distribuidor."
+    },
     "title": "Productos",
     "new": "Nuevo producto",
     "close": "Cerrar",
@@ -687,6 +697,8 @@
       "distributor": "Distribuidor"
     },
     "form": {
+      "unitPrice": "Precio unitario",
+      "estimatedTotal": "Total estimado",
       "client": "Cliente",
       "clientFilterPh": "filtrar (dni o nombre)",
       "chooseClient": "Elegí un cliente",

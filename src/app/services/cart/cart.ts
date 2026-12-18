@@ -2,6 +2,7 @@ import { Injectable, computed, inject, signal } from '@angular/core';
 import { Observable, forkJoin, of } from 'rxjs';
 import { catchError, map } from 'rxjs/operators';
 import { ProductOffer } from '../../models/product/product.model';
+import { chargedUnitPrice } from '../../models/sale/sale.model';
 import { SaleService } from '../sale/sale';
 
 export interface CartItem {
@@ -35,6 +36,10 @@ export interface CheckoutResult {
   error?: string;
 }
 
+function cartTotal(items: CartItem[]): number {
+  return items.reduce((cents, item) => cents + Math.round(item.price * 100) * item.qty, 0) / 100;
+}
+
 /**
  * Fuente única de verdad del carrito: estado, persistencia, agrupación por
  * distribuidor y armado/envío del checkout. Los componentes solo deben
@@ -49,7 +54,7 @@ export class CartService {
   readonly items = this.itemsSig.asReadonly();
 
   readonly count = computed(() => this.itemsSig().reduce((n, it) => n + it.qty, 0));
-  readonly total = computed(() => this.itemsSig().reduce((s, it) => s + it.price * it.qty, 0));
+  readonly total = computed(() => cartTotal(this.itemsSig()));
 
   readonly distributorGroups = computed<DistributorGroup[]>(() => {
     const grouped = new Map<string, CartItem[]>();
@@ -63,7 +68,7 @@ export class CartService {
       name: items[0].distributorName,
       zone: items[0].zone,
       items,
-      subtotal: items.reduce((s, it) => s + it.price * it.qty, 0),
+      subtotal: cartTotal(items),
     }));
   });
 
@@ -74,7 +79,7 @@ export class CartService {
     const idx = items.findIndex((it) => it.offerId === offer.offerId);
     if (idx >= 0) {
       const updated = [...items];
-      updated[idx] = { ...updated[idx], qty: updated[idx].qty + 1 };
+      updated[idx] = { ...updated[idx], price: offer.price, qty: updated[idx].qty + 1 };
       this.itemsSig.set(updated);
     } else {
       this.itemsSig.set([
@@ -93,6 +98,20 @@ export class CartService {
       ]);
     }
     this.persist();
+  }
+
+  syncPrices(offers: ProductOffer[]): boolean {
+    const prices = new Map(offers.map(offer => [offer.offerId, offer.price]));
+    const current = this.itemsSig();
+    const updated = current.map(item => {
+      const price = prices.get(item.offerId);
+      return price === undefined || price === item.price ? item : { ...item, price };
+    });
+
+    if (updated.every((item, index) => item === current[index])) return false;
+    this.itemsSig.set(updated);
+    this.persist();
+    return true;
   }
 
   inc(offerId: string): void {
@@ -134,13 +153,25 @@ export class CartService {
           details: group.items.map((it) => ({ productId: it.productId, quantity: it.qty })),
         })
         .pipe(
-          map(
-            (response): CheckoutResult => ({
-              distributor: group,
+          map((response): CheckoutResult => {
+            const sale = response.data;
+            const confirmedPrices = new Map(
+              sale?.details?.map(detail => [detail.product?.id ?? detail.productId, chargedUnitPrice(detail)])
+            );
+            const items = group.items.map(item => ({
+              ...item,
+              price: confirmedPrices.get(item.productId) ?? item.price,
+            }));
+            return {
+              distributor: {
+                ...group,
+                items,
+                subtotal: sale?.amount ?? sale?.saleAmount ?? sale?.total ?? cartTotal(items),
+              },
               success: true,
-              saleId: response.data?.id,
-            })
-          ),
+              saleId: sale?.id,
+            };
+          }),
           catchError((error) =>
             of<CheckoutResult>({
               distributor: group,

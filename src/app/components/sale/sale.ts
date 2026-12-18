@@ -13,9 +13,9 @@ import { AuthService } from '../../services/auth/auth';
 import { Role } from '../../models/user/user.model';
 
 import {
-  SaleDTO, CreateSaleDTO, SaleDetailDTO, SaleClientDTO
+  SaleDTO, CreateSaleDTO, SaleDetailDTO, SaleClientDTO, chargedUnitPrice
 } from '../../models/sale/sale.model';
-import { ProductDTO } from '../../models/product/product.model';
+import { ProductDTO, ProductOffer, productOffers } from '../../models/product/product.model';
 import { ClientDTO } from '../../models/client/client.model';
 
 import { forkJoin } from 'rxjs';
@@ -31,16 +31,6 @@ type SaleForm = {
   clientDni: FormControl<string | null>;
   productId: FormControl<number | null>;
   quantity: FormControl<number>;
-};
-
-type ProductOffer = {
-  productId: number;
-  description: string;
-  price: number;
-  stock: number;
-  distributorDni: string;
-  distributorName: string;
-  zoneName?: string;
 };
 
 type Line = {
@@ -843,38 +833,32 @@ export class SaleComponent implements OnInit {
   });
 });
 
-  // Genera ofertas de productos (product x distributor combinations)
   productOffers = computed(() => {
-    const offers: ProductOffer[] = [];
-    const allProds = this.products();
-
-    allProds.forEach(p => {
-      if (p.distributors && p.distributors.length > 0) {
-        p.distributors.forEach(d => {
-          offers.push({
-            productId: p.id,
-            description: p.description,
-            price: p.price,
-            stock: p.stock,
-            distributorDni: d.dni,
-            distributorName: d.name,
-            zoneName: d.zone?.name
-          });
-        });
-      }
-    });
-
-    // ✅ Si es distribuidor (no admin), filtrar solo sus productos
-    if (this.isDistributor() && !this.isAdmin()) {
-      const userDni = this.currentUserDni();
-      if (userDni) {
-        return offers.filter(offer => offer.distributorDni === userDni);
-      }
-      return [];
-    }
-
-    return offers;
+    const offers = productOffers(this.products());
+    if (!this.isDistributor() || this.isAdmin()) return offers;
+    return offers.filter(offer => offer.distributorDni === this.currentUserDni());
   });
+
+  private readonly offersById = computed(() =>
+    new Map(this.productOffers().map(offer => [offer.offerId, offer]))
+  );
+
+  offerForLine(line: Line): ProductOffer | undefined {
+    return this.offersById().get(`${line.productId}-${line.distributorDni}`);
+  }
+
+  estimatedTotal = computed(() =>
+    this.lines().reduce((cents, line) => {
+      const price = this.offerForLine(line)?.price ?? 0;
+      return cents + Math.round(price * 100) * line.quantity;
+    }, 0) / 100
+  );
+
+  setLineQuantity(index: number, quantity: number | null): void {
+    this.lines.update(lines => lines.map((line, i) =>
+      i === index ? { ...line, quantity: quantity ?? 0 } : line
+    ));
+  }
 
   filteredClients = computed(() => {
     const q = this.clientSearch().toLowerCase().trim();
@@ -897,7 +881,7 @@ export class SaleComponent implements OnInit {
       String(o.productId).includes(q) ||
       o.description.toLowerCase().includes(q) ||
       o.distributorName.toLowerCase().includes(q) ||
-      (o.zoneName || '').toLowerCase().includes(q)
+      (o.zone?.name || '').toLowerCase().includes(q)
     );
   });
 
@@ -1020,11 +1004,7 @@ export class SaleComponent implements OnInit {
   }
 
   detailPrice(d: SaleDetailDTO): number {
-    const sub = (d as any).subtotal;
-    if (typeof sub === 'number' && Number.isFinite(sub)) return sub / (Number(d.quantity) || 1);
-    if (d.product && typeof d.product.price === 'number') return d.product.price;
-    const p = this.getProdById(d.productId);
-    return p?.price ?? 0;
+    return chargedUnitPrice(d) ?? this.getProdById(d.productId)?.price ?? 0;
   }
 
   getClient(v: SaleDTO): SaleClientDTO | null { return v.client ?? null; }
@@ -1098,7 +1078,7 @@ export class SaleComponent implements OnInit {
 
     if (v.details && v.details.length) {
       return v.details.reduce((sum, d) => {
-        const sub = (d as any).subtotal;
+        const sub = d.subtotal;
         if (typeof sub === 'number') return sum + sub;
         const price = this.detailPrice(d);
         const quantity = Number(d.quantity) || 0;
@@ -1160,7 +1140,7 @@ export class SaleComponent implements OnInit {
   }
 
   trackByClientDni = (_: number, c: ClientDTO) => c.dni;
-  trackByOfferId = (_: number, o: ProductOffer) => `${o.productId}-${o.distributorDni}`;
+  trackByOfferId = (_: number, offer: ProductOffer) => offer.offerId;
 
   save() {
     this.submitted.set(true);

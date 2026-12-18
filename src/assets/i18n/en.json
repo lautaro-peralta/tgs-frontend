@@ -43,6 +43,9 @@
     },
     "add": "Add",
     "cart": {
+      "offerUnavailable": "Some offers are no longer available. Remove them from the cart before continuing.",
+      "priceUpdated": "Some prices changed. Review the total before confirming your purchase.",
+      "priceCheckFailed": "Could not confirm the current prices. Try again.",
       "open": "Open cart",
       "items": "Cart ({{count}})",
       "empty": "Your cart is empty",
@@ -50,10 +53,8 @@
       "clear": "Clear",
       "goToCheckout": "Checkout",
       "total": "Total",
-      "orderSplit": "Order split into {{count}} locations",
-      "orderSplitDesc": "We will create {{count}} purchase orders, one for each location.",
-      "productCount_one": "product",
-      "productCount_other": "products",
+      "orderSplit": "Order from {{count}} distributors",
+      "orderSplitDesc": "One purchase is confirmed per distributor.",
       "subtotal": "Subtotal",
       "multiplePurchaseNote": "{{count}} separate purchases will be created. You will receive a confirmation for each one.",
       "unavailable": "Products unavailable",
@@ -197,6 +198,15 @@
     }
   },
   "product": {
+    "distributorPricing": {
+      "distributor": "Distributor",
+      "action": "Distributor price",
+      "amount": "Sale price",
+      "base": "Base price",
+      "reset": "Use base price",
+      "saved": "Distributor price updated.",
+      "failed": "Could not update the distributor price."
+    },
     "title": "Products",
     "new": "New product",
     "close": "Close",
@@ -672,6 +682,8 @@
       "distributor": "Distributor"
     },
     "form": {
+      "unitPrice": "Unit price",
+      "estimatedTotal": "Estimated total",
       "client": "Client",
       "clientFilterPh": "filter (dni or name)",
       "chooseClient": "Choose a client",

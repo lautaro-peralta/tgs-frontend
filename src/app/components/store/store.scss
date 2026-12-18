@@ -370,6 +370,15 @@
   align-items: center;
   justify-content: space-between;
   margin-bottom: var(--sp-3);
+  gap: var(--sp-3);
+
+  h4 {
+    margin: 0;
+  }
+
+  .btn {
+    width: auto;
+  }
 }
 
 
@@ -2137,4 +2146,39 @@
 
 .role-indicator .muted {
   margin: 0;
+}
+
+.cart-drawer {
+  background: var(--bg-elev);
+
+  .multiple-distributors-info {
+    margin-block: 0 var(--sp-4);
+    padding: 0;
+    border: 0;
+    background: transparent;
+  }
+
+  .alert-header {
+    color: var(--text);
+    border-color: var(--border);
+    background: var(--bg-panel);
+  }
+
+  .distributor-card {
+    padding: var(--sp-3);
+    border: 1px solid var(--border);
+    background: var(--bg-panel);
+    box-shadow: none;
+    transform: none;
+  }
+
+  .product-name {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .card-header,
+  .compact-products-list li {
+    background: transparent;
+  }
 }
