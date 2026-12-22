@@ -11,7 +11,6 @@ import {
   UpdateSaleDTO,
   SaleDetailDTO,
 } from '../../models/sale/sale.model';
-import { logger } from '../../core/logger';
 
 /**
  * Forma real de la respuesta del backend para listados de ventas
@@ -88,16 +87,16 @@ export class SaleService {
 // src/app/services/sale/sale.service.ts - SOLO CAMBIAR createSale()
 
   createSale(payload: CreateSaleDTO): Observable<ApiResponse<SaleDTO>> {
-    logger.debug('[SaleService] createSale - raw payload:', payload);
-
     const detailsArray = (payload.details || []).map((d: SaleDetailDTO) => ({
       productId: Number(d.productId),
       quantity: Number(d.quantity),
     }));
 
     const normalizedPayload: any = {
-      clientDni: payload.clientDni ? String(payload.clientDni).trim() : undefined,
-      distributorDni: String(payload.distributorDni).trim(),
+      ...(payload.clientDni && { clientDni: payload.clientDni.trim() }),
+      ...(payload.distributorId
+        ? { distributorId: payload.distributorId.trim() }
+        : { distributorDni: payload.distributorDni?.trim() }),
       // ⚠️ El backend parece requerir AMBOS campos
       detail: JSON.stringify(detailsArray), // Backend valida este campo como string
       details: detailsArray, // Backend también valida este campo como array
@@ -112,8 +111,6 @@ export class SaleService {
         address: payload.person.address ? String(payload.person.address).trim() : undefined,
       };
     }
-
-    logger.debug('[SaleService] createSale - normalized payload:', normalizedPayload);
 
     return this.http.post<ApiResponse<SaleDTO>>(
       this.base,

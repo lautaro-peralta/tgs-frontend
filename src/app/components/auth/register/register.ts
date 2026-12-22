@@ -5,11 +5,9 @@ import { ReactiveFormsModule, FormBuilder, Validators, AbstractControl, Validati
 import { RouterModule, Router } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 import { Subject, takeUntil } from 'rxjs';
-import { HttpErrorResponse } from '@angular/common/http';
 import { AuthService } from '../../../services/auth/auth';
-import { EmailVerificationService } from '../../../features/inbox/services/email.verification';
+import { EmailVerificationService, VerificationCooldown } from '../../../features/inbox/services/email.verification';
 import { EmailVerificationSyncService } from '../../../services/email-verification-sync.service';
-import { logger } from '../../../core/logger';
 
 @Component({
   selector: 'app-register',
@@ -37,12 +35,10 @@ export class RegisterComponent implements OnDestroy {
   registrationSuccess = signal(false);
 
   // Estado del botón de reenvío
-  resendCooldown = signal(0); // Segundos restantes para poder reenviar
-  canResend = signal(false); // Si puede reenviar el email
-  resendingEmail = signal(false); // Si está enviando el email
-
-  // Cleanup functions
-  private cooldownInterval?: any;
+  private readonly cooldown = new VerificationCooldown();
+  readonly resendCooldown = this.cooldown.seconds;
+  readonly canResend = this.cooldown.canResend;
+  resendingEmail = signal(false);
 
   form = this.fb.group({
     username: ['', [
@@ -65,16 +61,8 @@ export class RegisterComponent implements OnDestroy {
     // Effect para detectar cuando el email fue verificado desde otra pestaña
     effect(() => {
       const verificationEvent = this.syncService.emailVerified();
-      logger.debug('[Register] Effect ejecutado. Verification event:', verificationEvent, 'Waiting:', this.waitingForVerification());
-
-      if (verificationEvent) {
-        logger.debug('[Register] ✅ Email verificado detectado!', verificationEvent);
-        if (this.waitingForVerification()) {
-          logger.debug('[Register] Procediendo con auto-login para:', verificationEvent.email);
-          this.handleEmailVerifiedFromAnotherTab(verificationEvent.email);
-        } else {
-          logger.debug('[Register] No estamos esperando verificación, ignorando evento');
-        }
+      if (verificationEvent && this.waitingForVerification()) {
+        this.handleEmailVerifiedFromAnotherTab(verificationEvent.email);
       }
     });
 
@@ -84,13 +72,9 @@ export class RegisterComponent implements OnDestroy {
     this.destroy$.next();
     this.destroy$.complete();
 
-
-    // Remover listener de storage
-
     // Limpiar el temporizador de cooldown
-    if (this.cooldownInterval) {
-      clearInterval(this.cooldownInterval);
-    }
+    this.pendingLogin = undefined;
+    this.cooldown.clear();
 
     // Limpiar el servicio de sincronización
     this.syncService.reset();
@@ -147,31 +131,27 @@ export class RegisterComponent implements OnDestroy {
     }).pipe(
       takeUntil(this.destroy$)
     ).subscribe({
-      next: () => {
-        logger.debug('[Register] ✅ Registro exitoso');
+      next: (registration) => {
         this.loading.set(false);
         this.registrationSuccess.set(true);
+        this.form.controls.password.reset();
+        this.pendingLogin = { email: email!, password: password! };
+        if (registration.verificationRequired === false) {
+          this.handleEmailVerifiedFromAnotherTab(email!);
+          return;
+        }
         this.needsEmailVerification.set(true);
         this.waitingForVerification.set(true);
-
-        // Guardar credenciales para auto-login después de verificación
-        logger.debug('[Register] Guardando credenciales para auto-login posterior');
-        this.pendingLogin = {
-          email: email!,
-          password: password!
-        };
-
-        // NO intentar auto-login - solo esperar la verificación
-        logger.debug('[Register] Esperando verificación de email para:', email);
-
-
-        // Iniciar temporizador de 30 segundos para reenvío
-        this.startResendCooldown();
+        if (registration.verificationEmailSent === false) {
+          this.cooldown.clear();
+          this.error.set('No se pudo enviar el correo. Usá el botón de reenvío.');
+        } else {
+          this.cooldown.start();
+        }
       },
       error: (err) => {
         this.loading.set(false);
         this.error.set(err.message || 'No se pudo registrar');
-        logger.error('[Register] Error en registro:', err);
       }
     });
   }
@@ -191,12 +171,9 @@ export class RegisterComponent implements OnDestroy {
     this.auth.login({ email: savedEmail, password })
       .pipe(takeUntil(this.destroy$))
       .subscribe({
-        next: (user) => {
+        next: () => {
           this.loading.set(false);
           this.waitingForVerification.set(false);
-          logger.debug('[Register] Auto-login exitoso:', user);
-
-
 
           // Redirigir
           setTimeout(() => {
@@ -206,7 +183,6 @@ export class RegisterComponent implements OnDestroy {
         error: (err) => {
           this.loading.set(false);
           this.waitingForVerification.set(false);
-          logger.error('[Register] Error en auto-login:', err);
           this.error.set('Email verificado, pero ocurrió un error al iniciar sesión.');
         }
       });
@@ -282,89 +258,24 @@ export class RegisterComponent implements OnDestroy {
   }
 
   /**
-   * Inicia el temporizador de 30 segundos para poder reenviar el email
-   */
-  private startResendCooldown(): void {
-    this.resendCooldown.set(30);
-    this.canResend.set(false);
-
-    // Limpiar intervalo anterior si existe
-    if (this.cooldownInterval) {
-      clearInterval(this.cooldownInterval);
-    }
-
-    // Iniciar cuenta regresiva
-    this.cooldownInterval = setInterval(() => {
-      const current = this.resendCooldown();
-      if (current > 0) {
-        this.resendCooldown.set(current - 1);
-      } else {
-        // Cuando llega a 0, habilitar el botón de reenvío
-        this.canResend.set(true);
-        if (this.cooldownInterval) {
-          clearInterval(this.cooldownInterval);
-          this.cooldownInterval = undefined;
-        }
-      }
-    }, 1000);
-  }
-
-  /**
    * Reenvía el email de verificación
    */
   resendVerificationEmail(): void {
-    logger.debug('[Register] 🔄 Botón de reenvío clickeado');
-
-    // Intentar obtener el email de múltiples fuentes
-    const emailToUse = this.form.get('email')?.value || this.pendingLogin?.email;
-
-    if (!emailToUse) {
-      logger.error('[Register] ❌ No se pudo obtener el email para reenviar');
-      this.error.set('Por favor ingresa tu email');
-      return;
-    }
-
-    logger.debug('[Register] 📧 Reenviando email a:', emailToUse);
+    const email = this.pendingLogin?.email;
+    if (!email || this.resendingEmail() || !this.canResend()) return;
     this.resendingEmail.set(true);
     this.error.set(null);
-
-    // Usar endpoint público para usuarios no autenticados
-    this.emailVerificationService.resendForUnverified(emailToUse)
+    this.emailVerificationService.resendForUnverified(email)
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: (response) => {
           this.resendingEmail.set(false);
-          logger.debug('[Register] Respuesta del reenvío:', response);
-          if (response.success) {
-            logger.debug('[Register] ✅ Email de verificación reenviado');
-            this.error.set('Email reenviado correctamente. Revisa tu bandeja de entrada.');
-
-            // Reiniciar temporizador de cooldown
-            this.startResendCooldown();
-          } else {
-            logger.warn('[Register] ⚠️ Reenvío no exitoso:', response.message);
-            this.error.set(response.message || 'No se pudo enviar el email.');
-          }
+          if (response.success) this.cooldown.start();
+          else this.error.set('No se pudo solicitar el envío del correo.');
         },
-        error: (err: HttpErrorResponse) => {
+        error: () => {
           this.resendingEmail.set(false);
-          logger.error('[Register] ❌ Error al reenviar:', err);
-
-          // Usar helpers del servicio para detectar errores específicos
-          if (this.emailVerificationService.isCooldownError(err)) {
-            logger.debug('[Register] Error de cooldown detectado');
-            this.error.set('Ya enviamos un email recientemente. Por favor espera unos minutos antes de reenviar.');
-            // Aún así, reiniciar el temporizador para que el usuario pueda intentar después
-            this.startResendCooldown();
-          } else if (this.emailVerificationService.isAlreadyVerifiedError(err)) {
-            logger.debug('[Register] Email ya verificado');
-            this.error.set('Tu email ya está verificado. Intenta iniciar sesión.');
-            this.needsEmailVerification.set(false);
-          } else if (err.status === 404) {
-            this.error.set('No se encontró una cuenta con este email.');
-          } else {
-            this.error.set(err.error?.message || 'Error al enviar el email de verificación.');
-          }
+          this.error.set('No se pudo solicitar el envío del correo.');
         }
       });
   }

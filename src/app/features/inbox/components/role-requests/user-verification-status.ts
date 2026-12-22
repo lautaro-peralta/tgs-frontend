@@ -5,7 +5,6 @@ import { CommonModule } from '@angular/common';
 import { UserVerificationService } from '../../services/user-verification';
 import { UserVerificationStatusResponse, UserVerificationStatus } from '../../models/user-verification.model';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
-import { logger } from '../../../../core/logger';
 
 @Component({
   selector: 'app-user-verification-status',
@@ -54,8 +53,6 @@ export class UserVerificationStatusComponent implements OnInit {
     }
   }
 
-// user-verification-status.ts - REEMPLAZAR el método requestVerification
-// user-verification-status.ts - REEMPLAZAR el método requestVerification
 
 async requestVerification(): Promise<void> {
   // ✅ Validación estricta antes de hacer la petición
@@ -68,20 +65,10 @@ async requestVerification(): Promise<void> {
     this.requesting = true;
     this.error = null;
     
-    logger.debug('[UserVerificationStatus] 📤 Requesting verification:', {
-      email: this.userEmail,
-      hasCompleteProfile: this.hasCompleteProfile
-    });
-    
     await this.userVerificationService.requestVerification({ email: this.userEmail });
-    
-    logger.debug('[UserVerificationStatus] ✅ Verification requested successfully');
-    
-    // Recargar el estado
     await this.loadVerificationStatus();
     
   } catch (err: any) {
-    logger.error('[UserVerificationStatus] ❌ Error requesting verification:', err);
     
     // Manejo detallado de errores
     if (err.status === 500) {

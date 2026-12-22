@@ -9,7 +9,6 @@ import {
   PaginatedUserVerifications,
   UserVerificationSearchParams,
 } from '../models/user-verification.model';
-import { logger } from '../../../core/logger';
 
 @Injectable({
   providedIn: 'root'
@@ -22,31 +21,13 @@ export class UserVerificationService {
   /**
    * Solicitar verificación de usuario
    */
-// user-verification.ts - ACTUALIZAR el método requestVerification
-
   async requestVerification(data: RequestUserVerificationDTO): Promise<UserVerification> {
-    logger.debug('[UserVerificationService] 📤 Requesting verification:', data);
-    
-    try {
-      const response = await firstValueFrom(
-        this.http.post<{ data: UserVerification }>(
-          `${this.baseUrl}/request`,
-          data,
-          { withCredentials: true }
-        )
-      );
-      
-      logger.debug('[UserVerificationService] ✅ Verification response:', response);
-      return response.data;
-    } catch (error: any) {
-      logger.error('[UserVerificationService] ❌ Request failed:', {
-        status: error.status,
-        statusText: error.statusText,
-        error: error.error,
-        url: error.url
-      });
-      throw error;
-    }
+    const response = await firstValueFrom(
+      this.http.post<{ data: UserVerification }>(
+        `${this.baseUrl}/request`, data, { withCredentials: true }
+      )
+    );
+    return response.data;
   }
 
   /**
@@ -68,7 +49,7 @@ export class UserVerificationService {
   async getVerificationStatus(email: string): Promise<UserVerificationStatusResponse> {
     const response = await firstValueFrom(
       this.http.get<{ data: UserVerificationStatusResponse }>(
-        `${this.baseUrl}/status/${email}`,
+        `${this.baseUrl}/status/${encodeURIComponent(email)}`,
         { withCredentials: true }
       )
     );
@@ -99,7 +80,7 @@ export class UserVerificationService {
   async approveVerification(email: string): Promise<UserVerification> {
     const response = await firstValueFrom(
       this.http.post<{ data: UserVerification }>(
-        `${this.baseUrl}/admin/approve/${email}`,
+        `${this.baseUrl}/admin/approve/${encodeURIComponent(email)}`,
         {},
         { withCredentials: true }
       )
@@ -113,7 +94,7 @@ export class UserVerificationService {
   async rejectVerification(email: string, data?: RejectUserVerificationDTO): Promise<UserVerification> {
     const response = await firstValueFrom(
       this.http.post<{ data: UserVerification }>(
-        `${this.baseUrl}/admin/reject/${email}`,
+        `${this.baseUrl}/admin/reject/${encodeURIComponent(email)}`,
         data || {},
         { withCredentials: true }
       )
@@ -127,7 +108,7 @@ export class UserVerificationService {
   async cancelVerification(email: string): Promise<void> {
     await firstValueFrom(
       this.http.delete<{ message: string }>(
-        `${this.baseUrl}/admin/cancel/${email}`,
+        `${this.baseUrl}/admin/cancel/${encodeURIComponent(email)}`,
         { withCredentials: true }
       )
     );

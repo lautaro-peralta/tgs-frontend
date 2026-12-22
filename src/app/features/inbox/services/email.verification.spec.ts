@@ -1,6 +1,6 @@
-import { TestBed } from '@angular/core/testing';
+import { TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
-import { EmailVerificationService, VerificationStatusResponse, ResendResponse } from './email.verification';
+import { VerificationCooldown, EmailVerificationService, VerificationStatusResponse, ResendResponse } from './email.verification';
 
 describe('EmailVerificationService', () => {
   let service: EmailVerificationService;
@@ -19,6 +19,19 @@ describe('EmailVerificationService', () => {
   afterEach(() => {
     httpMock.verify(); // Verify that no unmatched requests are outstanding
   });
+
+  it('allows a resend after two minutes and cancels the timer on reset', fakeAsync(() => {
+    const cooldown = new VerificationCooldown();
+    cooldown.start();
+    expect(cooldown.seconds()).toBe(120);
+    tick(119000);
+    expect(cooldown.canResend()).toBeFalse();
+    tick(1000);
+    expect(cooldown.canResend()).toBeTrue();
+    cooldown.start();
+    cooldown.clear();
+    expect(cooldown.canResend()).toBeTrue();
+  }));
 
   describe('verifyToken()', () => {
     it('should verify a valid token successfully', (done) => {
@@ -261,9 +274,9 @@ describe('EmailVerificationService', () => {
 
   describe('Error Detection Helpers', () => {
     describe('isEmailVerificationError()', () => {
-      it('should detect email verification error by status code', () => {
-        const error = { status: 403 };
-        expect(service.isEmailVerificationError(error)).toBe(true);
+      it('does not send verification requests for unrelated access denials', () => {
+        expect(service.isEmailVerificationError({ status: 403 })).toBeFalse();
+        expect(service.isEmailVerificationError({ status: 403, code: 'CSRF_REJECTED' })).toBeFalse();
       });
 
       it('should detect email verification error by code', () => {

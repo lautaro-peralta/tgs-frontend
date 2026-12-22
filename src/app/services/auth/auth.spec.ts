@@ -2,6 +2,8 @@ import { TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { Router } from '@angular/router';
 import { AuthService, AuthResponse, LoginRequest, RegisterRequest } from './auth';
+import { CartService } from '../cart/cart';
+import { productOffers } from '../../models/product/product.model';
 import { Role, User } from '../../models/user/user.model';
 
 describe('AuthService', () => {
@@ -50,11 +52,13 @@ describe('AuthService', () => {
 
     // Clear localStorage before each test
     localStorage.clear();
+    sessionStorage.clear();
   });
 
   afterEach(() => {
     httpMock.verify();
     localStorage.clear();
+    sessionStorage.clear();
   });
 
   describe('Service Initialization', () => {
@@ -378,33 +382,90 @@ describe('AuthService', () => {
   });
 
   describe('Session Persistence', () => {
-    it('should remember a session without storing the token or profile', (done) => {
-      service.login({ email: 'test@example.com', password: 'password' }).subscribe(() => {
-        expect(service.hasSessionHint()).toBeTrue();
-        expect(localStorage.getItem('auth_token')).toBeNull();
-        expect(localStorage.getItem('auth_user')).toBeNull();
-        done();
+    const [offer] = productOffers([{
+      id: 12, price: 20, stock: 8, isIllegal: false, description: 'Demo',
+      distributors: [{ publicId: '01936e9f-2000-7000-8000-000000000101', name: 'Demo' }]
+    }]);
+
+    function loadAccountWithPrivateData(): CartService {
+      service.initialize();
+      httpMock.expectOne('/api/users/me').flush(mockAuthResponse);
+      const cart = TestBed.inject(CartService);
+      cart.add(offer);
+      service.profilePhoto.set('test-photo-data');
+      expect(sessionStorage.getItem('cart.v2')).toBeTruthy();
+      return cart;
+    }
+
+    it('should persist only a session hint after login, without credentials or profile data', () => {
+      service.login({ email: mockUser.email, password: 'TemporarySecret123!' }).subscribe();
+      httpMock.expectOne('/api/auth/login').flush({
+        ...mockAuthResponse, meta: { ...mockAuthResponse.meta, token: 'test-token-123' }
+      });
+      httpMock.expectOne('/api/users/me').flush(mockAuthResponse);
+      expect(service.hasSessionHint()).toBeTrue();
+      expect(Object.entries(localStorage)).toEqual([['garrsys.session', '1']]);
+      expect(sessionStorage.length).toBe(0);
+    });
+
+    it('clears the tab cart and account photo on logout, including during a pending profile request', () => {
+      const cart = loadAccountWithPrivateData();
+      service.me().subscribe();
+      const pendingProfile = httpMock.expectOne('/api/users/me');
+      service.logout().subscribe();
+      httpMock.expectOne('/api/auth/logout').flush({});
+      pendingProfile.flush(mockAuthResponse);
+
+      expect(service.user()).toBeNull();
+      expect(service.profilePhoto()).toBeNull();
+      expect(cart.items()).toEqual([]);
+      expect(sessionStorage.getItem('cart.v2')).toBeNull();
+    });
+
+    it('forgets account data on logout in another tab', () => {
+      const cart = loadAccountWithPrivateData();
+      localStorage.removeItem('garrsys.session');
+      window.dispatchEvent(new StorageEvent('storage', {
+        key: 'garrsys.session', oldValue: '1', newValue: null
+      }));
+
+      expect(service.user()).toBeNull();
+      expect(cart.items()).toEqual([]);
+      expect(service.profilePhoto()).toBeNull();
+      expect(sessionStorage.getItem('cart.v2')).toBeNull();
+    });
+
+    it('clears the cart and profile photo when the server returns a new account', () => {
+      const cart = loadAccountWithPrivateData();
+      service.me().subscribe();
+      httpMock.expectOne('/api/users/me').flush({
+        ...mockAuthResponse, data: { ...mockUser, id: 'other-account' }
       });
 
-      const req = httpMock.expectOne('/api/auth/login');
-      req.flush({ ...mockAuthResponse, meta: { ...mockAuthResponse.meta, token: 'test-token-123' } as any });
-
-      // ✅ Manejar la petición /api/users/me
-      const meReq = httpMock.expectOne('/api/users/me');
-      meReq.flush(mockAuthResponse);
+      expect(service.user()?.id).toBe('other-account');
+      expect(cart.items()).toEqual([]);
+      expect(service.profilePhoto()).toBeNull();
+      expect(sessionStorage.getItem('cart.v2')).toBeNull();
     });
 
     it('should delete legacy storage and validate the session with the server', () => {
-      // ✅ Usar los nombres correctos de las keys
       localStorage.setItem('auth_token', 'existing-token');
       localStorage.setItem('auth_user', JSON.stringify(mockUser));
       localStorage.setItem('pendingAuth', JSON.stringify({ password: 'old-value' }));
+      localStorage.setItem('cart.v1', 'old cart');
+      sessionStorage.setItem('pendingAuth', 'old credentials');
+      localStorage.setItem('product.imageMap.v1', JSON.stringify({
+        'profile-photo-test-user-id': 'personal photo', 7: 'product photo'
+      }));
 
       service.initialize();
       expect(service.isAuthenticated()).toBeFalse();
       expect(localStorage.getItem('auth_token')).toBeNull();
       expect(localStorage.getItem('auth_user')).toBeNull();
       expect(localStorage.getItem('pendingAuth')).toBeNull();
+      expect(localStorage.getItem('cart.v1')).toBeNull();
+      expect(sessionStorage.getItem('pendingAuth')).toBeNull();
+      expect(localStorage.getItem('product.imageMap.v1')).toBe(JSON.stringify({ 7: 'product photo' }));
 
       // ✅ La petición /api/users/me se dispara automáticamente
       const meReq = httpMock.expectOne('/api/users/me');

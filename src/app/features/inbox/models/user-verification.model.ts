@@ -8,7 +8,6 @@ export enum UserVerificationStatus {
 
 export interface UserVerification {
   id: number;
-  token: string;
   email: string;
   status: UserVerificationStatus;
   expiresAt: string;

@@ -1,12 +1,14 @@
 import { TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
-import { CartService, CartItem } from './cart';
+import { CartService } from './cart';
 import { ProductOffer, productOffers } from '../../models/product/product.model';
 
 describe('CartService', () => {
   let service: CartService;
   let httpMock: HttpTestingController;
 
+  const accountId = '01936e9f-2000-7000-8000-000000000003';
+  const publicId = '01936e9f-2000-7000-8000-000000000101';
   const mockOfferA: ProductOffer = {
     offerId: '1-11111111',
     productId: 1,
@@ -49,6 +51,12 @@ describe('CartService', () => {
     zone: { id: 2, name: 'Zona Sur', isHeadquarters: true }
   };
 
+  const publicOffer: ProductOffer = {
+    ...mockOfferA,
+    offerId: `1-${publicId}`,
+    distributorId: publicId,
+  };
+
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
@@ -58,10 +66,13 @@ describe('CartService', () => {
     httpMock = TestBed.inject(HttpTestingController);
 
     localStorage.clear();
+    sessionStorage.clear();
+    service.setAccount(accountId);
   });
 
   afterEach(() => {
     httpMock.verify();
+    sessionStorage.clear();
     localStorage.clear();
   });
 
@@ -82,25 +93,60 @@ describe('CartService', () => {
       expect(service.total()).toBe(0);
     });
 
-    it('should load cart from localStorage if exists', () => {
-      const savedCart: CartItem[] = [
-        { offerId: '1-11111111', productId: 1, distributorDni: '11111111', distributorName: 'Distribuidor Norte', description: 'Product 1', price: 100, qty: 2, imageUrl: null }
-      ];
-      localStorage.setItem('cart.v1', JSON.stringify(savedCart));
-
-      const freshService = TestBed.runInInjectionContext(() => new CartService());
-
-      expect(freshService.items()).toEqual(savedCart);
-      expect(freshService.count()).toBe(2);
-      expect(freshService.total()).toBe(200);
+    it('discards a legacy cart whose owner is unknown', () => {
+      localStorage.setItem('cart.v1', JSON.stringify([{ ...mockOfferA, qty: 2 }]));
+      const fresh = TestBed.runInInjectionContext(() => new CartService());
+      fresh.setAccount(accountId);
+      fresh.syncPrices([mockOfferA]);
+      expect(fresh.items()).toEqual([]);
+      expect(localStorage.getItem('cart.v1')).toBeNull();
     });
 
-    it('should handle corrupted localStorage data', () => {
-      localStorage.setItem('cart.v1', 'invalid json data');
+    it('restores only the matching account and current catalog values after a page reload', () => {
+      sessionStorage.setItem('cart.v2', JSON.stringify({
+        accountId,
+        items: [{ offerId: publicOffer.offerId, qty: 2, price: 1, distributorDni: '99999999' }],
+      }));
+      const fresh = TestBed.runInInjectionContext(() => new CartService());
+      fresh.setAccount(accountId);
+      expect(fresh.items()).toEqual([]);
+      fresh.syncPrices([{ ...publicOffer, price: 52.5 }]);
+      expect(fresh.count()).toBe(2);
+      expect(fresh.total()).toBe(105);
+      expect(fresh.items()[0].distributorDni).toBeUndefined();
+      expect(JSON.parse(sessionStorage.getItem('cart.v2')!).items).toEqual([
+        { offerId: publicOffer.offerId, qty: 2 },
+      ]);
+    });
 
-      const freshService = TestBed.runInInjectionContext(() => new CartService());
+    it('clears the basket on account switch and sign out', () => {
+      service.add(publicOffer);
+      service.setAccount('another-account');
+      expect(service.count()).toBe(0);
+      expect(sessionStorage.getItem('cart.v2')).toBeNull();
+      service.add(publicOffer);
+      service.setAccount(null);
+      expect(service.count()).toBe(0);
+      expect(sessionStorage.getItem('cart.v2')).toBeNull();
+    });
 
-      expect(freshService.items()).toEqual([]);
+    it('discards corrupted selections including invalid quantities and legacy identifiers', () => {
+      for (const raw of ['invalid json', JSON.stringify({
+        accountId,
+        items: [
+          { offerId: publicOffer.offerId, qty: -1 },
+          { offerId: publicOffer.offerId, qty: 1.2 },
+          { offerId: mockOfferA.offerId, qty: 2 },
+          null,
+        ],
+      })]) {
+        sessionStorage.setItem('cart.v2', raw);
+        const fresh = TestBed.runInInjectionContext(() => new CartService());
+        fresh.setAccount(accountId);
+        fresh.syncPrices([publicOffer, mockOfferA]);
+        expect(fresh.items()).toEqual([]);
+        expect(sessionStorage.getItem('cart.v2')).toBeNull();
+      }
     });
   });
 
@@ -144,15 +190,14 @@ describe('CartService', () => {
       expect(service.items().length).toBe(2);
     });
 
-    it('should persist cart to localStorage when adding', () => {
-      service.add(mockOfferA);
-
-      const stored = localStorage.getItem('cart.v1');
-      expect(stored).toBeTruthy();
-
-      const parsed = JSON.parse(stored!);
-      expect(parsed.length).toBe(1);
-      expect(parsed[0].offerId).toBe('1-11111111');
+    it('keeps legacy offers in memory and saves only opaque offer IDs and quantities per tab', () => {
+      service.add(mockOfferB);
+      service.add(publicOffer);
+      expect(localStorage.getItem('cart.v1')).toBeNull();
+      expect(JSON.parse(sessionStorage.getItem('cart.v2')!)).toEqual({
+        accountId,
+        items: [{ offerId: publicOffer.offerId, qty: 1 }],
+      });
     });
 
     it('should update count and total when adding offers', () => {
@@ -223,8 +268,7 @@ describe('CartService', () => {
       expect(service.count()).toBe(0);
       expect(service.total()).toBe(0);
 
-      const stored = localStorage.getItem('cart.v1');
-      expect(JSON.parse(stored!)).toEqual([]);
+      expect(sessionStorage.getItem('cart.v2')).toBeNull();
     });
   });
 
@@ -299,11 +343,27 @@ describe('CartService', () => {
     expect(service.syncPrices([{ ...mockOfferA, price: 52.5 }, mockOfferC])).toBeTrue();
     expect(service.items()[0]).toEqual(jasmine.objectContaining({ qty: 2, price: 52.5 }));
     expect(service.distributorGroups().map(group => group.subtotal)).toEqual([105, mockOfferC.price]);
-    expect(JSON.parse(localStorage.getItem('cart.v1')!)[0].price).toBe(52.5);
+    expect(localStorage.getItem('cart.v1')).toBeNull();
     expect(service.syncPrices([{ ...mockOfferA, price: 52.5 }, mockOfferC])).toBeFalse();
   });
 
   describe('checkout()', () => {
+    it('uses distributorId and the authenticated account for a self-service sale', () => {
+      const [offer] = productOffers([{
+        id: 1, description: 'Whisky', price: 45, stock: 10, isIllegal: false,
+        distributors: [{ publicId, name: 'Norte', price: 52.5 }],
+      }]);
+      expect(offer.offerId).toBe(publicOffer.offerId);
+      service.add(offer);
+      service.checkout('12345678').subscribe();
+      const req = httpMock.expectOne('/api/sales');
+      expect(req.request.body.distributorId).toBe(publicId);
+      expect(req.request.body.distributorDni).toBeUndefined();
+      expect(req.request.body.clientDni).toBeUndefined();
+      expect(req.request.body.details).toEqual([{ productId: 1, quantity: 1 }]);
+      req.flush({ success: true, data: { id: 5 } });
+    });
+
     it('should create one sale per distributor and report success', () => {
       service.add(mockOfferA); // Distribuidor Norte
       service.add(mockOfferC); // Distribuidor Sur

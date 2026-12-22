@@ -4,12 +4,11 @@ import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { firstValueFrom, Subject, takeUntil } from 'rxjs';
-import { EmailVerificationService } from '../../features/inbox/services/email.verification';
+import { EmailVerificationService, VerificationCooldown } from '../../features/inbox/services/email.verification';
 import { EmailVerificationSyncService } from '../../services/email-verification-sync.service';
 import { AuthTransitionService } from '../../services/ui/auth-transition';
 import { AuthService } from '../../services/auth/auth';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
-import { logger } from '../../core/logger';
 import { ActivatedRoute } from '@angular/router';
 
 type IntroItem = { titleKey: string; detailKey: string };
@@ -38,14 +37,12 @@ export class HomeComponent implements OnDestroy {
   needsEmailVerification = signal(false);
   resendingEmail = signal(false);
   emailSent = signal(false);
-  actualEmail = signal<string | null>(null); // Email real cuando se loguea con username
   waitingForVerification = signal(false);
 
   // Estado del botón de reenvío
-  resendCooldown = signal(0); // Segundos restantes para poder reenviar
-  canResend = signal(false); // Si puede reenviar el email
-
-  private cooldownInterval?: any;
+  private readonly cooldown = new VerificationCooldown();
+  readonly resendCooldown = this.cooldown.seconds;
+  readonly canResend = this.cooldown.canResend;
 
   // --- Auth panel / animaciones de entrada/salida ---
   showAuthPanel = true;
@@ -61,6 +58,7 @@ export class HomeComponent implements OnDestroy {
   );
   setMode(m: 'login' | 'register') {
     if (this.mode() === m) return;
+    this.cancelVerification();
     this.mode.set(m);
   }
 
@@ -149,25 +147,8 @@ export class HomeComponent implements OnDestroy {
   // --- Detectar verificación de email desde otra pestaña ---
   private verificationEffect = effect(() => {
     const verificationEvent = this.syncService.emailVerified();
-    const waiting = this.waitingForVerification();
-
-    logger.debug('[Home] 🔄 Effect ejecutado');
-    logger.debug('[Home]   - Verification event:', verificationEvent);
-    logger.debug('[Home]   - Waiting for verification:', waiting);
-
-    if (verificationEvent) {
-      logger.debug('[Home] ✅ Email verificado detectado!', verificationEvent);
-      logger.debug('[Home]   - Email:', verificationEvent.email);
-      logger.debug('[Home]   - Timestamp:', verificationEvent.timestamp);
-
-      if (waiting) {
-        logger.debug('[Home] 🚀 Procediendo con auto-login para:', verificationEvent.email);
-        this.handleEmailVerifiedFromAnotherTab(verificationEvent.email);
-      } else {
-        logger.debug('[Home] ⏸️ No estamos esperando verificación (waiting=false), ignorando evento');
-      }
-    } else {
-      logger.debug('[Home] ⏳ Aún no hay evento de verificación');
+    if (verificationEvent && this.waitingForVerification()) {
+      this.handleEmailVerifiedFromAnotherTab(verificationEvent.email);
     }
   });
 
@@ -214,15 +195,13 @@ export class HomeComponent implements OnDestroy {
   // ==========================
 
   ngOnDestroy() {
-    this.pendingLogin = undefined;
+    this.cancelVerification();
     if (this.welcomeTimer !== undefined) {
       clearTimeout(this.welcomeTimer);
       if (this.transition.mode() === 'login') this.transition.finish();
     }
-    clearInterval(this.cooldownInterval);
     this.destroy$.next();
     this.destroy$.complete();
-    this.syncService.reset();
   }
 
   async submitLogin() {
@@ -248,7 +227,6 @@ export class HomeComponent implements OnDestroy {
     this.errorLogin = null;
     this.needsEmailVerification.set(false);
     this.emailSent.set(false);
-    this.actualEmail.set(null);
     this.loadingLogin = true;
 
     // Extract email and password before try block so they're accessible in catch
@@ -259,77 +237,15 @@ export class HomeComponent implements OnDestroy {
 
       this.showWelcome();
     } catch (error: any) {
-      // ✅ Detectar error de verificación
       if (this.emailVerificationService.isEmailVerificationError(error)) {
-        logger.debug('[Home] 🔍 Error completo recibido:', error);
-        logger.debug('[Home] 🔍 error.error:', error?.error);
-        logger.debug('[Home] 🔍 error.error.email:', error?.error?.email);
-        logger.debug('[Home] 🔍 error.email (nivel superior):', error?.email);
-
-        this.needsEmailVerification.set(true);
-        this.emailSent.set(false);
-        this.waitingForVerification.set(true);
-        this.errorLogin = null;
-
-        // ✅ Extraer el email real de la respuesta (CRÍTICO cuando se loguea con username)
-        // Primero intentar nivel superior (error normalizado), luego error.error (directo del backend)
-        let emailToVerify = email!;
-        const realEmail = (error as any)?.email || error?.error?.email;
-
-        if (realEmail) {
-          logger.debug('[Home] ✅ Email real extraído del backend:', realEmail);
-          this.actualEmail.set(realEmail);
-          emailToVerify = realEmail;
-        } else {
-          logger.warn('[Home] ⚠️ Backend NO devolvió el email real. Usando valor ingresado:', emailToVerify);
-        }
-
-        logger.debug('[Home] Guardando credenciales para auto-login con email:', emailToVerify);
         this.pendingLogin = {
-          email: emailToVerify,
+          email: error?.email || error?.error?.email || email!,
           password: password!
         };
-
-
-
-        // ✅ Iniciar temporizador SIEMPRE al activar waitingForVerification
-        this.startResendCooldown();
-
-        // ✅ Enviar automáticamente el email de verificación (como en el registro)
-        logger.debug('[Home] 📧 Intentando enviar automáticamente email de verificación para:', emailToVerify);
-        this.emailVerificationService.resendForUnverified(emailToVerify)
-          .subscribe({
-            next: (response) => {
-              logger.debug('[Home] Respuesta del servidor:', response);
-              if (response.success) {
-                this.emailSent.set(true);
-                logger.debug('[Home] ✅ Email de verificación enviado automáticamente con éxito');
-                this.errorLogin = null;
-              } else {
-                logger.warn('[Home] ⚠️ El servidor respondió pero no fue exitoso:', response.message);
-              }
-            },
-            error: (err: any) => {
-              logger.error('[Home] ❌ Error completo al enviar email:', err);
-              logger.error('[Home] Error status:', err.status);
-              logger.error('[Home] Error message:', err.message);
-              logger.error('[Home] Error body:', err.error);
-
-              // No mostrar error si ya está verificado o está en cooldown
-              if (this.emailVerificationService.isAlreadyVerifiedError(err)) {
-                logger.debug('[Home] Email ya verificado');
-                this.errorLogin = this.translate.instant('auth.errors.email_already_verified');
-              } else if (this.emailVerificationService.isCooldownError(err)) {
-                logger.debug('[Home] Email enviado recientemente, en cooldown');
-                this.emailSent.set(true); // Marcar como enviado para no confundir al usuario
-                this.errorLogin = null;
-              } else {
-                logger.error('[Home] Error inesperado al enviar email automáticamente');
-                this.errorLogin = this.translate.instant('auth.errors.email_send_failed_use_button');
-              }
-            }
-          });
-
+        this.loginForm.controls.password.reset();
+        this.needsEmailVerification.set(true);
+        this.waitingForVerification.set(true);
+        await this.resendVerificationEmailFromHome();
       } else {
         this.pendingLogin = undefined;
 
@@ -354,79 +270,36 @@ export class HomeComponent implements OnDestroy {
   }
 
   async resendVerificationEmailFromHome() {
-    logger.debug('[Home] 🔄 Botón de reenvío clickeado');
+    const pending = this.pendingLogin;
+    if (!pending || this.resendingEmail() || !this.canResend()) return;
 
-    // Intentar obtener el email de múltiples fuentes
-    let emailToUse = this.actualEmail(); // Primero el email real (cuando se loguea con username)
-
-    emailToUse ||= this.pendingLogin?.email ?? null;
-
-    if (!emailToUse) {
-      // Fallback a los formularios
-      const isLogin = this.mode() === 'login';
-      emailToUse = (isLogin
-        ? this.loginForm.get('email')?.value
-        : this.registerForm.get('email')?.value) || null;
-      logger.debug('[Home] Email obtenido del formulario:', emailToUse, 'Modo:', this.mode());
-    }
-
-    if (!emailToUse) {
-      logger.error('[Home] ❌ No se pudo obtener el email para reenviar');
-      this.errorLogin = this.translate.instant('auth.errors.enter_email');
-      this.errorRegister = this.translate.instant('auth.errors.enter_email');
-      return;
-    }
-
-    logger.debug('[Home] 📧 Reenviando email a:', emailToUse);
     this.resendingEmail.set(true);
     this.errorLogin = null;
     this.errorRegister = null;
     this.emailSent.set(false);
-
     try {
       const response = await firstValueFrom(
-        this.emailVerificationService.resendForUnverified(emailToUse)
+        this.emailVerificationService.resendForUnverified(pending.email).pipe(takeUntil(this.destroy$))
       );
-
-      logger.debug('[Home] Respuesta del reenvío:', response);
+      if (this.pendingLogin !== pending) return;
+      // El endpoint público confirma la solicitud, sin revelar el estado de la cuenta.
       if (response.success) {
         this.emailSent.set(true);
-        this.errorLogin = null;
-        this.errorRegister = null;
-        logger.debug('[Home] ✅ Email reenviado exitosamente');
-        // Reiniciar temporizador de cooldown
-        this.startResendCooldown();
+        this.cooldown.start();
       } else {
-        logger.warn('[Home] ⚠️ Reenvío no exitoso:', response.message);
-        this.errorLogin = response.message || this.translate.instant('auth.errors.email_send_failed');
-        this.errorRegister = response.message || this.translate.instant('auth.errors.email_send_failed');
+        this.showResendError();
       }
-    } catch (err: any) {
-      logger.error('[Home] ❌ Error al reenviar:', err);
-
-      if (this.emailVerificationService.isCooldownError(err)) {
-        const cooldownMsg = this.translate.instant('auth.errors.cooldown');
-        this.errorLogin = cooldownMsg;
-        this.errorRegister = cooldownMsg;
-      } else if (this.emailVerificationService.isAlreadyVerifiedError(err)) {
-        const verifiedMsg = this.translate.instant('auth.errors.already_verified');
-        this.errorLogin = verifiedMsg;
-        this.errorRegister = verifiedMsg;
-        this.needsEmailVerification.set(false);
-        this.actualEmail.set(null);
-      } else if (err.status === 404) {
-        const notFoundMsg = this.translate.instant('auth.errors.user_not_found');
-        this.errorLogin = notFoundMsg;
-        this.errorRegister = notFoundMsg;
-      } else {
-        const genericMsg = err.message || this.translate.instant('auth.errors.verification_send_failed');
-        this.errorLogin = genericMsg;
-        this.errorRegister = genericMsg;
-      }
+    } catch {
+      if (this.pendingLogin === pending) this.showResendError();
     } finally {
-      this.resendingEmail.set(false);
-      logger.debug('[Home] Reenvío completado. resendingEmail.set(false)');
+      if (this.pendingLogin === pending) this.resendingEmail.set(false);
     }
+  }
+
+  private showResendError(): void {
+    const message = this.translate.instant('auth.errors.email_send_failed_use_button');
+    if (this.mode() === 'login') this.errorLogin = message;
+    else this.errorRegister = message;
   }
 
   /**
@@ -452,12 +325,8 @@ export class HomeComponent implements OnDestroy {
           this.loadingRegister = false;
           this.showWelcome();
         },
-        error: (err) => {
-          logger.error('[Home] ❌ Error en auto-login:', err);
-          logger.error('[Home]   - Status:', err?.status);
-          logger.error('[Home]   - Message:', err?.message);
-          logger.error('[Home]   - Error body:', err?.error);
-
+        error: () => {
+          this.cancelVerification();
           this.loadingLogin = false;
           this.loadingRegister = false;
           this.waitingForVerification.set(false);
@@ -467,8 +336,18 @@ export class HomeComponent implements OnDestroy {
       });
   }
 
-  private showWelcome(): void {
+  private cancelVerification(): void {
     this.pendingLogin = undefined;
+    this.waitingForVerification.set(false);
+    this.needsEmailVerification.set(false);
+    this.resendingEmail.set(false);
+    this.emailSent.set(false);
+    this.cooldown.clear();
+    this.syncService.reset();
+  }
+
+  private showWelcome(): void {
+    this.cancelVerification();
     this.loginForm.controls.password.reset();
     this.registerForm.controls.password.reset();
     this.showAuthPanel = false;
@@ -484,9 +363,9 @@ export class HomeComponent implements OnDestroy {
 
   returnToLogin(): void {
     this.loginForm.patchValue({ email: this.pendingLogin?.email ?? this.loginForm.controls.email.value });
-    this.pendingLogin = undefined;
-    this.waitingForVerification.set(false);
-    this.needsEmailVerification.set(false);
+    this.cancelVerification();
+    this.errorLogin = null;
+    this.errorRegister = null;
     this.setMode('login');
   }
 
@@ -531,6 +410,7 @@ export class HomeComponent implements OnDestroy {
         this.auth.register({ username: username!, email: email!, password: password! })
       );
 
+      this.registerForm.controls.password.reset();
       if (reg.verificationRequired === false) {
         this.loginForm.patchValue({ email, password });
         this.setMode('login');
@@ -540,25 +420,17 @@ export class HomeComponent implements OnDestroy {
 
       this.pendingLogin = { email: email!, password: password! };
 
-      // ✅ Siempre mostrar banner de verificación después del registro
       this.needsEmailVerification.set(true);
-      this.emailSent.set(true);
       this.waitingForVerification.set(true);
-      this.errorRegister = null;
-
-      // ✅ Mensaje informativo
-      logger.debug('[Home] Esperando verificación de email para:', email);
-
-
-      // Iniciar temporizador de 30 segundos para reenvío
-      this.startResendCooldown();
-
+      if (reg.verificationEmailSent === false) {
+        this.cooldown.clear();
+        this.showResendError();
+      } else {
+        this.emailSent.set(true);
+        this.cooldown.start();
+      }
     } catch (e: any) {
-      logger.error('[Home] Register error:', e);
-
-      // ✅ Si falla el registro, limpiar pendingAuth
       this.pendingLogin = undefined;
-
       if (this.emailVerificationService.isEmailVerificationError(e)) {
         this.needsEmailVerification.set(true);
         this.emailSent.set(true);
@@ -592,31 +464,4 @@ export class HomeComponent implements OnDestroy {
 
   goStore() { this.router.navigateByUrl('/tienda'); }
 
-  /**
-   * Inicia el temporizador de 30 segundos para poder reenviar el email
-   */
-  private startResendCooldown(): void {
-    this.resendCooldown.set(30);
-    this.canResend.set(false);
-
-    // Limpiar intervalo anterior si existe
-    if (this.cooldownInterval) {
-      clearInterval(this.cooldownInterval);
-    }
-
-    // Iniciar cuenta regresiva
-    this.cooldownInterval = setInterval(() => {
-      const current = this.resendCooldown();
-      if (current > 0) {
-        this.resendCooldown.set(current - 1);
-      } else {
-        // Cuando llega a 0, habilitar el botón de reenvío
-        this.canResend.set(true);
-        if (this.cooldownInterval) {
-          clearInterval(this.cooldownInterval);
-          this.cooldownInterval = undefined;
-        }
-      }
-    }, 1000);
-  }
 }

@@ -1,8 +1,8 @@
 import { TestBed, fakeAsync, tick, flush } from '@angular/core/testing';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { ProductService } from '../product/product';
-import { CartService, CartItem } from '../cart/cart';
-import { ProductDTO, ProductOffer } from '../../models/product/product.model';
+import { CartService } from '../cart/cart';
+import { ProductDTO, ProductOffer, productOffers } from '../../models/product/product.model';
 
 /**
  * Integration Tests: Store Flow (Product → Offer → Cart → Checkout)
@@ -17,6 +17,10 @@ describe('Store Flow Integration Tests', () => {
   let cartService: CartService;
   let httpMock: HttpTestingController;
 
+  const accountId = '01936e9f-2000-7000-8000-000000000001';
+  const northId = '01936e9f-2000-7000-8000-000000000101';
+  const southId = '01936e9f-2000-7000-8000-000000000102';
+
   const mockProduct1: ProductDTO = {
     id: 1,
     description: 'Whisky Premium',
@@ -25,7 +29,7 @@ describe('Store Flow Integration Tests', () => {
     imageUrl: 'whisky.jpg',
     detail: 'Premium whisky',
     isIllegal: false,
-    distributors: [{ dni: '11111111', name: 'Distribuidor Norte', zone: { id: 1, name: 'Zona Norte', isHeadquarters: false } }]
+    distributors: [{ publicId: northId, name: 'Distribuidor Norte', zone: { id: 1, name: 'Zona Norte', isHeadquarters: false } }]
   };
 
   const mockProduct2: ProductDTO = {
@@ -36,7 +40,7 @@ describe('Store Flow Integration Tests', () => {
     imageUrl: 'wine.jpg',
     detail: 'Argentine wine',
     isIllegal: false,
-    distributors: [{ dni: '11111111', name: 'Distribuidor Norte', zone: { id: 1, name: 'Zona Norte', isHeadquarters: false } }]
+    distributors: [{ publicId: northId, name: 'Distribuidor Norte', zone: { id: 1, name: 'Zona Norte', isHeadquarters: false } }]
   };
 
   const mockProduct3: ProductDTO = {
@@ -47,31 +51,8 @@ describe('Store Flow Integration Tests', () => {
     imageUrl: 'vodka.jpg',
     detail: 'Imported vodka',
     isIllegal: false,
-    distributors: [{ dni: '22222222', name: 'Distribuidor Sur', zone: { id: 2, name: 'Zona Sur', isHeadquarters: true } }]
+    distributors: [{ publicId: southId, name: 'Distribuidor Sur', zone: { id: 2, name: 'Zona Sur', isHeadquarters: true } }]
   };
-
-  /** Replica la transformación producto -> oferta que hace StoreComponent */
-  function toOffers(products: ProductDTO[]): ProductOffer[] {
-    const offers: ProductOffer[] = [];
-    products.forEach(p => {
-      (p.distributors ?? []).forEach(dist => {
-        offers.push({
-          offerId: `${p.id}-${dist.dni}`,
-          productId: p.id,
-          description: p.description,
-          detail: p.detail,
-          imageUrl: p.imageUrl,
-          price: p.price,
-          stock: p.stock,
-          isIllegal: p.isIllegal,
-          distributorDni: dist.dni,
-          distributorName: dist.name,
-          zone: dist.zone
-        });
-      });
-    });
-    return offers;
-  }
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -84,12 +65,14 @@ describe('Store Flow Integration Tests', () => {
     httpMock = TestBed.inject(HttpTestingController);
 
     localStorage.clear();
-    cartService.clear();
+    sessionStorage.clear();
+    cartService.setAccount(accountId);
   });
 
   afterEach(() => {
     httpMock.verify();
     localStorage.clear();
+    sessionStorage.clear();
   });
 
   describe('Complete Shopping Flow', () => {
@@ -97,7 +80,7 @@ describe('Store Flow Integration Tests', () => {
       productService.getAllProducts().subscribe(products => {
         expect(products.length).toBe(3);
 
-        const offers = toOffers(products);
+        const offers = productOffers(products);
 
         cartService.add(offers[0]); // Whisky: 5000
         cartService.add(offers[1]); // Wine: 3000
@@ -125,7 +108,7 @@ describe('Store Flow Integration Tests', () => {
 
     it('should fetch a single product and add its offer to the cart', fakeAsync(() => {
       productService.getProduct(1).subscribe(product => {
-        const [offer] = toOffers([product]);
+        const [offer] = productOffers([product]);
         cartService.add(offer);
 
         expect(cartService.items().length).toBe(1);
@@ -149,7 +132,7 @@ describe('Store Flow Integration Tests', () => {
     let offer1: ProductOffer, offer2: ProductOffer, offer3: ProductOffer;
 
     beforeEach(() => {
-      [offer1, offer2, offer3] = toOffers([mockProduct1, mockProduct2, mockProduct3]);
+      [offer1, offer2, offer3] = productOffers([mockProduct1, mockProduct2, mockProduct3]);
     });
 
     it('should manage cart quantities and update totals', () => {
@@ -183,8 +166,8 @@ describe('Store Flow Integration Tests', () => {
       cartService.add(offer1);
       cartService.add(offer2);
 
-      const stored = localStorage.getItem('cart.v1');
-      const parsed = JSON.parse(stored!);
+      const stored = sessionStorage.getItem('cart.v2');
+      const parsed = JSON.parse(stored!).items;
 
       expect(parsed.length).toBe(2);
       expect(cartService.items().length).toBe(parsed.length);
@@ -193,7 +176,7 @@ describe('Store Flow Integration Tests', () => {
 
   describe('Multi-Distributor Checkout Flow', () => {
     it('should group offers by distributor and check out one sale per distributor', () => {
-      const [offer1, offer2, offer3] = toOffers([mockProduct1, mockProduct2, mockProduct3]);
+      const [offer1, offer2, offer3] = productOffers([mockProduct1, mockProduct2, mockProduct3]);
 
       cartService.add(offer1); // Distribuidor Norte
       cartService.add(offer2); // Distribuidor Norte
@@ -214,7 +197,7 @@ describe('Store Flow Integration Tests', () => {
     });
 
     it('should leave the cart untouched on checkout so the caller decides when to clear it', () => {
-      const [offer1] = toOffers([mockProduct1]);
+      const [offer1] = productOffers([mockProduct1]);
       cartService.add(offer1);
 
       cartService.checkout('12345678').subscribe();
@@ -270,34 +253,26 @@ describe('Store Flow Integration Tests', () => {
   });
 
   describe('Cart Persistence and Recovery', () => {
-    it('should restore cart from localStorage on service initialization', () => {
-      const savedCart: CartItem[] = [
-        {
-          offerId: '1-11111111',
-          productId: 1,
-          distributorDni: '11111111',
-          distributorName: 'Distribuidor Norte',
-          description: 'Whisky Premium',
-          price: 5000,
-          qty: 2,
-          imageUrl: 'whisky.jpg'
-        }
-      ];
-      localStorage.setItem('cart.v1', JSON.stringify(savedCart));
-
-      const freshService = TestBed.runInInjectionContext(() => new CartService());
-
-      expect(freshService.count()).toBe(2);
-      expect(freshService.total()).toBe(10000);
+    it('restores only offers still available from the same distributor', () => {
+      const [north, south] = productOffers([mockProduct1, mockProduct3]);
+      cartService.add(north);
+      cartService.add(north);
+      cartService.add(south);
+      const fresh = TestBed.runInInjectionContext(() => new CartService());
+      fresh.setAccount(accountId);
+      fresh.syncPrices([{ ...north, price: 52.5 }]);
+      expect(fresh.count()).toBe(2);
+      expect(fresh.total()).toBe(105);
+      expect(fresh.items()[0].distributorId).toBe(northId);
     });
 
-    it('should handle corrupted cart data in localStorage', () => {
-      localStorage.setItem('cart.v1', 'invalid json {]');
-
-      const freshService = TestBed.runInInjectionContext(() => new CartService());
-
-      expect(freshService.items()).toEqual([]);
-      expect(freshService.count()).toBe(0);
+    it('ignores a cart belonging to another account even after a reload', () => {
+      cartService.add(productOffers([mockProduct1])[0]);
+      const fresh = TestBed.runInInjectionContext(() => new CartService());
+      fresh.setAccount('another-account');
+      fresh.syncPrices(productOffers([mockProduct1]));
+      expect(fresh.count()).toBe(0);
+      expect(sessionStorage.getItem('cart.v2')).toBeNull();
     });
   });
 });

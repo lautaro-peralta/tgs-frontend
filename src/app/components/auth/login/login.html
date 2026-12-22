@@ -40,7 +40,8 @@
       <div class="spinner-small"></div>
       <div class="waiting-content">
         <strong>{{ 'login.waitingVerification' | translate }}</strong>
-        <p>{{ 'login.clickLinkHint' | translate }}</p>
+        <p *ngIf="!error()">{{ 'login.clickLinkHint' | translate }}</p>
+        <p *ngIf="error()" class="error" role="alert">{{ error() }}</p>
 
         <!-- Botón de reenvío con temporizador -->
         <button type="button" class="btn-resend-small" (click)="resendVerificationEmail()"

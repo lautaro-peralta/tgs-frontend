@@ -96,24 +96,13 @@ export class InboxPageComponent implements OnInit {
       return;
     }
 
-    logger.debug('[InboxPage] 🚀 Initializing with user:', this.user());
     this.loading.set(false);
     this.refreshUser();
   }
 
   private refreshUser(): void {
     this.authService.me().subscribe({
-      next: (user) => {
-        logger.debug('[InboxPage] ✅ User refreshed:', {
-          username: user.username,
-          roles: user.roles,
-          isVerified: (user as any).isVerified,
-          emailVerified: user.emailVerified
-        });
-      },
-      error: (err) => {
-        logger.error('[InboxPage] ❌ Error refreshing user:', err);
-      }
+      error: (err) => logger.error('[InboxPage] Error refreshing user', { status: err?.status })
     });
   }
 

@@ -8,7 +8,8 @@ import { SaleService } from '../sale/sale';
 export interface CartItem {
   offerId: string;
   productId: number;
-  distributorDni: string;
+  distributorDni?: string;
+  distributorId?: string;
   distributorName: string;
   description: string;
   price: number;
@@ -22,7 +23,8 @@ export interface CartItem {
 }
 
 export interface DistributorGroup {
-  dni: string;
+  dni?: string;
+  distributorId?: string;
   name: string;
   zone?: CartItem['zone'];
   items: CartItem[];
@@ -34,6 +36,26 @@ export interface CheckoutResult {
   success: boolean;
   saleId?: number;
   error?: string;
+}
+
+type SavedSelection = Pick<CartItem, 'offerId' | 'qty'>;
+const CART_KEY = 'cart.v2';
+const PUBLIC_OFFER_ID = /^[1-9]\d*-[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
+
+function cartItem(offer: ProductOffer, qty: number): CartItem {
+  return {
+    offerId: offer.offerId,
+    productId: offer.productId,
+    ...(offer.distributorId
+      ? { distributorId: offer.distributorId }
+      : { distributorDni: offer.distributorDni }),
+    distributorName: offer.distributorName,
+    description: offer.description,
+    price: offer.price,
+    imageUrl: offer.imageUrl,
+    qty,
+    zone: offer.zone,
+  };
 }
 
 function cartTotal(items: CartItem[]): number {
@@ -48,9 +70,9 @@ function cartTotal(items: CartItem[]): number {
 @Injectable({ providedIn: 'root' })
 export class CartService {
   private readonly saleSrv = inject(SaleService);
-  private readonly LS_KEY = 'cart.v1';
-
-  private readonly itemsSig = signal<CartItem[]>(this.load());
+  private accountId: string | null = null;
+  private pending: SavedSelection[] = [];
+  private readonly itemsSig = signal<CartItem[]>([]);
   readonly items = this.itemsSig.asReadonly();
 
   readonly count = computed(() => this.itemsSig().reduce((n, it) => n + it.qty, 0));
@@ -59,12 +81,15 @@ export class CartService {
   readonly distributorGroups = computed<DistributorGroup[]>(() => {
     const grouped = new Map<string, CartItem[]>();
     for (const item of this.itemsSig()) {
-      const list = grouped.get(item.distributorDni);
+      const key = item.distributorId ?? item.distributorDni;
+      if (!key) continue;
+      const list = grouped.get(key);
       if (list) list.push(item);
-      else grouped.set(item.distributorDni, [item]);
+      else grouped.set(key, [item]);
     }
     return Array.from(grouped.values()).map((items) => ({
       dni: items[0].distributorDni,
+      distributorId: items[0].distributorId,
       name: items[0].distributorName,
       zone: items[0].zone,
       items,
@@ -74,33 +99,56 @@ export class CartService {
 
   readonly hasMultipleDistributors = computed(() => this.distributorGroups().length > 1);
 
+  // La cuenta se confirma con la API antes de leer la selección de esta pestaña.
+  setAccount(accountId: string | null): void {
+    if (accountId && this.accountId === accountId) return;
+    this.itemsSig.set([]);
+    this.pending = [];
+    this.accountId = accountId;
+    try {
+      localStorage.removeItem('cart.v1');
+      const saved = sessionStorage.getItem(CART_KEY);
+      if (accountId && saved) {
+        const parsed = JSON.parse(saved);
+        if (parsed?.accountId === accountId && Array.isArray(parsed.items)) {
+          this.pending = parsed.items.filter((item: SavedSelection) =>
+            typeof item?.offerId === 'string' && PUBLIC_OFFER_ID.test(item.offerId) &&
+            Number.isSafeInteger(item.qty) && item.qty > 0
+          );
+        }
+      }
+    } catch {
+      // Un navegador con el almacenamiento bloqueado puede usar el carrito en memoria.
+    }
+    this.persist();
+  }
+
   add(offer: ProductOffer): void {
     const items = this.itemsSig();
-    const idx = items.findIndex((it) => it.offerId === offer.offerId);
+    const idx = items.findIndex(item => item.offerId === offer.offerId);
     if (idx >= 0) {
       const updated = [...items];
-      updated[idx] = { ...updated[idx], price: offer.price, qty: updated[idx].qty + 1 };
+      updated[idx] = cartItem(offer, items[idx].qty + 1);
       this.itemsSig.set(updated);
     } else {
-      this.itemsSig.set([
-        ...items,
-        {
-          offerId: offer.offerId,
-          productId: offer.productId,
-          distributorDni: offer.distributorDni,
-          distributorName: offer.distributorName,
-          description: offer.description,
-          price: offer.price,
-          imageUrl: offer.imageUrl,
-          qty: 1,
-          zone: offer.zone,
-        },
-      ]);
+      this.itemsSig.set([...items, cartItem(offer, 1)]);
     }
     this.persist();
   }
 
   syncPrices(offers: ProductOffer[]): boolean {
+    // Precios, nombres y disponibilidad siempre provienen del catálogo actual.
+    if (this.pending.length) {
+      const quantities = new Map(this.pending.map(item => [item.offerId, item.qty]));
+      const restored: CartItem[] = [];
+      for (const offer of offers) {
+        const qty = quantities.get(offer.offerId);
+        if (qty && offer.distributorId) restored.push(cartItem(offer, qty));
+      }
+      this.pending = [];
+      this.itemsSig.set(restored);
+      this.persist();
+    }
     const prices = new Map(offers.map(offer => [offer.offerId, offer.price]));
     const current = this.itemsSig();
     const updated = current.map(item => {
@@ -135,6 +183,7 @@ export class CartService {
   }
 
   clear(): void {
+    this.pending = [];
     this.itemsSig.set([]);
     this.persist();
   }
@@ -148,8 +197,9 @@ export class CartService {
     const requests = this.distributorGroups().map((group) =>
       this.saleSrv
         .createSale({
-          clientDni,
-          distributorDni: group.dni,
+          ...(group.distributorId
+            ? { distributorId: group.distributorId }
+            : { clientDni, distributorDni: group.dni }),
           details: group.items.map((it) => ({ productId: it.productId, quantity: it.qty })),
         })
         .pipe(
@@ -185,21 +235,16 @@ export class CartService {
   }
 
   private persist(): void {
+    const selected = this.itemsSig().filter(item => item.distributorId && PUBLIC_OFFER_ID.test(item.offerId));
+    const items = [...this.pending, ...selected].map(({ offerId, qty }) => ({ offerId, qty }));
     try {
-      localStorage.setItem(this.LS_KEY, JSON.stringify(this.itemsSig()));
-    } catch (e) {
-      console.error('[CartService] Error al guardar el carrito:', e);
-    }
-  }
-
-  private load(): CartItem[] {
-    try {
-      const raw = localStorage.getItem(this.LS_KEY);
-      if (!raw) return [];
-      const parsed = JSON.parse(raw);
-      return Array.isArray(parsed) ? parsed : [];
+      if (this.accountId && items.length) {
+        sessionStorage.setItem(CART_KEY, JSON.stringify({ accountId: this.accountId, items }));
+      } else {
+        sessionStorage.removeItem(CART_KEY);
+      }
     } catch {
-      return [];
+      // La selección permanece en memoria si falla el almacenamiento de la pestaña.
     }
   }
 }

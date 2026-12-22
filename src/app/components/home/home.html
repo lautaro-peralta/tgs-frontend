@@ -22,7 +22,8 @@
               <div class="spinner-large"></div>
               <div class="waiting-content-large">
                 <strong>{{ 'home.verification.waiting.title' | translate }}</strong>
-                <p>{{ 'home.verification.waiting.message' | translate }}</p>
+                <p *ngIf="!errorLogin">{{ 'home.verification.waiting.message' | translate }}</p>
+                <p *ngIf="errorLogin" class="auth-error" role="alert">{{ errorLogin }}</p>
                 <button type="button" class="btn ghost verification-login" (click)="returnToLogin()">
                   {{ 'auth.login.title' | translate }}
                 </button>
@@ -140,7 +141,8 @@
               <div class="spinner-large"></div>
               <div class="waiting-content-large">
                 <strong>{{ 'home.verification.waiting.title' | translate }}</strong>
-                <p>{{ 'home.verification.waiting.message' | translate }}</p>
+                <p *ngIf="!errorRegister">{{ 'home.verification.waiting.message' | translate }}</p>
+                <p *ngIf="errorRegister" class="auth-error" role="alert">{{ errorRegister }}</p>
                 <button type="button" class="btn ghost verification-login" (click)="returnToLogin()">
                   {{ 'auth.login.title' | translate }}
                 </button>

@@ -2,10 +2,8 @@ import { Component, inject, signal, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { EmailVerificationService } from '../services/email.verification';
-import { AuthService } from '../../../services/auth/auth';
 import { EmailVerificationSyncService } from '../../../services/email-verification-sync.service';
 import { firstValueFrom } from 'rxjs';
-import { logger } from '../../../core/logger';
 
 @Component({
   standalone: true,
@@ -319,7 +317,6 @@ export class EmailVerificationComponent implements OnInit {
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private ev = inject(EmailVerificationService);
-  private auth = inject(AuthService);
   private syncService = inject(EmailVerificationSyncService);
 
   state = signal<'verifying' | 'ok' | 'error'>('verifying');
@@ -327,7 +324,6 @@ export class EmailVerificationComponent implements OnInit {
 
   ngOnInit() {
     const token = this.route.snapshot.paramMap.get('token') || '';
-    logger.debug('[EmailVerification] Token recibido:', token);
 
     if (token) {
       this.run(token);
@@ -339,13 +335,8 @@ export class EmailVerificationComponent implements OnInit {
 
   async run(token: string) {
     try {
-      logger.debug('[EmailVerification] Verificando token...');
-
-      // 1️⃣ Verificar token
       const verifyRes = await firstValueFrom(this.ev.verifyToken(token));
-      logger.debug('[EmailVerification] Respuesta:', verifyRes);
 
-      // ✅ Verificar si fue exitosa
       const isSuccess = verifyRes?.success === true || verifyRes?.data?.success === true;
 
       if (!isSuccess) {
@@ -356,23 +347,16 @@ export class EmailVerificationComponent implements OnInit {
         };
       }
 
-      logger.debug('[EmailVerification] ✅ Email verificado en el backend');
-
       const userEmail = verifyRes?.email || verifyRes?.data?.email;
       if (userEmail) {
         this.syncService.notifyEmailVerified(userEmail);
       }
 
-      // 4️⃣ Mostrar mensaje de éxito (sin auto-login ni redirección)
       this.state.set('ok');
-      logger.debug('[EmailVerification] ✅ Verificación completa. El usuario debe volver a la pestaña anterior.');
 
     } catch (e: any) {
-      logger.error('[EmailVerification] Error:', e);
+      let errorMsg = 'No se pudo verificar el enlace. Intentá de nuevo o pedí otro desde el inicio de sesión.';
 
-      let errorMsg = e?.message || 'Token inválido o expirado';
-
-      // ✅ Detectar "ya verificado" - tratarlo como éxito
       const alreadyVerified =
         e?.message?.toLowerCase().includes('already verified') ||
         e?.message?.toLowerCase().includes('ya verificado') ||
@@ -380,13 +364,10 @@ export class EmailVerificationComponent implements OnInit {
         e?.code === 'EMAIL_ALREADY_VERIFIED';
 
       if (alreadyVerified) {
-        logger.debug('[EmailVerification] Email ya verificado - tratando como éxito');
-
         this.state.set('ok');
         return;
       }
 
-      // Otros errores
       if (e?.status === 400) {
         if (e?.message?.includes('expired') || e?.message?.includes('expirado')) {
           errorMsg = 'Este enlace ha expirado. Solicita uno nuevo desde el login.';

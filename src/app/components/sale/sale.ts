@@ -840,7 +840,7 @@ export class SaleComponent implements OnInit {
   });
 
   private readonly offersById = computed(() =>
-    new Map(this.productOffers().map(offer => [offer.offerId, offer]))
+    new Map(this.productOffers().map(offer => [`${offer.productId}-${offer.distributorDni}`, offer]))
   );
 
   offerForLine(line: Line): ProductOffer | undefined {
@@ -1135,7 +1135,7 @@ export class SaleComponent implements OnInit {
 
     // ? CAMBIO: Cada l�nea tiene su propio distribuidor, sin restricciones globales
     line.productId = offer.productId;
-    line.distributorDni = offer.distributorDni;
+    line.distributorDni = offer.distributorDni ?? null;
     this.lines.set(arr);
   }
 
