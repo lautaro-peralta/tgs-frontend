@@ -10,7 +10,7 @@
       <div class="role-info">
         <div *ngIf="request.isRoleChange" class="role-change">
           <span class="role-badge from">{{ getRoleLabel(request.roleToRemove!) }}</span>
-          <span class="arrow">→</span>
+          <span class="material-symbols-outlined arrow" aria-hidden="true">arrow_forward</span>
           <span class="role-badge to">{{ getRoleLabel(request.requestedRole) }}</span>
           <span class="change-label">{{ 'roleRequests.card.changeLabel' | translate }}</span>
         </div>
@@ -24,23 +24,23 @@
 
     <div class="card-actions">
       <span [class]="getStatusBadgeClass(request.status)">
-        <span class="icon">{{ getStatusIcon(request.status) }}</span>
+        <span class="material-symbols-outlined icon" aria-hidden="true">{{ getStatusIcon(request.status) }}</span>
         {{ getStatusText(request.status) }}
       </span>
-      <button class="expand-btn" type="button" [attr.aria-label]="isExpanded ? 'Contraer' : 'Expandir'">
-        <span class="toggle-icon" [class.expanded]="isExpanded">▸</span>
+      <button class="expand-btn" type="button" [attr.aria-expanded]="isExpanded" [attr.aria-label]="isExpanded ? 'Contraer' : 'Expandir'">
+        <span class="material-symbols-outlined toggle-icon" [class.expanded]="isExpanded" aria-hidden="true">chevron_right</span>
       </button>
     </div>
   </div>
 
   <div *ngIf="isExpanded" class="card-body">
     <div *ngIf="request.justification" class="detail-section">
-      <h4>{{ 'roleRequests.card.titles.justification' | translate }}</h4>
+      <h4><span class="material-symbols-outlined icon-sm" aria-hidden="true">comment</span> {{ 'roleRequests.card.titles.justification' | translate }}</h4>
       <p class="justification">{{ request.justification }}</p>
     </div>
 
     <div class="detail-section">
-      <h4>{{ 'roleRequests.card.titles.info' | translate }}</h4>
+      <h4><span class="material-symbols-outlined icon-sm" aria-hidden="true">assignment</span> {{ 'roleRequests.card.titles.info' | translate }}</h4>
       <div class="detail-grid">
         <div class="detail-item">
           <span class="label">{{ 'roleRequests.card.labels.createdAt' | translate }}</span>
@@ -60,13 +60,13 @@
     </div>
 
     <div *ngIf="request.adminComments" class="detail-section admin-comments">
-      <h4>{{ 'roleRequests.card.titles.adminComments' | translate }}</h4>
+      <h4><span class="material-symbols-outlined icon-sm" aria-hidden="true">warning</span> {{ 'roleRequests.card.titles.adminComments' | translate }}</h4>
       <p>{{ request.adminComments }}</p>
     </div>
 
     <div *ngIf="isAdmin && request.status === RequestStatus.PENDING" class="action-buttons">
       <button class="btn btn-evaluate" (click)="onReview('approve', $event)">
-        <span class="icon">⚖️</span>
+        <span class="material-symbols-outlined icon" aria-hidden="true">balance</span>
         {{ 'roleRequests.card.actions.evaluate' | translate : {} : 'Evaluar Solicitud' }}
       </button>
     </div>

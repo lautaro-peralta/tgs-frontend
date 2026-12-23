@@ -7,7 +7,7 @@
       <img class="brand-logo" src="/logo-dark.svg" alt="GarrSYS Logo" />
     </a>
 
-    <!-- 📱 Botón Hamburguesa (solo móvil) -->
+    <!-- Botón Hamburguesa (solo móvil) -->
     <button class="hamburger"
             type="button"
             [class.active]="mobileMenuOpen()"
@@ -60,7 +60,7 @@
                 (click)="toggleLangDropdown()">
           <span [class]="flagClass()" aria-hidden="true"></span>
           <span class="lang-code">{{ lang() | uppercase }}</span>
-          <span class="chevron">▾</span>
+          <span class="material-symbols-outlined chevron icon-sm" aria-hidden="true">expand_more</span>
           <span class="underline"></span>
         </button>
 
@@ -98,7 +98,7 @@
           [attr.aria-expanded]="isDropdownOpen('mgmt')"
           (click)="toggleDropdown('mgmt')"
           [class.active]="isGestionActive()">
-          {{ 'nav.management' | translate }} <span class="chevron">▾</span>
+          {{ 'nav.management' | translate }} <span class="material-symbols-outlined chevron icon-sm" aria-hidden="true">expand_more</span>
           <span class="underline"></span>
         </button>
 
@@ -156,7 +156,7 @@
             <li class="dropdown__item dropdown__item--sub" role="none">
               <div class="dropdown__subgroup" tabindex="0" aria-haspopup="true" aria-expanded="false">
                 <span class="dropdown__subgroup-title">{{ 'nav.society' | translate }}</span>
-                <span class="chevron">▸</span>
+                <span class="material-symbols-outlined chevron icon-sm" aria-hidden="true">chevron_right</span>
               </div>
               <ul class="dropdown dropdown--inner dropdown--inner-diag" role="menu" [attr.aria-label]="'nav.society' | translate">
                 <li class="dropdown__item" role="none">
@@ -228,7 +228,7 @@
               <li class="dropdown__item dropdown__item--sub" role="none">
                 <div class="dropdown__subgroup" tabindex="0" aria-haspopup="true" aria-expanded="false">
                   <span class="dropdown__subgroup-title">{{ 'nav.society' | translate }}</span>
-                  <span class="chevron">▸</span>
+                  <span class="material-symbols-outlined chevron icon-sm" aria-hidden="true">chevron_right</span>
                 </div>
                 <ul class="dropdown dropdown--inner dropdown--inner-diag" role="menu" [attr.aria-label]="'nav.society' | translate">
                   <li class="dropdown__item" role="none">
@@ -406,12 +406,12 @@
 
 </nav>
 
-<!-- 📱 Overlay del menú móvil -->
+<!-- Overlay del menú móvil -->
 <div class="mobile-overlay"
      *ngIf="mobileMenuOpen()"
      (click)="closeMobileMenu()"></div>
 
-<!-- 📱 Menú lateral móvil -->
+<!-- Menú lateral móvil -->
 <aside class="mobile-menu"
        id="mobile-menu"
        [class.open]="mobileMenuOpen()"

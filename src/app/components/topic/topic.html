@@ -109,7 +109,7 @@
         ? ('topics.form.editTitle' | translate:{ id: (form.controls.id.value ?? '') })
         : ('topics.form.newTitle' | translate) }}
       </h2>
-      <button type="button" class="btn-close" (click)="cancel()" [attr.aria-label]="'common.close' | translate">&times;</button>
+      <button type="button" class="btn-close" (click)="cancel()" [attr.aria-label]="'common.close' | translate"><span class="material-symbols-outlined" aria-hidden="true">close</span></button>
     </div>
 
     <div class="error" *ngIf="error()">{{ error() }}</div>

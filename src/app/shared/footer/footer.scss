@@ -106,20 +106,6 @@
   }
 }
 
-.social-icon {
-  display: block;
-  font-size: 16px;
-  line-height: 1;
-
-  &[data-icon='github']::before {
-    content: '⚙';
-  }
-
-  &[data-icon='email']::before {
-    content: '✉';
-  }
-}
-
 /* ========== ✅ Links centrados verticalmente ========== */
 .footer-links {
   display: grid;

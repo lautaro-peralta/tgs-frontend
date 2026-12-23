@@ -15,18 +15,18 @@
 
     <div class="card-actions">
       <span [class]="getStatusBadgeClass(verification.status)">
-        <span class="icon">{{ getStatusIcon(verification.status) }}</span>
+        <span class="material-symbols-outlined icon" aria-hidden="true">{{ getStatusIcon(verification.status) }}</span>
         {{ getStatusText(verification.status) }}
       </span>
-      <button class="expand-btn" type="button" [attr.aria-label]="isExpanded ? 'Contraer' : 'Expandir'">
-        <span class="toggle-icon" [class.expanded]="isExpanded">▸</span>
+      <button class="expand-btn" type="button" [attr.aria-expanded]="isExpanded" [attr.aria-label]="isExpanded ? 'Contraer' : 'Expandir'">
+        <span class="material-symbols-outlined toggle-icon" [class.expanded]="isExpanded" aria-hidden="true">chevron_right</span>
       </button>
     </div>
   </div>
 
   <div *ngIf="isExpanded" class="card-body">
     <div class="detail-section">
-      <h4>{{ 'userVerification.card.infoTitle' | translate }}</h4>
+      <h4><span class="material-symbols-outlined icon-sm" aria-hidden="true">assignment</span> {{ 'userVerification.card.infoTitle' | translate }}</h4>
       <div class="detail-grid">
         <div class="detail-item">
           <span class="label">{{ 'userVerification.card.labels.email' | translate }}</span>
@@ -57,7 +57,7 @@
 
     <div *ngIf="isAdmin && verification.status === UserVerificationStatus.PENDING" class="action-buttons">
       <button class="btn btn-evaluate" (click)="onReview($event)">
-        <span class="icon">⚖️</span>
+        <span class="material-symbols-outlined icon" aria-hidden="true">balance</span>
         {{ 'userVerification.card.reviewBtn' | translate : {} : 'Review Verification' }}
       </button>
     </div>

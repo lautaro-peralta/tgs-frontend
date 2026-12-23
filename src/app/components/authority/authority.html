@@ -19,7 +19,7 @@
     <!-- <span class="material-symbols-outlined icon-sm">bar_chart</span> Gráfico de autoridades por rango (plegable) -->
     <div *ngIf="authorities().length > 0" class="chart-section">
       <button type="button" class="chart-toggle" (click)="toggleChart()" [attr.aria-expanded]="showChart()">
-        <span class="chart-toggle-icon" [class.expanded]="showChart()">▶</span>
+        <span class="material-symbols-outlined chart-toggle-icon" aria-hidden="true" [class.expanded]="showChart()">chevron_right</span>
         <span class="chart-toggle-text"><span class="material-symbols-outlined icon-sm">bar_chart</span> {{ 'authorities.stats.chartDistributionTitle' | translate }}</span>
         <span class="chart-toggle-badge">{{ authorities().length }} {{ authorities().length === 1 ? ('authorities.stats.authoritySingular' | translate) : ('authorities.stats.authorityPlural' | translate) }}</span>
       </button>
@@ -204,7 +204,9 @@
         ? ('authorities.form.newTitle' | translate)
         : ('authorities.form.editTitle' | translate: { dni: editDni() }) }}
       </h2>
-      <button type="button" class="btn-close" (click)="toggleForm()" [attr.aria-label]="'common.close' | translate">&times;</button>
+      <button type="button" class="btn-close" (click)="toggleForm()" [attr.aria-label]="'common.close' | translate">
+        <span class="material-symbols-outlined" aria-hidden="true">close</span>
+      </button>
     </div>
 
     <form [formGroup]="form" (ngSubmit)="save()" class="form-grid">
@@ -354,10 +356,9 @@
                   />
                 <button class="input-action-btn" type="button"
                   (click)="togglePasswordVisibility()"
-                  [title]="showPassword() ? 'Ocultar contraseña' : 'Mostrar contraseña'">
-                  <span class="material-symbols-outlined icon-sm">
-                    {{ showPassword() ? 'visibility_off' : 'visibility' }}
-                  </span>
+                  [title]="(showPassword() ? 'home.password.hide' : 'home.password.show') | translate"
+                  [attr.aria-label]="(showPassword() ? 'home.password.hide' : 'home.password.show') | translate">
+                  <span class="material-symbols-outlined icon-sm" aria-hidden="true">{{ showPassword() ? 'visibility_off' : 'visibility' }}</span>
                 </button>
               </div>
               <small class="hint" *ngIf="form.controls.password.invalid && form.controls.password.touched">

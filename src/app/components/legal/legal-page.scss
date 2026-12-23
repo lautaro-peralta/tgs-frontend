@@ -97,12 +97,11 @@
   line-height: 1.6;
 }
 
-.section-list li::before {
-  content: '→';
+.section-list li .material-symbols-outlined {
+  top: .2em;
   position: absolute;
   left: 0;
   color: var(--accent);
-  font-weight: 700;
 }
 
 /* Footer CTA */

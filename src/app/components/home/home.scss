@@ -172,7 +172,17 @@
     &::after { display: none; }
   }
 
-  .tab-icon { display: inline; }
+  .tab-icon {
+    display: inline-block;
+    flex-shrink: 0;
+    font-size: 1.2rem;
+    color: var(--muted);
+  }
+
+  .auth-tab.active .tab-icon {
+    color: var(--accent-hover);
+  }
+
   .auth-preview { display: none; }
   .auth-body {
     display: block;
@@ -331,12 +341,6 @@
               0 4px 12px rgba(255, 59, 59, 0.15);
   animation: shake 0.5s ease-out;
   line-height: 1.5;
-
-  &::before {
-    content: '⚠️  ';
-    font-size: 1.1rem;
-    margin-right: 0.5rem;
-  }
 }
 
 /* Mensaje de requisitos de contraseña */
@@ -380,26 +384,24 @@
     font-size: .75rem;
     font-weight: 600;
     color: var(--muted, #cbd5e1);
-    padding-left: 1.2rem;
-    position: relative;
+    display: flex;
+    align-items: center;
+    gap: .3rem;
     transition: color .2s ease;
     line-height: 1.4;
 
-    &::before {
-      content: "✗";
-      position: absolute;
-      left: 0;
+    .material-symbols-outlined {
+      flex-shrink: 0;
+      font-size: 1rem;
       color: rgba(248, 113, 113, 0.8);
-      font-weight: 900;
       transition: color .2s ease;
     }
 
     &.met {
       color: rgba(134, 239, 172, 0.95);
 
-      &::before {
-        content: "✓";
-        color: rgba(134, 239, 172, 1);
+      .material-symbols-outlined {
+        color: inherit;
       }
     }
   }
@@ -611,10 +613,6 @@
     font-size: 0.9rem;
     margin-top: 0.85rem;
     border-radius: 0.7rem;
-
-    &::before {
-      font-size: 1rem;
-    }
   }
 
   /* Banners de verificación más compactos en móvil */
@@ -770,11 +768,6 @@
   .auth-error {
     padding: 0.7rem 0.85rem;
     font-size: 0.88rem;
-
-    &::before {
-      font-size: 0.95rem;
-      margin-right: 0.4rem;
-    }
   }
 
   .verification-standalone {

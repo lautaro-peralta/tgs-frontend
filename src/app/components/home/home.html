@@ -5,19 +5,19 @@
       <div class="auth-tabs" role="group" [attr.aria-label]="'home.ariaAuth' | translate">
         <button type="button" class="auth-tab" [class.active]="mode() === 'login'"
           [attr.aria-pressed]="mode() === 'login'" (click)="setMode('login')" data-cy="login-tab">
-          <span class="tab-icon" aria-hidden="true">🔐</span>
+          <span class="material-symbols-outlined tab-icon" aria-hidden="true">login</span>
           {{ 'auth.login.title' | translate }}
         </button>
         <button type="button" class="auth-tab" [class.active]="mode() === 'register'"
           [attr.aria-pressed]="mode() === 'register'" (click)="setMode('register')" data-cy="register-tab">
-          <span class="tab-icon" aria-hidden="true">✨</span>
+          <span class="material-symbols-outlined tab-icon" aria-hidden="true">person_add</span>
           {{ 'auth.register.title' | translate }}
         </button>
       </div>
 
       <div class="auth-body">
         <div class="auth-half left" *ngIf="mode() === 'login'">
-          <!-- 🔄 Banner de espera de verificación (cuando está esperando que el usuario verifique desde otra pestaña) -->
+          <!-- Banner de espera de verificación (cuando está esperando que el usuario verifique desde otra pestaña) -->
           <div class="verification-standalone" *ngIf="waitingForVerification() && mode()==='login' && !loadingLogin"
             (click)="$event.stopPropagation()">
             <div class="waiting-verification-large" role="status">
@@ -25,7 +25,7 @@
               <div class="waiting-content-large">
                 <strong>{{ 'home.verification.waiting.title' | translate }}</strong>
                 <p *ngIf="!errorLogin">{{ 'home.verification.waiting.message' | translate }}</p>
-                <p *ngIf="errorLogin" class="auth-error" role="alert">{{ errorLogin }}</p>
+                <p *ngIf="errorLogin" class="auth-error" role="alert"><span class="material-symbols-outlined icon-sm" aria-hidden="true">warning</span> {{ errorLogin }}</p>
                 <button type="button" class="btn ghost verification-login" (click)="returnToLogin()">
                   {{ 'auth.login.title' | translate }}
                 </button>
@@ -34,31 +34,31 @@
                 <button type="button" class="btn-resend-large" (click)="resendVerificationEmailFromHome()"
                   [disabled]="resendingEmail() || !canResend()">
                   <span *ngIf="resendingEmail()">
-                    <span class="material-symbols-outlined icon-sm">hourglass_empty</span> {{ 'home.verification.resend.sending' | translate }}<span class="dots">...</span>
+                    <span class="material-symbols-outlined icon-sm" aria-hidden="true">hourglass_empty</span> {{ 'home.verification.resend.sending' | translate }}<span class="dots">...</span>
                   </span>
                   <span *ngIf="!resendingEmail() && !canResend()">
-                    📧 {{ 'home.verification.resend.buttonWithTimer' | translate:{ seconds: resendCooldown() } }}
+                    <span class="material-symbols-outlined icon-sm" aria-hidden="true">mail</span> {{ 'home.verification.resend.buttonWithTimer' | translate:{ seconds: resendCooldown() } }}
                   </span>
                   <span *ngIf="!resendingEmail() && canResend()">
-                    📧 {{ 'home.verification.resend.button' | translate }}
+                    <span class="material-symbols-outlined icon-sm" aria-hidden="true">mail</span> {{ 'home.verification.resend.button' | translate }}
                   </span>
                 </button>
               </div>
             </div>
           </div>
 
-          <!-- <span class="material-symbols-outlined icon-sm">check_circle</span> Banner de verificación STANDALONE (reemplaza el formulario cuando está activo) -->
+          <!-- Banner de verificación STANDALONE (reemplaza el formulario cuando está activo) -->
           <div class="verification-standalone" *ngIf="needsEmailVerification() && mode()==='login' && !waitingForVerification()"
             (click)="$event.stopPropagation()">
             <div class="verification-banner-large" role="alert">
-              <div class="banner-icon-large"><span class="material-symbols-outlined icon-sm">warning</span></div>
+              <div class="banner-icon-large"><span class="material-symbols-outlined icon-sm" aria-hidden="true">warning</span></div>
               <div class="banner-content-large">
                 <div class="banner-header-large">
                   <strong>{{ 'home.verification.unverified.title' | translate }}</strong>
                   <button type="button" class="banner-close" (click)="needsEmailVerification.set(false)"
                     [attr.aria-label]="'home.verification.unverified.close' | translate"
                     [attr.title]="'home.verification.unverified.close' | translate">
-                    ✕
+                    <span class="material-symbols-outlined icon-sm" aria-hidden="true">close</span>
                   </button>
                 </div>
                 <p class="banner-text-large">
@@ -67,7 +67,7 @@
 
                 <!-- Mensaje de email enviado -->
                 <div class="banner-success-large" *ngIf="emailSent()">
-                  <span class="success-icon"><span class="material-symbols-outlined icon-sm">check</span></span>
+                  <span class="success-icon"><span class="material-symbols-outlined icon-sm" aria-hidden="true">check</span></span>
                   <strong>{{ 'home.verification.sent.title' | translate }}</strong>
                   <p>{{ 'home.verification.sent.message' | translate }}</p>
                 </div>
@@ -81,16 +81,16 @@
                 <button type="button" class="btn-resend-large" (click)="resendVerificationEmailFromHome()"
                   [disabled]="resendingEmail() || !canResend()">
                   <span *ngIf="resendingEmail()">
-                    <span class="material-symbols-outlined icon-sm">hourglass_empty</span> {{ 'home.verification.resend.sending' | translate }}<span class="dots">...</span>
+                    <span class="material-symbols-outlined icon-sm" aria-hidden="true">hourglass_empty</span> {{ 'home.verification.resend.sending' | translate }}<span class="dots">...</span>
                   </span>
                   <span *ngIf="!resendingEmail() && !canResend()">
-                    📧 {{ 'home.verification.resend.buttonWithTimer' | translate:{ seconds: resendCooldown() } }}
+                    <span class="material-symbols-outlined icon-sm" aria-hidden="true">mail</span> {{ 'home.verification.resend.buttonWithTimer' | translate:{ seconds: resendCooldown() } }}
                   </span>
                   <span *ngIf="!resendingEmail() && canResend() && emailSent()">
-                    📧 {{ 'home.verification.resend.buttonAgain' | translate }}
+                    <span class="material-symbols-outlined icon-sm" aria-hidden="true">mail</span> {{ 'home.verification.resend.buttonAgain' | translate }}
                   </span>
                   <span *ngIf="!resendingEmail() && canResend() && !emailSent()">
-                    📧 {{ 'home.verification.resend.buttonSend' | translate }}
+                    <span class="material-symbols-outlined icon-sm" aria-hidden="true">mail</span> {{ 'home.verification.resend.buttonSend' | translate }}
                   </span>
                 </button>
               </div>
@@ -116,7 +116,7 @@
                 <button type="button" class="pwd-toggle" (click)="showLoginPwd = !showLoginPwd"
                   [attr.aria-label]="showLoginPwd ? ('home.password.hide' | translate) : ('home.password.show' | translate)"
                   [attr.title]="showLoginPwd ? ('home.password.hide' | translate) : ('home.password.show' | translate)">
-                  <span class="material-symbols-outlined">{{ showLoginPwd ? 'visibility' : 'visibility_off' }}</span>
+                  <span class="material-symbols-outlined" aria-hidden="true">{{ showLoginPwd ? 'visibility_off' : 'visibility' }}</span>
                 </button>
               </div>
             </label>
@@ -131,7 +131,7 @@
             </button>
 
             <p class="auth-error" *ngIf="errorLogin && !needsEmailVerification()">
-              {{ errorLogin }}
+              <span class="material-symbols-outlined icon-sm" aria-hidden="true">warning</span> {{ errorLogin }}
             </p>
           </form>
         </div>
@@ -148,7 +148,7 @@
         </div>
 
         <div class="auth-half right" *ngIf="mode() === 'register'">
-          <!-- 🔄 Banner de espera de verificación en REGISTRO (cuando está esperando que el usuario verifique desde otra pestaña) -->
+          <!-- Banner de espera de verificación en REGISTRO (cuando está esperando que el usuario verifique desde otra pestaña) -->
           <div class="verification-standalone" *ngIf="waitingForVerification() && mode()==='register' && !loadingRegister"
             (click)="$event.stopPropagation()">
             <div class="waiting-verification-large" role="status">
@@ -156,7 +156,7 @@
               <div class="waiting-content-large">
                 <strong>{{ 'home.verification.waiting.title' | translate }}</strong>
                 <p *ngIf="!errorRegister">{{ 'home.verification.waiting.message' | translate }}</p>
-                <p *ngIf="errorRegister" class="auth-error" role="alert">{{ errorRegister }}</p>
+                <p *ngIf="errorRegister" class="auth-error" role="alert"><span class="material-symbols-outlined icon-sm" aria-hidden="true">warning</span> {{ errorRegister }}</p>
                 <button type="button" class="btn ghost verification-login" (click)="returnToLogin()">
                   {{ 'auth.login.title' | translate }}
                 </button>
@@ -165,31 +165,31 @@
                 <button type="button" class="btn-resend-large" (click)="resendVerificationEmailFromHome()"
                   [disabled]="resendingEmail() || !canResend()">
                   <span *ngIf="resendingEmail()">
-                    <span class="material-symbols-outlined icon-sm">hourglass_empty</span> {{ 'home.verification.resend.sending' | translate }}<span class="dots">...</span>
+                    <span class="material-symbols-outlined icon-sm" aria-hidden="true">hourglass_empty</span> {{ 'home.verification.resend.sending' | translate }}<span class="dots">...</span>
                   </span>
                   <span *ngIf="!resendingEmail() && !canResend()">
-                    📧 {{ 'home.verification.resend.buttonWithTimer' | translate:{ seconds: resendCooldown() } }}
+                    <span class="material-symbols-outlined icon-sm" aria-hidden="true">mail</span> {{ 'home.verification.resend.buttonWithTimer' | translate:{ seconds: resendCooldown() } }}
                   </span>
                   <span *ngIf="!resendingEmail() && canResend()">
-                    📧 {{ 'home.verification.resend.button' | translate }}
+                    <span class="material-symbols-outlined icon-sm" aria-hidden="true">mail</span> {{ 'home.verification.resend.button' | translate }}
                   </span>
                 </button>
               </div>
             </div>
           </div>
 
-          <!-- <span class="material-symbols-outlined icon-sm">check_circle</span> Banner de verificación STANDALONE en REGISTRO -->
+          <!-- Banner de verificación STANDALONE en REGISTRO -->
           <div class="verification-standalone" *ngIf="needsEmailVerification() && mode()==='register' && !waitingForVerification()"
             (click)="$event.stopPropagation()">
             <div class="verification-banner-large" role="alert">
-              <div class="banner-icon-large"><span class="material-symbols-outlined icon-sm">check_circle</span></div>
+              <div class="banner-icon-large"><span class="material-symbols-outlined icon-sm" aria-hidden="true">check_circle</span></div>
               <div class="banner-content-large">
                 <div class="banner-header-large">
                   <strong>{{ 'home.verification.success.title' | translate }}</strong>
                   <button type="button" class="banner-close" (click)="needsEmailVerification.set(false)"
                     [attr.aria-label]="'home.verification.unverified.close' | translate"
                     [attr.title]="'home.verification.unverified.close' | translate">
-                    ✕
+                    <span class="material-symbols-outlined icon-sm" aria-hidden="true">close</span>
                   </button>
                 </div>
                 <p class="banner-text-large">
@@ -197,7 +197,7 @@
                 </p>
 
                 <div class="banner-success-large" *ngIf="emailSent()">
-                  <span class="success-icon"><span class="material-symbols-outlined icon-sm">check</span></span>
+                  <span class="success-icon"><span class="material-symbols-outlined icon-sm" aria-hidden="true">check</span></span>
                   {{ 'home.verification.success.sent' | translate }}
                 </div>
 
@@ -233,18 +233,25 @@
                 <button type="button" class="pwd-toggle" (click)="showRegisterPwd = !showRegisterPwd"
                   [attr.aria-label]="showRegisterPwd ? ('home.password.hide' | translate) : ('home.password.show' | translate)"
                   [attr.title]="showRegisterPwd ? ('home.password.hide' | translate) : ('home.password.show' | translate)">
-                  <span class="material-symbols-outlined">{{ showRegisterPwd ? 'visibility' : 'visibility_off' }}</span>
+                  <span class="material-symbols-outlined" aria-hidden="true">{{ showRegisterPwd ? 'visibility_off' : 'visibility' }}</span>
                 </button>
               </div>
               <!-- Mensaje de requisitos de contraseña -->
               <div class="password-requirements" *ngIf="showRegisterPasswordRequirements">
                 <p class="requirements-title">{{ 'auth.password_requirements.title' | translate }}</p>
                 <ul class="requirements-list">
-                  <li [class.met]="passwordHasMinLength()">{{ 'auth.password_requirements.min_length' | translate }}</li>
-                  <li [class.met]="passwordHasUppercase()">{{ 'auth.password_requirements.uppercase' | translate }}</li>
-                  <li [class.met]="passwordHasLowercase()">{{ 'auth.password_requirements.lowercase' | translate }}</li>
-                  <li [class.met]="passwordHasNumber()">{{ 'auth.password_requirements.number' | translate }}</li>
-                  <li [class.met]="passwordHasSpecial()">{{ 'auth.password_requirements.special' | translate }}</li>
+                  @for (rule of [
+                    { label: 'auth.password_requirements.min_length', met: passwordHasMinLength() },
+                    { label: 'auth.password_requirements.uppercase', met: passwordHasUppercase() },
+                    { label: 'auth.password_requirements.lowercase', met: passwordHasLowercase() },
+                    { label: 'auth.password_requirements.number', met: passwordHasNumber() },
+                    { label: 'auth.password_requirements.special', met: passwordHasSpecial() }
+                  ]; track rule.label) {
+                    <li [class.met]="rule.met">
+                      <span class="material-symbols-outlined" aria-hidden="true">{{ rule.met ? 'check' : 'close' }}</span>
+                      {{ rule.label | translate }}
+                    </li>
+                  }
                 </ul>
               </div>
             </label>
@@ -252,7 +259,7 @@
             <button type="submit" class="btn" [disabled]="loadingRegister" data-cy="register-button">{{ 'auth.register.submit' | translate }}</button>
 
             <p class="auth-error" *ngIf="errorRegister">
-              {{ errorRegister }}
+              <span class="material-symbols-outlined icon-sm" aria-hidden="true">warning</span> {{ errorRegister }}
             </p>
           </form>
         </div>
@@ -275,7 +282,7 @@
     </section>
   </div>
 
-  <!-- <span class="material-symbols-outlined icon-sm">check_circle</span> INTRODUCCIÓN con CARDS EXPANDIBLES - DISEÑO ORIGINAL RESTAURADO -->
+  <!-- INTRODUCCIÓN con CARDS EXPANDIBLES - DISEÑO ORIGINAL RESTAURADO -->
   <section class="intro-v2" id="intro-panel" aria-labelledby="intro-title">
     <div class="intro-shell">
       <div class="intro-header">

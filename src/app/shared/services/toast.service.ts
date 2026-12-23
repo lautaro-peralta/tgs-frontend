@@ -17,17 +17,17 @@ export interface ToastOptions {
   type?: ToastType;
   /** Título opcional, mostrado en negrita antes del mensaje. */
   title?: string;
-  /** Ícono/emoji a mostrar. Si se omite, se usa uno por defecto según `type`. */
+  /** Nombre del ícono de Material Symbols. Si se omite, se usa uno por defecto según `type`. */
   icon?: string;
   /** Duración en ms antes de auto-ocultarse (default 5000). */
   duration?: number;
 }
 
 const DEFAULT_ICONS: Record<ToastType, string> = {
-  success: '✅',
-  error: '❌',
-  warning: '⚠️',
-  info: 'ℹ️',
+  success: 'check_circle',
+  error: 'cancel',
+  warning: 'warning',
+  info: 'info',
 };
 
 const DEFAULT_DURATION_MS = 5000;

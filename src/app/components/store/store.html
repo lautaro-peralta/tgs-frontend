@@ -11,11 +11,13 @@
 
           <div class="search-actions">
             <button class="btn btn--search" type="button" (click)="onSearch()" [disabled]="!searchInput()">
+              <span class="material-symbols-outlined icon-sm" aria-hidden="true">search</span>
               {{ 'common.searchAction' | translate }}
             </button>
 
-            <button *ngIf="searchQuery()" class="btn btn--clear" type="button" (click)="onClearSearch()">
-              ✕
+            <button *ngIf="searchQuery()" class="btn btn--clear" type="button" (click)="onClearSearch()"
+              [attr.aria-label]="'store.clearSearch' | translate">
+              <span class="material-symbols-outlined icon-sm" aria-hidden="true">close</span>
             </button>
           </div>
         </div>
@@ -25,6 +27,7 @@
 
   <div class="search-indicator" *ngIf="searchQuery()" role="status" aria-live="polite">
     <span class="search-indicator__text">
+      <span class="material-symbols-outlined icon-sm" aria-hidden="true">search</span>
       {{ 'store.searching' | translate }} <strong>{{ searchQuery() }}</strong>
     </span>
     <span class="search-indicator__count">
@@ -55,6 +58,7 @@
   <div class="store__grid" *ngIf="!loading() && list().length > 0" role="region" [attr.aria-label]="'store.productList' | translate">
     <article class="store-card product-card" *ngFor="let offer of list()" [class.flash]="flashId() === offer.offerId"
       [class.unavailable]="!isOfferAvailable(offer.offerId)" [attr.data-cy]="'product-' + offer.offerId">
+      @let available = isOfferAvailable(offer.offerId);
 
       <div class="store-card__media">
         <ng-container *ngIf="offer.imageUrl as url; else noimg">
@@ -65,8 +69,8 @@
         </ng-template>
 
         <!-- Badge de "No disponible" -->
-        <div class="unavailable-badge" *ngIf="!isOfferAvailable(offer.offerId)" aria-hidden="true">
-          <span>{{ 'store.unavailableBadge' | translate }}</span>
+        <div class="unavailable-badge" *ngIf="!available" aria-hidden="true">
+          <span><span class="material-symbols-outlined icon-sm" aria-hidden="true">warning</span> {{ 'store.unavailableBadge' | translate }}</span>
         </div>
       </div>
 
@@ -96,11 +100,16 @@
         </div>
 
         <button class="btn btn--accent add-to-cart" type="button" (click)="onAddClick($event, offer)"
-          [disabled]="!isOfferAvailable(offer.offerId)"
-          [attr.aria-label]="'Agregar ' + (offer.description || 'producto') + ' al carrito'"
+          [disabled]="!available"
+          [attr.aria-label]="available ? 'Agregar ' + (offer.description || 'producto') + ' al carrito' : null"
           [attr.data-cy]="'add-cart-' + offer.offerId"
-          [title]="!isOfferAvailable(offer.offerId) ? 'Producto no disponible - Sin stock' : ''">
-          {{ !isOfferAvailable(offer.offerId) ? '🚫 Sin stock' : ('store.add' | translate) }}
+          [title]="!available ? ('store.unavailableBadge' | translate) : ''">
+          @if (available) {
+            {{ 'store.add' | translate }}
+          } @else {
+            <span class="material-symbols-outlined icon-sm" aria-hidden="true">block</span>
+            {{ 'product.filters.stock.without' | translate }}
+          }
         </button>
       </div>
     </article>
@@ -184,12 +193,19 @@
                     </span>
                     <div class="product-actions">
                       <div class="qty-controls">
-                        <button type="button" class="qty-btn" [disabled]="processing()" (click)="dec(item.offerId)" [title]="'store.cart.decrease' | translate">-</button>
+                        <button type="button" class="qty-btn" data-cy="cart-decrease" [disabled]="processing()" (click)="dec(item.offerId)"
+                          [attr.aria-label]="'store.cart.decrease' | translate" [title]="'store.cart.decrease' | translate">
+                          <span class="material-symbols-outlined icon-sm" aria-hidden="true">remove</span>
+                        </button>
                         <span class="qty-value">{{ item.qty }}</span>
-                        <button type="button" class="qty-btn" [disabled]="processing()" (click)="inc(item.offerId)" [title]="'store.cart.increase' | translate">+</button>
+                        <button type="button" class="qty-btn" data-cy="cart-increase" [disabled]="processing()" (click)="inc(item.offerId)"
+                          [attr.aria-label]="'store.cart.increase' | translate" [title]="'store.cart.increase' | translate">
+                          <span class="material-symbols-outlined icon-sm" aria-hidden="true">add</span>
+                        </button>
                       </div>
-                      <button type="button" class="btn-remove-product" [disabled]="processing()" (click)="remove(item.offerId)" [title]="'store.cart.remove' | translate">
-                        <span class="remove-icon">×</span>
+                      <button type="button" class="btn-remove-product" [disabled]="processing()" (click)="remove(item.offerId)"
+                        [attr.aria-label]="'store.cart.remove' | translate" [title]="'store.cart.remove' | translate">
+                        <span class="material-symbols-outlined remove-icon" aria-hidden="true">close</span>
                       </button>
                     </div>
                   </li>

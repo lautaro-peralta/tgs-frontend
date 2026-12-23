@@ -154,7 +154,8 @@
           <div class="meta-row">
             <span class="label">{{ 'account.infoSection.status' | translate }}</span>
             <span class="value status" [class.active]="me()?.isActive">
-              {{ me()?.isActive ? '✓ Activa' : '⊗ Inactiva' }}
+              <span class="material-symbols-outlined icon-sm" aria-hidden="true">{{ me()?.isActive ? 'check_circle' : 'cancel' }}</span>
+              {{ (me()?.isActive ? 'account.infoSection.active' : 'account.infoSection.inactive') | translate }}
             </span>
           </div>
           <div class="meta-row">

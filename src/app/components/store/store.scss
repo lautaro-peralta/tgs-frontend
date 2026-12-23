@@ -240,6 +240,10 @@
 
 .btn {
   gap: var(--sp-2);
+
+  > .material-symbols-outlined {
+    margin: 0;
+  }
 }
 
 .store__empty {

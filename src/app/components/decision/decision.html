@@ -140,7 +140,9 @@
         {{ isEdit() ? ('decisions.form.editTitle' | translate:{ id: form.controls.id.value })
         : ('decisions.form.newTitle' | translate) }}
       </h2>
-      <button type="button" class="btn-close" (click)="toggleForm()" [attr.aria-label]="'common.close' | translate">&times;</button>
+      <button type="button" class="btn-close" (click)="toggleForm()" [attr.aria-label]="'common.close' | translate">
+        <span class="material-symbols-outlined" aria-hidden="true">close</span>
+      </button>
     </div>
 
     <form [formGroup]="form" (ngSubmit)="save()" class="form-grid">
@@ -150,23 +152,29 @@
         <span>{{ 'decisions.form.topic' | translate }} *</span>
 
         <!-- Buscador de temáticas -->
-        <input
-          class="input topic-search"
-          type="text"
-          [placeholder]="'decisions.searchTopic' | translate"
-          [ngModel]="topicSearch()"
-          (ngModelChange)="topicSearch.set($event)"
-          [ngModelOptions]="{standalone: true}"
-        />
+        <div class="topic-search-field">
+          <span class="material-symbols-outlined icon-sm" aria-hidden="true">search</span>
+          <input
+            class="input topic-search"
+            type="text"
+            [attr.aria-label]="'decisions.searchTopic' | translate"
+            [placeholder]="'decisions.searchTopic' | translate"
+            [ngModel]="topicSearch()"
+            (ngModelChange)="topicSearch.set($event)"
+            [ngModelOptions]="{standalone: true}"
+          />
+        </div>
 
         <!-- Header del menú desplegable -->
-        <div class="topics-toggle" (click)="toggleTopics()" [class.open]="topicsOpen()">
-          <div class="topics-toggle-content">
-            <span class="topics-toggle-icon">{{ topicsOpen() ? '▼' : '▶' }}</span>
-            <span class="topics-toggle-title">{{ 'decisions.availableTopics' | translate }}</span>
-            <span class="topics-toggle-count">({{ filteredTopics().length }})</span>
-          </div>
-        </div>
+        <button type="button" class="topics-toggle" (click)="toggleTopics()" [class.open]="topicsOpen()"
+          [attr.aria-expanded]="topicsOpen()">
+          <span class="material-symbols-outlined topics-toggle-icon" aria-hidden="true">chevron_right</span>
+          <span class="topics-toggle-title">
+            <span class="material-symbols-outlined icon-sm" aria-hidden="true">assignment</span>
+            {{ 'decisions.availableTopics' | translate }}
+          </span>
+          <span class="topics-toggle-count">({{ filteredTopics().length }})</span>
+        </button>
 
         <!-- Listado de temáticas con scroll (colapsable) -->
         <div class="topics-list" *ngIf="topicsOpen()">

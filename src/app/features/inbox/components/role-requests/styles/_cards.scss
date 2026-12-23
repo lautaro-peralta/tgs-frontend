@@ -123,11 +123,6 @@
         display: flex;
         align-items: center;
         gap: $spacing-xs;
-
-        &::before {
-          content: '▸';
-          color: $text-muted;
-        }
       }
 
       &.admin-comments {
@@ -136,11 +131,6 @@
 
         h4 {
           color: #fca5a5;
-
-          &::before {
-            content: '⚠️';
-            font-style: normal;
-          }
         }
 
         p {
@@ -206,11 +196,6 @@
         display: flex;
         align-items: center;
         gap: $spacing-xs;
-
-        &::before {
-          content: '📋';
-          font-style: normal;
-        }
       }
 
       .data-grid {

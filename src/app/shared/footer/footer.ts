@@ -61,13 +61,13 @@ export class FooterComponent {
   readonly socialLinks = [
     {
       name: 'GitHub',
-      icon: 'github',
+      icon: 'code',
       url: 'https://github.com/lautaro-peralta/garrsys',
       ariaLabel: 'footer.social.github',
     },
     {
       name: 'Email',
-      icon: 'email',
+      icon: 'mail',
       url: 'mailto:thegarrisonsystem@gmail.com',
       ariaLabel: 'footer.social.email',
     },

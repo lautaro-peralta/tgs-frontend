@@ -14,7 +14,7 @@
           <a *ngFor="let social of socialLinks; trackBy: trackBySocial" [href]="social.url" target="_blank"
             rel="noopener noreferrer" class="social-link" [attr.aria-label]="social.ariaLabel | translate"
             [title]="social.name">
-            <span class="social-icon" [attr.data-icon]="social.icon"></span>
+            <span class="material-symbols-outlined icon-sm" aria-hidden="true">{{ social.icon }}</span>
           </a>
         </div>
       </div>

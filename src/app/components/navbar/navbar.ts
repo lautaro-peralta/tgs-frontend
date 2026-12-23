@@ -21,6 +21,7 @@ import { Role } from '../../models/user/user.model';
 import { I18nService } from '../../services/i18n/i18n.js';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { AuthTransitionService } from '../../services/ui/auth-transition';
+import { NOTIFICATION_ICONS } from '../../features/inbox/models/notification.model';
 import { NotificationService } from '../../features/inbox/services/notification.service';
 import { LoggerService } from '../../services/logger/logger';
 import { ToastService, ToastType } from '../../shared/services/toast.service';
@@ -350,15 +351,6 @@ export class NavbarComponent implements AfterViewInit, OnDestroy {
     }
   }
 
-  // Ícono por defecto según el tipo de notificación del backend
-  private static readonly NOTIFICATION_ICONS: Record<string, string> = {
-    'USER_VERIFICATION_APPROVED': '✅',
-    'USER_VERIFICATION_REJECTED': '❌',
-    'ROLE_REQUEST_APPROVED': '🎉',
-    'ROLE_REQUEST_REJECTED': '⚠️',
-    'SYSTEM': 'ℹ️',
-  };
-
   // Severidad (para role/aria-live del toast) según el tipo de notificación del backend
   private static readonly NOTIFICATION_SEVERITY: Record<string, ToastType> = {
     'USER_VERIFICATION_APPROVED': 'success',
@@ -384,7 +376,7 @@ export class NavbarComponent implements AfterViewInit, OnDestroy {
         this.toastService.show({
           title: latestNotification.title,
           message: latestNotification.message,
-          icon: NavbarComponent.NOTIFICATION_ICONS[latestNotification.type] || 'ℹ️',
+          icon: NOTIFICATION_ICONS[latestNotification.type] ?? 'info',
           type: NavbarComponent.NOTIFICATION_SEVERITY[latestNotification.type] || 'info',
         });
       }

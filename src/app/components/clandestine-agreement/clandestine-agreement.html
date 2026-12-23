@@ -164,7 +164,7 @@
           ? ('clandestineAgreement.form.titleEdit' | translate:{ id: form.value.id })
           : ('clandestineAgreement.form.titleCreate' | translate) }}
         </h2>
-        <button type="button" class="btn-close" (click)="cancel()" [attr.aria-label]="'common.close' | translate">&times;</button>
+        <button type="button" class="btn-close" (click)="cancel()" [attr.aria-label]="'common.close' | translate"><span class="material-symbols-outlined" aria-hidden="true">close</span></button>
       </div>
 
       <div class="error" *ngIf="error()">{{ error() }}</div>

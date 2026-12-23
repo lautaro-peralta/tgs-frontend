@@ -53,14 +53,16 @@ export interface PurchaseSuccessData {
     <div class="modal-overlay" (click)="onClose()">
       <div class="modal purchase-success-modal" appDialog [dialogOpen]="true" (dialogClose)="onClose()" (click)="$event.stopPropagation()">
         <div class="modal-header">
-          <div class="success-icon">✅</div>
+          <span class="material-symbols-outlined success-icon" aria-hidden="true">check_circle</span>
           <h2>
             {{ isMultipleSales() 
               ? '¡' + data.multipleSales!.length + ' Compras Realizadas!' 
               : '¡Compra Realizada con Éxito!' 
             }}
           </h2>
-          <button class="close-btn" type="button" (click)="onClose()">×</button>
+          <button class="close-btn" type="button" (click)="onClose()" aria-label="Cerrar">
+            <span class="material-symbols-outlined" aria-hidden="true">close</span>
+          </button>
         </div>
 
         <div class="modal-body">
@@ -84,7 +86,7 @@ export interface PurchaseSuccessData {
             </div>
 
             <div class="distributor-info" *ngIf="data.distributor as dist">
-              <h4>📍 Punto de Retiro</h4>
+              <h4><span class="material-symbols-outlined" aria-hidden="true">location_on</span> Punto de Retiro</h4>
               
               <div class="distributor-details">
                 <div class="detail-row">
@@ -123,7 +125,7 @@ export interface PurchaseSuccessData {
               </div>
 
               <div class="info-box">
-                <span class="info-icon">ℹ️</span>
+                <span class="material-symbols-outlined info-icon" aria-hidden="true">info</span>
                 <p>Dirígete a esta sede para retirar tu compra. Recuerda llevar tu DNI.</p>
               </div>
             </div>
@@ -143,10 +145,12 @@ export interface PurchaseSuccessData {
                   <div class="sale-title">
                     <strong>Venta #{{ sale.saleId }}</strong>
                     <span class="sale-distributor">
-                      📍 {{ sale.distributor.name }}
+                      <span class="material-symbols-outlined icon-sm" aria-hidden="true">location_on</span> {{ sale.distributor.name }}
                       <span class="zone-badge" *ngIf="sale.distributor.zone">
                         {{ sale.distributor.zone.name }}
-                        <span *ngIf="sale.distributor.zone.isHeadquarters">⭐</span>
+                        <span *ngIf="sale.distributor.zone.isHeadquarters" role="img" aria-label="Casa central" title="Casa central">
+                          <span class="material-symbols-outlined icon-sm" aria-hidden="true">star</span>
+                        </span>
                       </span>
                     </span>
                   </div>
@@ -169,11 +173,11 @@ export interface PurchaseSuccessData {
 
                 <div class="sale-contact" *ngIf="sale.distributor.phone || sale.distributor.email">
                   <div class="contact-item" *ngIf="sale.distributor.phone">
-                    <span class="contact-icon">📞</span>
+                    <span class="material-symbols-outlined contact-icon" aria-hidden="true">call</span>
                     <a [href]="'tel:' + sale.distributor.phone">{{ sale.distributor.phone }}</a>
                   </div>
                   <div class="contact-item" *ngIf="sale.distributor.email">
-                    <span class="contact-icon">✉️</span>
+                    <span class="material-symbols-outlined contact-icon" aria-hidden="true">mail</span>
                     <a [href]="'mailto:' + sale.distributor.email">{{ sale.distributor.email }}</a>
                   </div>
                 </div>
@@ -181,7 +185,7 @@ export interface PurchaseSuccessData {
             </div>
 
             <div class="info-box">
-              <span class="info-icon">ℹ️</span>
+              <span class="material-symbols-outlined info-icon" aria-hidden="true">info</span>
               <p>
                 Deberás retirar tus productos en {{ data.multipleSales!.length }} ubicaciones diferentes.
                 Recuerda llevar tu DNI en cada retiro.
@@ -286,6 +290,7 @@ export interface PurchaseSuccessData {
     }
 
     .success-icon {
+      color: var(--accent);
       font-size: 4rem;
       animation: scaleIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
@@ -640,6 +645,7 @@ export interface PurchaseSuccessData {
       border-radius: 8px;
 
       .info-icon {
+        color: #fbbf24;
         font-size: 18px;
         flex-shrink: 0;
       }

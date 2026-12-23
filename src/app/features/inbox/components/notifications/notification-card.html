@@ -9,7 +9,7 @@
 
     <!-- Ícono de tipo de notificación -->
     <div class="notification-icon" [class]="'icon-' + getTypeColor(notification.type)">
-      <span class="icon">{{ getTypeIcon(notification.type) }}</span>
+      <span class="material-symbols-outlined icon" aria-hidden="true">{{ getTypeIcon(notification.type) }}</span>
     </div>
 
     <!-- Contenido principal -->
@@ -25,17 +25,19 @@
         *ngIf="isUnread()"
         class="action-btn mark-read"
         (click)="onMarkAsRead($event)"
+        [attr.aria-label]="'notifications.markAsRead' | translate"
         [title]="'notifications.markAsRead' | translate : {} : 'Marcar como leída'">
-        <span class="icon"><span class="material-symbols-outlined icon-sm">visibility</span></span>
+        <span class="icon"><span class="material-symbols-outlined icon-sm" aria-hidden="true">visibility</span></span>
       </button>
       <button
         class="action-btn delete"
         (click)="onDelete($event)"
+        [attr.aria-label]="'notifications.delete' | translate"
         [title]="'notifications.delete' | translate : {} : 'Eliminar'">
-        <span class="icon"><span class="material-symbols-outlined icon-sm">delete</span></span>
+        <span class="icon"><span class="material-symbols-outlined icon-sm" aria-hidden="true">delete</span></span>
       </button>
-      <button class="expand-btn" type="button">
-        <span class="icon" [class.expanded]="isExpanded">▼</span>
+      <button class="expand-btn" type="button" [attr.aria-expanded]="isExpanded" [attr.aria-label]="getTranslatedTitle(notification.title)">
+        <span class="material-symbols-outlined icon" [class.expanded]="isExpanded" aria-hidden="true">expand_more</span>
       </button>
     </div>
   </div>
@@ -81,14 +83,20 @@
           <div class="role-change-display">
             <div *ngIf="notification.metadata['roleToRemove']" class="role-badge-container from-role">
               <span class="role-label">{{ 'notifications.labels.currentRole' | translate : {} : 'Rol actual' }}</span>
-              <span class="metadata-value role-badge role-remove">{{ notification.metadata['roleToRemove'] }}</span>
+              <span class="metadata-value role-badge role-remove">
+                {{ notification.metadata['roleToRemove'] }}
+                <span class="material-symbols-outlined role-symbol" aria-hidden="true">close</span>
+              </span>
             </div>
 
-            <span *ngIf="notification.metadata['roleToRemove']" class="role-arrow">→</span>
+            <span *ngIf="notification.metadata['roleToRemove']" class="material-symbols-outlined role-arrow" aria-hidden="true">arrow_forward</span>
 
             <div class="role-badge-container to-role">
               <span class="role-label">{{ notification.metadata['roleToRemove'] ? ('notifications.labels.newRole' | translate : {} : 'Rol nuevo') : '' }}</span>
-              <span class="metadata-value role-badge role-new">{{ notification.metadata['requestedRole'] }}</span>
+              <span class="metadata-value role-badge role-new">
+                {{ notification.metadata['requestedRole'] }}
+                <span class="material-symbols-outlined role-symbol" aria-hidden="true">check</span>
+              </span>
             </div>
           </div>
         </div>

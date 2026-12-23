@@ -6,9 +6,11 @@
 
   <!-- Mensaje de error -->
   <div class="error-banner" *ngIf="error()">
-    <span class="error-icon"><span class="material-symbols-outlined icon-sm">warning</span></span>
+    <span class="error-icon"><span class="material-symbols-outlined icon-sm" aria-hidden="true">warning</span></span>
     <span class="error-message">{{ error() }}</span>
-    <button class="btn-close-error" (click)="clearError()">✕</button>
+    <button type="button" class="btn-close-error" (click)="clearError()" [attr.aria-label]="'common.close' | translate">
+      <span class="material-symbols-outlined" aria-hidden="true">close</span>
+    </button>
   </div>
 
   <!-- Estado de carga -->
