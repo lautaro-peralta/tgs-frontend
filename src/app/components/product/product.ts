@@ -2,7 +2,7 @@ import { Component, OnInit, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
 import { ProductService } from '../../services/product/product';
-import { ProductDTO, CreateProductDTO, UpdateProductDTO } from '../../models/product/product.model';
+import { ProductDTO, ProductDistributorDTO, CreateProductDTO, UpdateProductDTO, effectiveDistributorPrice } from '../../models/product/product.model';
 import { ProductImageService } from '../../services/product-image/product-image';
 import { AuthService } from '../../services/auth/auth';
 import { Role } from '../../models/user/user.model';
@@ -34,6 +34,21 @@ export class ProductComponent implements OnInit {
   error   = signal<string | null>(null);
   success = signal<string | null>(null);
   editId  = signal<number | null>(null);
+
+  readonly priceProduct = signal<ProductDTO | null>(null);
+  readonly priceDistributorDni = signal('');
+  readonly priceDraft = signal<number | null>(null);
+  readonly savingPrice = signal(false);
+  readonly priceError = signal<string | null>(null);
+  readonly priceDistributors = computed(() => {
+    const product = this.priceProduct();
+    return product ? this.editableDistributors(product) : [];
+  });
+  readonly validPriceDraft = computed(() => {
+    const price = this.priceDraft();
+    return price !== null && Number.isFinite(price) && price >= 0
+      && price <= 999_999.99 && Math.abs(price * 100 - Math.round(price * 100)) < 1e-6;
+  });
 
   // --- Datos ---
   products = signal<ProductDTO[]>([]);
@@ -277,6 +292,7 @@ export class ProductComponent implements OnInit {
   // --- Crear / Editar ---
   new() {
     this.editId.set(null);
+    this.form.controls.price.enable();
     this.form.reset({
       description: '',
       detail: '',
@@ -294,6 +310,7 @@ export class ProductComponent implements OnInit {
   // Resetea el formulario y cierra el modal
   resetAndClose() {
     this.editId.set(null);
+    this.form.controls.price.enable();
     this.form.reset({
       description: '',
       detail: '',
@@ -310,8 +327,70 @@ export class ProductComponent implements OnInit {
   edit(p: ProductDTO) {
     this.editId.set(p.id);
     this.loadInForm(p);
+    if (!this.isAdmin()) this.form.controls.price.disable();
     this.isNewOpen = true;
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  editableDistributors(product: ProductDTO): ProductDistributorDTO[] {
+    const distributors = product.distributors ?? [];
+    if (this.isAdmin()) return distributors;
+    if (!this.isDistributor()) return [];
+    return distributors.filter(distributor => distributor.dni === this.currentUserDni());
+  }
+
+  displayPrice(product: ProductDTO): number {
+    const own = !this.isAdmin() && this.isDistributor()
+      ? product.distributors?.find(distributor => distributor.dni === this.currentUserDni())
+      : undefined;
+    return effectiveDistributorPrice(product, own);
+  }
+
+  distributorPrice = effectiveDistributorPrice;
+
+  openPriceEditor(product: ProductDTO): void {
+    const [first] = this.editableDistributors(product);
+    if (!first) return;
+    this.priceProduct.set(product);
+    this.selectPriceDistributor(first.dni);
+  }
+
+  selectPriceDistributor(dni: string): void {
+    const product = this.priceProduct();
+    const distributor = this.priceDistributors().find(option => option.dni === dni);
+    if (!product || !distributor) return;
+    this.priceDistributorDni.set(dni);
+    this.priceDraft.set(effectiveDistributorPrice(product, distributor));
+    this.priceError.set(null);
+  }
+
+  closePriceEditor(): void {
+    if (!this.savingPrice()) this.priceProduct.set(null);
+  }
+
+  saveDistributorPrice(useBase = false): void {
+    const product = this.priceProduct();
+    const dni = this.priceDistributorDni();
+    if (!product || this.savingPrice() || !this.priceDistributors().some(distributor => distributor.dni === dni)) {
+      return;
+    }
+    if (!useBase && !this.validPriceDraft()) return;
+
+    this.savingPrice.set(true);
+    this.priceError.set(null);
+    this.srv.setDistributorPrice(product.id, dni, useBase ? null : this.priceDraft()).subscribe({
+      next: updated => {
+        const [displayProduct] = this.imgSvc.overlay([updated]);
+        this.products.update(products => products.map(item => item.id === product.id ? displayProduct : item));
+        this.savingPrice.set(false);
+        this.closePriceEditor();
+        this.success.set(this.t.instant('product.distributorPricing.saved'));
+      },
+      error: err => {
+        this.savingPrice.set(false);
+        this.priceError.set(err?.error?.message || this.t.instant('product.distributorPricing.failed'));
+      },
+    });
   }
 
   // --- Guardar ---
@@ -382,7 +461,7 @@ export class ProductComponent implements OnInit {
       const dtoUpdate: UpdateProductDTO = {
         description: raw.description,
         detail: raw.detail,
-        price: raw.price,
+        ...(this.isAdmin() ? { price: raw.price } : {}),
         stock: raw.stock,
         isIllegal: raw.isIllegal
       };
@@ -497,11 +576,4 @@ export class ProductComponent implements OnInit {
     });
   }
 
-  // ✅ NUEVO: Helper para obtener nombres de distribuidores
-  getDistributorNames(product: ProductDTO): string {
-    if (!product.distributors || product.distributors.length === 0) {
-      return '—';
-    }
-    return product.distributors.map(d => d.name).join(', ');
-  }
 }

@@ -17,33 +17,21 @@ $spacing-md: 16px;
 $spacing-lg: 24px;
 $spacing-xl: 32px;
 
-/* ====== Container ====== */
-.inbox-container {
-  min-height: calc(100vh - 80px);
-  padding: $spacing-xl;
-  max-width: 1400px;
-  margin: 0 auto;
-
-  @media (max-width: 768px) {
-    padding: $spacing-lg $spacing-md;
-  }
-}
-
 /* ====== Header ====== */
 .inbox-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: $spacing-xl;
-  padding-bottom: $spacing-lg;
+  margin-bottom: var(--section-gap);
+  padding-bottom: var(--sp-4);
   border-bottom: 1px solid $border-glass;
 
   h1 {
     margin: 0;
-    font-size: 2rem;
+    font-size: var(--h3);
     font-weight: 700;
     color: $text-strong;
-    font-family: var(--font-mono);
+    font-family: var(--font-heading);
   }
 
   .user-info {
@@ -573,10 +561,6 @@ $spacing-xl: 32px;
 
 /* Responsive para pantallas muy pequeñas */
 @media (max-width: 480px) {
-  .inbox-container {
-    padding: $spacing-sm;
-  }
-
   .inbox-header {
     h1 {
       font-size: 1.5rem;

@@ -157,7 +157,7 @@ export const authInterceptor: HttpInterceptorFn = (req, next): Observable<HttpEv
         }
 
         // Se mira antes de refrescar, porque un refresh fallido borra al usuario
-        const hadSession = authService.isAuthenticated() || localStorage.getItem('auth_user') !== null;
+        const hadSession = authService.isAuthenticated() || authService.hasSessionHint();
 
         // Marcar que estamos refrescando
         isRefreshing = true;

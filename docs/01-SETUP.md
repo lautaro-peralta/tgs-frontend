@@ -4,11 +4,11 @@
 
 | Herramienta | Versión requerida | Notas |
 |-------------|------------------|-------|
-| Node.js | ≥ 20 | Motor de ejecución |
-| npm | ≥ 10 | Gestor de paquetes canónico |
+| Node.js | 24 | Motor de ejecución |
+| pnpm | 11.25.0 | Versión fijada en package.json |
 | Angular CLI | ≥ 20 | Toolchain de build y desarrollo |
 
-> **Gestor de paquetes**: el repo **no** define un `pnpm-workspace.yaml` (no es un workspace pnpm), y conviven un `package-lock.json` y un `pnpm-lock.yaml`. El lockfile activamente mantenido es `package-lock.json` — todos los scripts internos del `package.json` invocan `npm run ...` — por lo que **npm** es el gestor canónico real. `pnpm-lock.yaml` es un artefacto residual de una instalación anterior y no debería usarse como fuente de verdad; se recomienda no generar instalaciones nuevas con `pnpm` para evitar reintroducir divergencias entre lockfiles.
+Usá Corepack y el archivo de bloqueo `pnpm-lock.yaml`. Las versiones de dependencias transitivas revisadas se definen en `pnpm-workspace.yaml`. CI y Vercel instalan con el mismo archivo y sin ejecutar scripts de instalación de terceros.
 
 ---
 
@@ -20,16 +20,18 @@ Este repositorio se clona como submodule del monorepo paraguas **garrsys** (ver 
 git clone --recurse-submodules https://github.com/lautaro-peralta/garrsys.git
 cd garrsys/apps/frontend
 
-npm install
+corepack enable
+pnpm install --frozen-lockfile --ignore-scripts
 ```
 
 También puede clonarse standalone desde su propio repositorio:
 
 ```bash
-git clone https://github.com/Tsplivalo/TGS-Frontend.git
-cd TGS-Frontend
+git clone https://github.com/lautaro-peralta/tgs-frontend.git
+cd tgs-frontend
 
-npm install
+corepack enable
+pnpm install --frozen-lockfile --ignore-scripts
 ```
 
 ---
@@ -139,3 +141,17 @@ Producción (Vercel)
 | `src/app/app.ts` | Componente raíz. Únicamente renderiza el `<router-outlet>` para montar las vistas. |
 | `src/app/app.config.ts` | Registra todos los providers globales: router, HttpClient, interceptores, ECharts, i18n. |
 | `src/app/app.routes.ts` | Define el árbol completo de rutas con lazy loading. |
+
+
+## Auditoría y pruebas opcionales
+
+Ejecutá `pnpm test:security` y `pnpm audit` para consultar el detalle. La integración continua detiene la entrega ante cualquier aviso de producción, un crítico de desarrollo o un aviso alto de desarrollo sin revisar. Los siguientes riesgos altos siguen pendientes en herramientas de desarrollo. El control imprime sus identificadores y solo reconoce las versiones detalladas en `scripts/check-dependencies.mjs`.
+
+| Herramienta | Riesgo y medida provisional |
+| --- | --- |
+| Cypress y herramientas de navegador | Dos avisos de `extract-zip` sin versión corregida publicada en la auditoría. La instalación normal desactiva scripts de terceros. Usá ejecutores aislados y binarios de confianza. |
+| Lighthouse y herramientas de navegador | `zod` 3 en el protocolo del navegador. Limitá las pruebas a páginas y navegadores controlados hasta actualizar la cadena de dependencias. |
+| Artillery | La integración con Azure incorpora `@azure/msal-node`. El proceso de entrega no ejecuta pruebas de carga ni necesita credenciales de nube. |
+| Generación de informes y análisis de HTML | `parse5` 7 sigue presente en herramientas de desarrollo. La compilación procesa recursos del repositorio. Revisá los recursos externos y mantené la compilación aislada. |
+
+Revisá estos avisos al actualizar las herramientas. La compatibilidad de las versiones principales de las bibliotecas transitivas se valida con sus consumidores antes de cambiar de rama de versión. Los permisos predeterminados de CI se limitan a lectura. La sincronización externa solo se inicia manualmente y abre una propuesta en otra rama. La cuenta de automatización requiere permiso para abrir propuestas en GitHub.

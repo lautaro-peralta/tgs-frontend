@@ -29,7 +29,8 @@ export interface SaleClientDTO {
 export interface SaleProductDTO {
   id: number;         // Identificador único del producto
   description?: string; // Descripción del producto
-  price?: number;     // Precio unitario del producto
+  price?: number;     // Precio unitario en respuestas anteriores
+  unitPrice?: number; // Precio unitario cobrado
   stock?: number;     // Stock disponible
 }
 
@@ -45,6 +46,12 @@ export interface SaleDetailDTO {
   // Información expandida que viene del backend en operaciones GET
   product?: SaleProductDTO; // Datos completos del producto
   subtotal?: number;   // Subtotal calculado (precio * cantidad)
+}
+
+export function chargedUnitPrice(detail: SaleDetailDTO): number | undefined {
+  if (detail.product?.unitPrice != null) return detail.product.unitPrice;
+  if (detail.subtotal != null && detail.quantity > 0) return detail.subtotal / detail.quantity;
+  return detail.product?.price;
 }
 
 /**

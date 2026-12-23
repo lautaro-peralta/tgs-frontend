@@ -1,53 +1,20 @@
 <div class="home">
-  <!-- Efecto de partículas cayendo -->
-  <div class="falling-particles" aria-hidden="true">
-    <div class="particle" *ngFor="let p of particles; let i = index" [style.--delay]="i * 0.3 + 's'"></div>
-  </div>
-
   <div class="layout" [class.logged-in]="isLoggedIn() && !showAuthPanel">
-    <!-- IZQUIERDA: Panel Auth -->
-    <section *ngIf="showAuthPanel" class="auth-panel glass" [class.mode-login]="mode()==='login'"
-      [class.mode-register]="mode()==='register'" [class.hiding]="hiding" [class.enter]="entering"
-      [style.--split]="mode()==='login' ? '64%' : '36%'" [attr.aria-label]="'home.ariaAuth' | translate">
-
-      <!-- 📱 Mobile tab switcher (same ARIA pattern) -->
-      <div class="mobile-auth-tabs" role="tablist" [attr.aria-label]="'home.ariaAuthMobile' | translate">
-        <button
-          type="button"
-          role="tab"
-          class="mobile-tab"
-          [class.active]="mode()==='login'"
-          [attr.aria-selected]="mode()==='login'"
-          [attr.tabindex]="mode()==='login' ? 0 : -1"
-          aria-controls="login-panel"
-          (click)="setMode('login')">
-          <span class="tab-icon" aria-hidden="true">🔐</span>
-          <span class="tab-text">{{ 'auth.login.title' | translate }}</span>
+    <section *ngIf="showAuthPanel" class="auth-panel glass" [class.hiding]="hiding" [class.enter]="entering"
+      [attr.aria-label]="'home.ariaAuth' | translate">
+      <div class="auth-tabs" role="group" [attr.aria-label]="'home.ariaAuth' | translate">
+        <button type="button" class="auth-tab" [class.active]="mode() === 'login'"
+          [attr.aria-pressed]="mode() === 'login'" (click)="setMode('login')" data-cy="login-tab">
+          {{ 'auth.login.title' | translate }}
         </button>
-        <button
-          type="button"
-          role="tab"
-          class="mobile-tab"
-          [class.active]="mode()==='register'"
-          [attr.aria-selected]="mode()==='register'"
-          [attr.tabindex]="mode()==='register' ? 0 : -1"
-          aria-controls="register-panel"
-          (click)="setMode('register')">
-          <span class="tab-icon" aria-hidden="true">✨</span>
-          <span class="tab-text">{{ 'auth.register.title' | translate }}</span>
+        <button type="button" class="auth-tab" [class.active]="mode() === 'register'"
+          [attr.aria-pressed]="mode() === 'register'" (click)="setMode('register')" data-cy="register-tab">
+          {{ 'auth.register.title' | translate }}
         </button>
       </div>
 
       <div class="auth-body">
-        <!-- LOGIN PANEL -->
-        <div class="auth-half left"
-          role="tabpanel"
-          id="login-panel"
-          aria-labelledby="login-panel-heading"
-          [class.active]="mode()==='login'"
-          (click)="setMode('login')"
-          data-cy="login-tab">
-
+        <div class="auth-half" *ngIf="mode() === 'login'">
           <!-- 🔄 Banner de espera de verificación (cuando está esperando que el usuario verifique desde otra pestaña) -->
           <div class="verification-standalone" *ngIf="waitingForVerification() && mode()==='login' && !loadingLogin"
             (click)="$event.stopPropagation()">
@@ -56,6 +23,9 @@
               <div class="waiting-content-large">
                 <strong>{{ 'home.verification.waiting.title' | translate }}</strong>
                 <p>{{ 'home.verification.waiting.message' | translate }}</p>
+                <button type="button" class="btn ghost verification-login" (click)="returnToLogin()">
+                  {{ 'auth.login.title' | translate }}
+                </button>
 
                 <!-- Botón de reenvío con temporizador -->
                 <button type="button" class="btn-resend-large" (click)="resendVerificationEmailFromHome()"
@@ -125,28 +95,18 @@
           </div>
 
           <!-- Formulario LOGIN (solo visible si NO hay banner de verificación) -->
-          <form class="auth-form" *ngIf="!needsEmailVerification() || mode()!=='login'" [formGroup]="loginForm"
-            [attr.inert]="mode()==='login' ? null : ''"
+          <form class="auth-form" [attr.aria-label]="'auth.login.title' | translate" *ngIf="!needsEmailVerification()" [formGroup]="loginForm"
             (ngSubmit)="submitLogin()" (click)="$event.stopPropagation()">
-            <h2 id="login-panel-heading">{{ 'auth.login.title' | translate }}</h2>
 
             <label>
               <span>{{ 'auth.fields.emailOrUsername' | translate : {} : 'Email o Usuario' }}</span>
-              <input type="text" formControlName="email" [attr.placeholder]="mode() === 'login' && emailAnimOn() ? animatedPlaceholder : ''"
-                [attr.data-anim]="mode() === 'login' && emailAnimOn() ? 'on' : 'off'" autocomplete="username" required
-                [class.star-wars-placeholder]="mode() === 'login' && emailAnimOn()" (focus)="onEmailFocus()"
-                (blur)="onEmailBlur()" data-cy="email-input" />
+              <input type="text" formControlName="email" autocomplete="username" required data-cy="email-input" />
             </label>
 
             <label>
               <span>{{ 'auth.fields.password' | translate }}</span>
               <div class="input-with-toggle">
                 <input [type]="showLoginPwd ? 'text' : 'password'" formControlName="password"
-                  [attr.placeholder]="mode() === 'login' && passwordAnimOn() ? animatedPasswordPlaceholder : ''"
-                  [attr.data-anim]="mode() === 'login' && passwordAnimOn() ? 'on' : 'off'"
-                  [class.star-wars-placeholder]="mode() === 'login' && passwordAnimOn()"
-                  (focus)="onPasswordFocus()"
-                  (blur)="onPasswordBlur()"
                   autocomplete="current-password"
                   required data-cy="password-input" />
                 <button type="button" class="pwd-toggle" (click)="showLoginPwd = !showLoginPwd"
@@ -158,10 +118,10 @@
             </label>
 
             <div class="forgot-password-link">
-              <a routerLink="/forgot-password">{{ 'auth.login.forgot_password' | translate }}</a>
+              <a routerLink="/contactanos">{{ 'home.accountHelp' | translate }}</a>
             </div>
 
-            <button type="submit" [disabled]="loadingLogin" class="btn-main" [class.is-loading]="loadingLogin" data-cy="login-button">
+            <button type="submit" [disabled]="loadingLogin" class="btn btn-main" [class.is-loading]="loadingLogin" data-cy="login-button">
               <span class="btn-label">{{ 'auth.login.submit' | translate }}</span>
               <span class="spinner" *ngIf="loadingLogin" aria-hidden="true"></span>
             </button>
@@ -172,18 +132,7 @@
           </form>
         </div>
 
-        <!-- División -->
-        <div class="auth-divider" aria-hidden="true"></div>
-
-        <!-- REGISTER PANEL -->
-        <div class="auth-half right"
-          role="tabpanel"
-          id="register-panel"
-          aria-labelledby="register-panel-heading"
-          [class.active]="mode()==='register'"
-          (click)="setMode('register')"
-          data-cy="register-tab">
-
+        <div class="auth-half" *ngIf="mode() === 'register'">
           <!-- 🔄 Banner de espera de verificación en REGISTRO (cuando está esperando que el usuario verifique desde otra pestaña) -->
           <div class="verification-standalone" *ngIf="waitingForVerification() && mode()==='register' && !loadingRegister"
             (click)="$event.stopPropagation()">
@@ -192,6 +141,9 @@
               <div class="waiting-content-large">
                 <strong>{{ 'home.verification.waiting.title' | translate }}</strong>
                 <p>{{ 'home.verification.waiting.message' | translate }}</p>
+                <button type="button" class="btn ghost verification-login" (click)="returnToLogin()">
+                  {{ 'auth.login.title' | translate }}
+                </button>
 
                 <!-- Botón de reenvío con temporizador -->
                 <button type="button" class="btn-resend-large" (click)="resendVerificationEmailFromHome()"
@@ -241,35 +193,23 @@
           </div>
 
           <!-- Formulario REGISTRO (solo visible si NO hay banner de verificación) -->
-          <form class="auth-form" *ngIf="!needsEmailVerification() || mode()!=='register'" [formGroup]="registerForm"
-            [attr.inert]="mode()==='register' ? null : ''"
+          <form class="auth-form" [attr.aria-label]="'auth.register.title' | translate" *ngIf="!needsEmailVerification()" [formGroup]="registerForm"
             (ngSubmit)="submitRegister()" (click)="$event.stopPropagation()">
-            <h2 id="register-panel-heading">{{ 'auth.register.title' | translate }}</h2>
 
             <label>
               <span>{{ 'auth.fields.username' | translate }}</span>
-              <input type="text" formControlName="username"
-                [attr.placeholder]="mode() === 'register' && nameAnimOn() ? animatedNamePlaceholder : ''"
-                [attr.data-anim]="mode() === 'register' && nameAnimOn() ? 'on' : 'off'" autocomplete="off" required
-                [class.star-wars-placeholder]="mode() === 'register' && nameAnimOn()" (focus)="onNameFocus()"
-                (blur)="onNameBlur()" data-cy="name-input" />
+              <input type="text" formControlName="username" autocomplete="username" required data-cy="name-input" />
             </label>
 
             <label>
               <span>{{ 'auth.fields.email' | translate }}</span>
-              <input type="email" formControlName="email" [attr.placeholder]="mode() === 'register' && emailAnimOn() ? animatedPlaceholder : ''"
-                [attr.data-anim]="mode() === 'register' && emailAnimOn() ? 'on' : 'off'" autocomplete="email" required
-                [class.star-wars-placeholder]="mode() === 'register' && emailAnimOn()" (focus)="onEmailFocus()"
-                (blur)="onEmailBlur()" data-cy="email-input" />
+              <input type="email" formControlName="email" autocomplete="email" required data-cy="email-input" />
             </label>
 
             <label>
               <span>{{ 'auth.fields.password' | translate }}</span>
               <div class="input-with-toggle">
                 <input [type]="showRegisterPwd ? 'text' : 'password'" formControlName="password"
-                  [attr.placeholder]="mode() === 'register' && passwordAnimOn() ? animatedPasswordPlaceholder : ''"
-                  [attr.data-anim]="mode() === 'register' && passwordAnimOn() ? 'on' : 'off'"
-                  [class.star-wars-placeholder]="mode() === 'register' && passwordAnimOn()"
                   (focus)="onRegisterPasswordFocus()"
                   (blur)="onRegisterPasswordBlur()"
                   autocomplete="new-password" required data-cy="password-input" />
@@ -292,7 +232,7 @@
               </div>
             </label>
 
-            <button type="submit" [disabled]="loadingRegister" data-cy="register-button">{{ 'auth.register.submit' | translate }}</button>
+            <button type="submit" class="btn" [disabled]="loadingRegister" data-cy="register-button">{{ 'auth.register.submit' | translate }}</button>
 
             <p class="auth-error" *ngIf="errorRegister">
               {{ errorRegister }}
@@ -303,16 +243,14 @@
     </section>
 
     <!-- DERECHA: Brand / Bienvenida -->
-    <section class="brand-plain" [class.is-logged]="isLoggedIn() && !showAuthPanel" [attr.aria-label]="'home.ariaBranding' | translate">
-      <div class="welcome-badge" *ngIf="isLoggedIn() && !showAuthPanel">
-        <span class="wave" aria-hidden="true">👋</span>
-        <span>{{ 'home.welcome' | translate }} <strong>{{ user()?.username || ('auth.user' | translate)
-            }}</strong></span>
-      </div>
+    <section class="brand-plain" [attr.aria-label]="'home.ariaBranding' | translate">
+      <p class="welcome" *ngIf="isLoggedIn() && !showAuthPanel">
+        {{ 'home.welcome' | translate }} <strong>{{ user()?.username || ('auth.user' | translate) }}</strong>
+      </p>
 
       <div class="brand-head">
         <h1 class="wordmark">GarrSYS</h1>
-        <img *ngIf="logoOk" class="logo" src="/logo-dark.svg" alt="GarrSYS" (error)="onLogoError()" />
+        <img *ngIf="logoOk" class="logo" src="/logo-dark.svg" alt="" (error)="onLogoError()" />
         <span *ngIf="!logoOk" class="logo-fallback" aria-hidden="true">GS</span>
       </div>
 
@@ -324,8 +262,7 @@
   <section class="intro-v2" id="intro-panel" aria-labelledby="intro-title">
     <div class="intro-shell">
       <div class="intro-header">
-        <span class="pill">{{ 'home.pill' | translate }}</span>
-        <h3 id="intro-title">{{ 'home.intro.title' | translate }}</h3>
+        <h2 id="intro-title">{{ 'home.intro.title' | translate }}</h2>
         <p class="lead">{{ 'home.intro.lead' | translate }}</p>
       </div>
 
@@ -333,16 +270,11 @@
         <button class="intro-card" type="button" *ngFor="let it of introItems; let i = index"
           (click)="toggleFlip(i, $event)" (keydown)="onCardKey(i, $event)" [class.expanded]="flipped.has(i)"
           [attr.aria-expanded]="flipped.has(i) ? 'true' : 'false'" [attr.aria-label]="it.titleKey | translate">
-          <div class="card-surface">
-            <header class="card-head">
-              <span class="tiny-logo" aria-hidden="true"></span>
-              <h4 class="card-title">{{ it.titleKey | translate }}</h4>
-              <span class="chev" aria-hidden="true"></span>
-            </header>
-            <div class="card-detail">
-              <p class="detail">{{ it.detailKey | translate }}</p>
-            </div>
-          </div>
+          <span class="card-head">
+            <span class="card-title">{{ it.titleKey | translate }}</span>
+            <span class="material-symbols-outlined chev" aria-hidden="true">expand_more</span>
+          </span>
+          <span class="card-detail" *ngIf="flipped.has(i)">{{ it.detailKey | translate }}</span>
         </button>
       </div>
     </div>

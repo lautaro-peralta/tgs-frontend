@@ -17,7 +17,7 @@
   flex-direction: column;
   gap: var(--sp-4);
 
-  background: linear-gradient(180deg, rgba(255, 255, 255, .03), rgba(255, 255, 255, 0)), var(--bg-elev);
+  background: var(--bg-elev);
   border: 1px solid var(--border);
   border-radius: var(--radius);
   box-shadow: var(--shadow);
@@ -47,7 +47,7 @@
   @media (max-width: 639px) {
     justify-content: stretch;
 
-    .cookie-banner__btn,
+    .btn,
     .cookie-banner__link {
       flex: 1 1 auto;
       text-align: center;
@@ -65,42 +65,4 @@
 
 .cookie-banner__link:hover {
   text-decoration: underline;
-}
-
-.cookie-banner__btn {
-  // Touch target táctil (paridad con @mixin touch-target de _responsive.scss)
-  min-height: 44px;
-  min-width: 44px;
-  padding: .75rem 1rem;
-  font-family: var(--font-body);
-  font-size: 13px;
-  font-weight: 600;
-  border-radius: calc(var(--radius) - 6px);
-  cursor: pointer;
-  transition: filter .2s ease, transform .2s ease;
-  white-space: nowrap;
-}
-
-.cookie-banner__btn:hover {
-  transform: translateY(-1px);
-}
-
-.cookie-banner__btn--ghost {
-  background: transparent;
-  color: var(--text);
-  border: 1px solid var(--border);
-}
-
-.cookie-banner__btn--ghost:hover {
-  border-color: var(--accent);
-}
-
-.cookie-banner__btn--accent {
-  background: linear-gradient(180deg, var(--accent), var(--accent-700));
-  color: var(--bg);
-  border: 1px solid var(--accent-700);
-}
-
-.cookie-banner__btn--accent:hover {
-  filter: brightness(1.08);
 }

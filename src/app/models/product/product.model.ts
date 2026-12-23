@@ -23,16 +23,22 @@ export interface ProductDTO {
   distributorsCount?: number;  // Cantidad de distribuidores asociados
   detailsCount?: number;       // Cantidad de detalles del producto
   
-  // ✅ NUEVO: Información de distribuidores asociados
-  distributors?: Array<{
-    dni: string;
+  distributors?: ProductDistributorDTO[];
+}
+
+export interface ProductDistributorDTO {
+  dni: string;
+  name: string;
+  price?: number | null;
+  zone?: {
+    id: number;
     name: string;
-    zone?: {
-      id: number;
-      name: string;
-      isHeadquarters?: boolean;
-    } | null;
-  }>;
+    isHeadquarters?: boolean;
+  } | null;
+}
+
+export function effectiveDistributorPrice(product: ProductDTO, distributor?: ProductDistributorDTO): number {
+  return distributor?.price ?? product.price;
 }
 
 /**
@@ -111,6 +117,22 @@ export interface ProductOffer {
   
   // Identificador único de la oferta (para el carrito)
   offerId: string;  // Formato: "productId-distributorDni"
+}
+
+export function productOffers(products: ProductDTO[]): ProductOffer[] {
+  return products.flatMap(product => (product.distributors ?? []).map(distributor => ({
+    offerId: `${product.id}-${distributor.dni}`,
+    productId: product.id,
+    description: product.description,
+    detail: product.detail,
+    imageUrl: product.imageUrl,
+    isIllegal: product.isIllegal,
+    stock: product.stock,
+    distributorDni: distributor.dni,
+    distributorName: distributor.name,
+    price: effectiveDistributorPrice(product, distributor),
+    zone: distributor.zone,
+  })));
 }
 
 /**

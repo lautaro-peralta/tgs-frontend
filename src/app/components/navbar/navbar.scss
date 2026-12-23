@@ -55,7 +55,7 @@
 }
 
 .brand-text {
-  font-family: "Montserrat", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  font-family: var(--font-heading);
   font-weight: 800;
   letter-spacing: .2px;
   font-size: 1.15rem;

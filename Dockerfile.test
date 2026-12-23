@@ -1,5 +1,5 @@
 # Dockerfile for Frontend Testing Environment
-FROM node:20-alpine
+FROM node:24-alpine
 
 # Set working directory
 WORKDIR /app
@@ -17,10 +17,10 @@ ENV CHROME_BIN=/usr/bin/chromium-browser \
     CYPRESS_CACHE_FOLDER=/root/.cache/Cypress
 
 # Copy package files
-COPY package*.json ./
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 
 # Install dependencies
-RUN npm ci
+RUN corepack enable && pnpm install --frozen-lockfile --ignore-scripts
 
 # Copy application code
 COPY . .
@@ -33,4 +33,4 @@ HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
   CMD curl -f http://localhost:4200 || exit 1
 
 # Start development server
-CMD ["npm", "start"]
+CMD ["pnpm", "start", "--host", "0.0.0.0"]

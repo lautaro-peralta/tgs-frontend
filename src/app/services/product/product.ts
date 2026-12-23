@@ -107,6 +107,14 @@ export class ProductService {
     });
   }
 
+  setDistributorPrice(id: number, dni: string, price: number | null): Observable<ProductDTO> {
+    return this.http.put<ApiResponse<ProductDTO>>(
+      `${this.base}/${id}/distributors/${encodeURIComponent(dni)}/price`,
+      { price },
+      { withCredentials: true }
+    ).pipe(map(response => response.data));
+  }
+
   /**
    * Elimina un producto del sistema
    *

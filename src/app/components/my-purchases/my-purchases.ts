@@ -8,7 +8,7 @@ import { Subject, takeUntil, forkJoin } from 'rxjs';
 import { SaleService } from '../../services/sale/sale';
 import { AuthService } from '../../services/auth/auth';
 import { ProductService } from '../../services/product/product';
-import { SaleDTO, SaleDetailDTO } from '../../models/sale/sale.model';
+import { SaleDTO, SaleDetailDTO, chargedUnitPrice } from '../../models/sale/sale.model';
 import { ProductDTO } from '../../models/product/product.model';
 import { logger } from '../../core/logger';
 
@@ -250,13 +250,7 @@ export class MyPurchasesComponent implements OnInit, OnDestroy {
     // Si no hay total, calcularlo desde los detalles
     if (purchase.details && purchase.details.length > 0) {
       const calculated = purchase.details.reduce((sum, detail) => {
-        if (detail.subtotal) {
-          return sum + detail.subtotal;
-        }
-        if (detail.product?.price && detail.quantity) {
-          return sum + (detail.product.price * detail.quantity);
-        }
-        return sum;
+        return sum + (detail.subtotal ?? (chargedUnitPrice(detail) ?? 0) * detail.quantity);
       }, 0);
       logger.debug(`[MyPurchases] Total calculado para compra #${purchase.id}:`, calculated, 'detalles:', purchase.details);
       return calculated;

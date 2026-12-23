@@ -149,35 +149,30 @@ export class AuthService {
    * Inicializa el estado de autenticación al cargar la aplicación
    * Intenta restaurar la sesión usando el refresh token existente
    */
-  public initialize(): void {
-    // ✅ Intentar restaurar token desde localStorage
-    const storedToken = localStorage.getItem('auth_token');
-    const storedUser = localStorage.getItem('auth_user');
+  hasSessionHint(): boolean {
+    return localStorage.getItem('garrsys.session') === '1';
+  }
 
-    if (storedToken && storedUser) {
-      try {
-        const user = JSON.parse(storedUser);
-        this.setUser(user);
-      } catch (err) {
-        this.logger.warn('[AuthService] Failed to parse stored user:', err);
-        localStorage.removeItem('auth_token');
-        localStorage.removeItem('auth_user');
-      }
-    }
+  public initialize(): void {
+    const hadSession = this.hasSessionHint() || localStorage.getItem('auth_user') !== null;
+    // Elimina datos que podían quedar de versiones anteriores.
+    localStorage.removeItem('auth_token');
+    localStorage.removeItem('auth_user');
+    localStorage.removeItem('pendingAuth');
+    localStorage.removeItem('emailVerificationEvent');
 
     this.me().pipe(
       // El access token dura 15 minutos. Si venció pero hubo una sesión,
       // el refresh token todavía puede recuperarla.
-      catchError(err => storedUser ? this.refresh() : throwError(() => err))
+      catchError(err => hadSession && err.status === 401 ? this.refresh() : throwError(() => err))
     ).subscribe({
       next: () => {
+        localStorage.setItem('garrsys.session', '1');
         this.scheduleTokenRefresh();
         this.sessionRestoredSubject.next();
       },
       error: () => {
-        // Limpiar localStorage si la sesión no es válida
-        localStorage.removeItem('auth_token');
-        localStorage.removeItem('auth_user');
+        localStorage.removeItem('garrsys.session');
         this.sessionRestoredSubject.next();
       }
     });
@@ -196,18 +191,9 @@ export class AuthService {
       credentials,
       { withCredentials: true }
     ).pipe(
-      tap(response => {
-        // ✅ Guardar token en localStorage si está presente en la respuesta
-        if (response.meta && (response.meta as any).token) {
-          localStorage.setItem('auth_token', (response.meta as any).token);
-        }
-
-        // ✅ Guardar usuario en localStorage
-        localStorage.setItem('auth_user', JSON.stringify(response.data));
-      }),
       map(response => response.data),
       tap(user => {
-        this.logger.debug('[AuthService] Login successful:', user.username);
+        localStorage.setItem('garrsys.session', '1');
         this.setUser(user);
         this.scheduleTokenRefresh();
         this.forceRefresh();
@@ -241,9 +227,7 @@ export class AuthService {
     // ✅ OPTIMIZACIÓN 2: Limpiar estado local INMEDIATAMENTE (sin esperar backend)
     this.clearUser();
 
-    // ✅ LIMPIEZA DE LOCALSTORAGE
-    localStorage.removeItem('auth_token');
-    localStorage.removeItem('auth_user');
+    localStorage.removeItem('garrsys.session');
 
     // ✅ OPTIMIZACIÓN 3: Redirigir inmediatamente
     this.router.navigate(['/']);

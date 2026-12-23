@@ -1,4 +1,4 @@
-<main class="store" role="main" [attr.aria-label]="'nav.store' | translate">
+<section class="store" [attr.aria-label]="'nav.store' | translate">
   <header class="store__header">
     <h1 class="store__title">{{ 'store.title' | translate }}</h1>
 
@@ -163,9 +163,8 @@
           </div>
 
           <div class="distributors-grid">
-            <div class="distributor-card" *ngFor="let dist of selectedDistributors(); let i = index">
+            <div class="distributor-card" *ngFor="let dist of selectedDistributors()">
               <div class="card-header">
-                <div class="card-number">{{ i + 1 }}</div>
                 <div class="card-title">
                   <strong>{{ dist.name }}</strong>
                   <span class="zone-badge" *ngIf="dist.zone">
@@ -177,9 +176,6 @@
               </div>
 
               <div class="card-products">
-                <div class="products-header">
-                  <span class="products-count">{{ dist.items.length }} {{ dist.items.length === 1 ? ('store.cart.productCount_one' | translate) : ('store.cart.productCount_other' | translate) }}</span>
-                </div>
                 <ul class="compact-products-list">
                   <li *ngFor="let item of dist.items">
                     <span class="product-info">
@@ -188,11 +184,11 @@
                     </span>
                     <div class="product-actions">
                       <div class="qty-controls">
-                        <button type="button" class="qty-btn" (click)="dec(item.offerId)" [title]="'store.cart.decrease' | translate">-</button>
+                        <button type="button" class="qty-btn" [disabled]="processing()" (click)="dec(item.offerId)" [title]="'store.cart.decrease' | translate">-</button>
                         <span class="qty-value">{{ item.qty }}</span>
-                        <button type="button" class="qty-btn" (click)="inc(item.offerId)" [title]="'store.cart.increase' | translate">+</button>
+                        <button type="button" class="qty-btn" [disabled]="processing()" (click)="inc(item.offerId)" [title]="'store.cart.increase' | translate">+</button>
                       </div>
-                      <button type="button" class="btn-remove-product" (click)="remove(item.offerId)" [title]="'store.cart.remove' | translate">
+                      <button type="button" class="btn-remove-product" [disabled]="processing()" (click)="remove(item.offerId)" [title]="'store.cart.remove' | translate">
                         <span class="remove-icon">×</span>
                       </button>
                     </div>
@@ -210,6 +206,10 @@
         </div>
 
         <!-- <span class="material-symbols-outlined icon-sm">warning</span> Mensaje cuando NO hay distribuidor disponible -->
+        <p *ngIf="checkoutNotice() as notice" class="distributor-warning" role="status">
+          {{ notice }}
+        </p>
+
         <div class="distributor-warning" *ngIf="selectedDistributors().length === 0 && cart.count() > 0">
           <div class="alert alert--error">
             <span class="alert__icon"><span class="material-symbols-outlined icon-sm">warning</span></span>
@@ -251,4 +251,4 @@
   <app-purchase-success-modal *ngIf="showSuccessModal() && purchaseData()" [data]="purchaseData()!"
     (close)="onCloseSuccessModal()">
   </app-purchase-success-modal>
-</main>
+</section>

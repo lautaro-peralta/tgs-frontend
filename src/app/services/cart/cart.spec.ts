@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { CartService, CartItem } from './cart';
-import { ProductOffer } from '../../models/product/product.model';
+import { ProductOffer, productOffers } from '../../models/product/product.model';
 
 describe('CartService', () => {
   let service: CartService;
@@ -272,6 +272,37 @@ describe('CartService', () => {
     });
   });
 
+  it('uses each distributor price, including zero and the base fallback', () => {
+    const offers = productOffers([{
+      id: 1,
+      description: 'Whisky',
+      price: 45,
+      stock: 10,
+      isIllegal: false,
+      distributors: [
+        { dni: '11111111', name: 'Norte', price: 52.5 },
+        { dni: '22222222', name: 'Sur', price: null },
+        { dni: '33333333', name: 'Oeste', price: 0 },
+      ],
+    }]);
+
+    expect(offers.map(offer => offer.price)).toEqual([52.5, 45, 0]);
+    offers.forEach(offer => service.add(offer));
+    expect(service.total()).toBe(97.5);
+  });
+
+  it('refreshes the unit price of a saved offer without changing quantity or other groups', () => {
+    service.add(mockOfferA);
+    service.add(mockOfferA);
+    service.add(mockOfferC);
+
+    expect(service.syncPrices([{ ...mockOfferA, price: 52.5 }, mockOfferC])).toBeTrue();
+    expect(service.items()[0]).toEqual(jasmine.objectContaining({ qty: 2, price: 52.5 }));
+    expect(service.distributorGroups().map(group => group.subtotal)).toEqual([105, mockOfferC.price]);
+    expect(JSON.parse(localStorage.getItem('cart.v1')!)[0].price).toBe(52.5);
+    expect(service.syncPrices([{ ...mockOfferA, price: 52.5 }, mockOfferC])).toBeFalse();
+  });
+
   describe('checkout()', () => {
     it('should create one sale per distributor and report success', () => {
       service.add(mockOfferA); // Distribuidor Norte
@@ -292,6 +323,29 @@ describe('CartService', () => {
 
       expect(results?.length).toBe(2);
       expect(results?.every(r => r.success)).toBeTrue();
+    });
+
+    it('uses the server-confirmed amount and unit price in the receipt', () => {
+      service.add(mockOfferA);
+      service.add(mockOfferA);
+
+      let subtotal: number | undefined;
+      let price: number | undefined;
+      service.checkout('12345678').subscribe(([result]) => {
+        subtotal = result.distributor.subtotal;
+        price = result.distributor.items[0].price;
+      });
+
+      httpMock.expectOne('/api/sales').flush({
+        success: true,
+        data: {
+          id: 5,
+          amount: 105,
+          details: [{ product: { id: mockOfferA.productId, unitPrice: 52.5 }, quantity: 2, subtotal: 105 }],
+        },
+      });
+      expect(subtotal).toBe(105);
+      expect(price).toBe(52.5);
     });
 
     it('should report partial failure when one distributor request fails', () => {

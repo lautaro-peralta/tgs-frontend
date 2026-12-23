@@ -184,6 +184,17 @@ describe('ProductService', () => {
     });
   });
 
+  it('sets or clears only the named distributor price', () => {
+    for (const price of [52.5, null]) {
+      service.setDistributorPrice(1, '45678901', price).subscribe();
+      const req = httpMock.expectOne('/api/products/1/distributors/45678901/price');
+      expect(req.request.method).toBe('PUT');
+      expect(req.request.withCredentials).toBeTrue();
+      expect(req.request.body).toEqual({ price });
+      req.flush({ success: true, data: { id: 1 } });
+    }
+  });
+
   describe('deleteProduct', () => {
     it('should delete product by id', () => {
       service.deleteProduct(1).subscribe(response => {

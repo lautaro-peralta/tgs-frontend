@@ -210,14 +210,11 @@ describe('AuthService', () => {
       meReq.flush(mockAuthResponse);
     });
 
-    it('should clear localStorage on logout', (done) => {
-      // ✅ Usar los nombres correctos de las keys de localStorage
-      localStorage.setItem('auth_token', 'test-token');
-      localStorage.setItem('auth_user', JSON.stringify(mockUser));
+    it('should clear the session hint on logout', (done) => {
+      localStorage.setItem('garrsys.session', '1');
 
       service.logout().subscribe(() => {
-        expect(localStorage.getItem('auth_token')).toBeNull();
-        expect(localStorage.getItem('auth_user')).toBeNull();
+        expect(service.hasSessionHint()).toBeFalse();
         done();
       });
 
@@ -367,10 +364,11 @@ describe('AuthService', () => {
   });
 
   describe('Session Persistence', () => {
-    it('should save token to localStorage on login', (done) => {
+    it('should remember a session without storing the token or profile', (done) => {
       service.login({ email: 'test@example.com', password: 'password' }).subscribe(() => {
-        // ✅ Usar el nombre correcto de la key
-        expect(localStorage.getItem('auth_token')).toBeTruthy();
+        expect(service.hasSessionHint()).toBeTrue();
+        expect(localStorage.getItem('auth_token')).toBeNull();
+        expect(localStorage.getItem('auth_user')).toBeNull();
         done();
       });
 
@@ -382,12 +380,17 @@ describe('AuthService', () => {
       meReq.flush(mockAuthResponse);
     });
 
-    it('should restore session from localStorage on initialization', () => {
+    it('should delete legacy storage and validate the session with the server', () => {
       // ✅ Usar los nombres correctos de las keys
       localStorage.setItem('auth_token', 'existing-token');
       localStorage.setItem('auth_user', JSON.stringify(mockUser));
+      localStorage.setItem('pendingAuth', JSON.stringify({ password: 'old-value' }));
 
       service.initialize();
+      expect(service.isAuthenticated()).toBeFalse();
+      expect(localStorage.getItem('auth_token')).toBeNull();
+      expect(localStorage.getItem('auth_user')).toBeNull();
+      expect(localStorage.getItem('pendingAuth')).toBeNull();
 
       // ✅ La petición /api/users/me se dispara automáticamente
       const meReq = httpMock.expectOne('/api/users/me');
@@ -398,7 +401,7 @@ describe('AuthService', () => {
     });
 
     it('should use the refresh token when the access token expired', () => {
-      localStorage.setItem('auth_user', JSON.stringify(mockUser));
+      localStorage.setItem('garrsys.session', '1');
       let restored = false;
       service.sessionRestored$.subscribe(() => restored = true);
 

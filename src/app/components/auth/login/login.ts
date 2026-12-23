@@ -19,6 +19,7 @@ import { TranslateModule } from '@ngx-translate/core';
   styleUrls: ['./login.scss']
 })
 export class LoginComponent implements OnDestroy {
+  private pendingLogin?: { email: string; password: string };
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
@@ -49,8 +50,6 @@ export class LoginComponent implements OnDestroy {
   canResend = signal(false); // Si puede reenviar el email
 
   // Cleanup functions para los listeners
-  private stopPolling?: () => void;
-  private removeStorageListener?: () => void;
   private cooldownInterval?: any;
 
   constructor() {
@@ -85,23 +84,14 @@ export class LoginComponent implements OnDestroy {
       }
     });
 
-    // Escuchar cambios en localStorage como fallback
-    this.removeStorageListener = this.syncService.listenToStorageEvents();
   }
 
   ngOnDestroy(): void {
     this.destroy$.next();
     this.destroy$.complete();
 
-    // Limpiar polling si está activo
-    if (this.stopPolling) {
-      this.stopPolling();
-    }
 
     // Remover listener de storage
-    if (this.removeStorageListener) {
-      this.removeStorageListener();
-    }
 
     // Limpiar el temporizador de cooldown
     if (this.cooldownInterval) {
@@ -182,17 +172,14 @@ export class LoginComponent implements OnDestroy {
 
       // Guardar credenciales para auto-login después de verificación
       logger.debug('[Login] Guardando credenciales para auto-login con email:', emailToVerify);
-      localStorage.setItem('pendingAuth', JSON.stringify({
+      this.pendingLogin = {
         email: emailToVerify,
         password: this.password()
-      }));
+      };
 
       // Activar estado de espera de verificación
       this.waitingForVerification.set(true);
 
-      // Iniciar polling para verificar el estado del email
-      logger.debug('[Login] Iniciando polling para verificar email:', emailToVerify);
-      this.stopPolling = this.syncService.startPollingVerification(emailToVerify, 3000);
 
       // ✅ Iniciar temporizador SIEMPRE al activar waitingForVerification
       this.startResendCooldown();
@@ -264,19 +251,7 @@ export class LoginComponent implements OnDestroy {
     // Intentar obtener el email de múltiples fuentes
     let emailToUse = this.actualEmail(); // Primero el email real (cuando se loguea con username)
 
-    if (!emailToUse) {
-      // Si no está en actualEmail, intentar desde pendingAuth en localStorage
-      const pendingAuth = localStorage.getItem('pendingAuth');
-      if (pendingAuth) {
-        try {
-          const parsed = JSON.parse(pendingAuth);
-          emailToUse = parsed.email;
-          logger.debug('[Login] Email obtenido de pendingAuth:', emailToUse);
-        } catch (e) {
-          logger.error('[Login] Error parseando pendingAuth:', e);
-        }
-      }
-    }
+    emailToUse ||= this.pendingLogin?.email ?? null;
 
     if (!emailToUse) {
       // Fallback al campo email del formulario
@@ -311,11 +286,6 @@ export class LoginComponent implements OnDestroy {
             if (!this.waitingForVerification()) {
               this.waitingForVerification.set(true);
 
-              // Iniciar polling si no está activo
-              if (!this.stopPolling) {
-                logger.debug('[Login] Iniciando polling para verificar email:', emailToUse);
-                this.stopPolling = this.syncService.startPollingVerification(emailToUse, 3000);
-              }
             }
 
             // Reiniciar temporizador de cooldown
@@ -365,67 +335,40 @@ export class LoginComponent implements OnDestroy {
    * Maneja cuando el email fue verificado desde otra pestaña
    */
   private handleEmailVerifiedFromAnotherTab(email: string): void {
-    logger.debug('[Login] Intentando auto-login después de verificación:', email);
-
-    // Obtener credenciales de pendingAuth
-    const raw = localStorage.getItem('pendingAuth');
-    if (!raw) {
-      logger.warn('[Login] No hay credenciales pendientes para auto-login');
-      this.waitingForVerification.set(false);
-      this.successMessage.set('Email verificado correctamente. Por favor inicia sesión.');
+    const pending = this.pendingLogin;
+    if (!pending || pending.email.trim().toLowerCase() !== email.trim().toLowerCase()) {
       return;
     }
 
-    try {
-      const { email: savedEmail, password } = JSON.parse(raw);
+    this.pendingLogin = undefined;
+    const { email: savedEmail, password } = pending;
+    this.loading.set(true);
+    this.auth.login({ email: savedEmail, password })
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: (user) => {
+          this.loading.set(false);
+          this.waitingForVerification.set(false);
+          logger.debug('[Login] Auto-login exitoso:', user);
 
-      // Verificar que el email coincida
-      if (savedEmail.toLowerCase() !== email.toLowerCase()) {
-        logger.warn('[Login] El email verificado no coincide con las credenciales guardadas');
-        this.waitingForVerification.set(false);
-        return;
-      }
 
-      // Hacer auto-login
-      this.loading.set(true);
-      this.auth.login({ email: savedEmail, password })
-        .pipe(takeUntil(this.destroy$))
-        .subscribe({
-          next: (user) => {
-            this.loading.set(false);
-            this.waitingForVerification.set(false);
-            logger.debug('[Login] Auto-login exitoso:', user);
 
-            // Limpiar credenciales pendientes
-            localStorage.removeItem('pendingAuth');
+          // Mostrar animación de éxito
+          this.successMessage.set('¡Email verificado! Iniciando sesión...');
 
-            // Detener polling si está activo
-            if (this.stopPolling) {
-              this.stopPolling();
-              this.stopPolling = undefined;
-            }
-
-            // Mostrar animación de éxito
-            this.successMessage.set('¡Email verificado! Iniciando sesión...');
-
-            // Redirigir
-            const returnUrl = this.route.snapshot.queryParams['returnUrl'] || '/';
-            setTimeout(() => {
-              this.router.navigateByUrl(returnUrl);
-            }, 1000);
-          },
-          error: (err) => {
-            this.loading.set(false);
-            this.waitingForVerification.set(false);
-            logger.error('[Login] Error en auto-login:', err);
-            this.error.set('Email verificado, pero ocurrió un error al iniciar sesión. Por favor intenta nuevamente.');
-            localStorage.removeItem('pendingAuth');
-          }
-        });
-    } catch (e) {
-      logger.error('[Login] Error parseando pendingAuth:', e);
-      this.waitingForVerification.set(false);
-    }
+          // Redirigir
+          const returnUrl = this.route.snapshot.queryParams['returnUrl'] || '/';
+          setTimeout(() => {
+            this.router.navigateByUrl(returnUrl);
+          }, 1000);
+        },
+        error: (err) => {
+          this.loading.set(false);
+          this.waitingForVerification.set(false);
+          logger.error('[Login] Error en auto-login:', err);
+          this.error.set('Email verificado, pero ocurrió un error al iniciar sesión. Por favor intenta nuevamente.');
+        }
+      });
   }
 
   /**

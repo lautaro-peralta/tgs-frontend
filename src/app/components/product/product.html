@@ -111,7 +111,7 @@
                   <img class="thumb" *ngIf="p.imageUrl" [src]="p.imageUrl!" alt="" />
                   <span *ngIf="!p.imageUrl" class="muted">—</span>
                 </td>
-                <td [attr.data-label]="'product.fields.price' | translate">{{ p.price | currency:'':'symbol':'1.0-2' }}</td>
+                <td [attr.data-label]="'product.fields.price' | translate">{{ displayPrice(p) | currency:'ARS':'symbol':'1.2-2' }}</td>
                 <td [attr.data-label]="'product.fields.stock' | translate">
                   <span class="badge" [class.badge-warn]="p.stock === 0">{{ p.stock }}</span>
                 </td>
@@ -122,15 +122,26 @@
                 </td>
                 <!-- <span class="material-symbols-outlined icon-sm">check_circle</span> NUEVA CELDA: Mostrar distribuidores (admins y socios) -->
                 <td *ngIf="isAdmin() || isPartner()" data-label="Distribuidor(es)">
-                  <span class="truncate u-maxw-160" [title]="getDistributorNames(p)">
-                    {{ getDistributorNames(p) }}
-                  </span>
+                  @for (distributor of p.distributors; track distributor.dni) {
+                    <div>{{ distributor.name }} · {{ distributorPrice(p, distributor) | currency:'ARS' }}</div>
+                  } @empty {
+                    <span class="muted">—</span>
+                  }
                 </td>
                 <td *ngIf="canEdit() || canDelete()" class="right" [attr.data-label]="'product.table.actions' | translate">
                   <button class="btn ghost btn--icon" type="button" (click)="edit(p)" *ngIf="canEdit()"
                     [attr.title]="'common.edit' | translate">
                     <span class="material-symbols-outlined icon-sm">edit</span>
                   </button>
+
+                  @if (editableDistributors(p).length) {
+                    <button class="btn ghost btn--icon" type="button"
+                      [attr.aria-label]="'product.distributorPricing.action' | translate"
+                      [attr.title]="'product.distributorPricing.action' | translate"
+                      (click)="openPriceEditor(p)">
+                      <span class="material-symbols-outlined" aria-hidden="true">price_change</span>
+                    </button>
+                  }
 
                   <button class="btn danger btn--icon" type="button" (click)="delete(p.id)" [disabled]="loading()" *ngIf="canDelete()"
                     [attr.title]="'common.delete' | translate">
@@ -210,7 +221,7 @@
 
       <!-- PRECIO -->
       <label class="label">
-        <span>{{ 'product.fields.price' | translate }} *</span>
+        <span>{{ 'product.distributorPricing.base' | translate }} *</span>
         <input class="input" type="number" min="0.01" step="0.01" formControlName="price"
           (input)="coerceNumber('price', $event)" />
         <small class="hint" *ngIf="form.controls.price.invalid && form.controls.price.touched">
@@ -247,7 +258,7 @@
       <!-- Imagen (archivo) -->
       <label class="label">
         <span>{{ 'product.imageFile' | translate }}</span>
-        <input class="input" type="file" accept="image/*" (change)="onFileSelected($event)" />
+        <input class="input" type="file" accept="image/jpeg,image/png,image/webp" (change)="onFileSelected($event)" />
         <small class="muted">
           {{ 'product.imageFileHint' | translate : {} : 'Opcional: subí una imagen desde tu dispositivo' }}
         </small>
@@ -269,3 +280,53 @@
     </form>
   </div>
 </div>
+
+@if (priceProduct(); as selectedProduct) {
+  <div class="new-product-overlay is-open">
+    <button type="button" class="new-product-overlay__backdrop" tabindex="-1"
+      (click)="closePriceEditor()" [disabled]="savingPrice()" [attr.aria-label]="'common.close' | translate"></button>
+
+    <div class="new-product-overlay__panel card distributor-price-panel" appDialog [dialogOpen]="true"
+      aria-labelledby="distributor-price-heading" (dialogClose)="closePriceEditor()">
+      <header class="header">
+        <div>
+          <h2 id="distributor-price-heading">{{ 'product.distributorPricing.action' | translate }}</h2>
+          <p class="muted u-flush">{{ selectedProduct.description }}</p>
+        </div>
+        <button type="button" class="btn-close" (click)="closePriceEditor()"
+          [disabled]="savingPrice()" [attr.aria-label]="'common.close' | translate">×</button>
+      </header>
+
+      <form class="stack-md" (ngSubmit)="saveDistributorPrice()">
+        <label class="label">
+          <span>{{ 'product.distributorPricing.distributor' | translate }}</span>
+          <select class="input" name="distributorPriceDni" [ngModel]="priceDistributorDni()"
+            (ngModelChange)="selectPriceDistributor($event)" [disabled]="savingPrice()">
+            @for (distributor of priceDistributors(); track distributor.dni) {
+              <option [value]="distributor.dni">{{ distributor.name }}</option>
+            }
+          </select>
+        </label>
+        <label class="label">
+          <span>{{ 'product.distributorPricing.amount' | translate }}</span>
+          <input class="input" name="distributorPrice" type="number" min="0" max="999999.99" step="0.01"
+            [ngModel]="priceDraft()" (ngModelChange)="priceDraft.set($event)" [disabled]="savingPrice()" />
+        </label>
+        <p class="muted u-flush">
+          {{ 'product.distributorPricing.base' | translate }} {{ selectedProduct.price | currency:'ARS' }}
+        </p>
+        @if (priceError(); as error) {
+          <p class="error u-flush" role="alert">{{ error }}</p>
+        }
+        <div class="form-actions">
+          <button class="btn ghost" type="button" [disabled]="savingPrice()" (click)="saveDistributorPrice(true)">
+            {{ 'product.distributorPricing.reset' | translate }}
+          </button>
+          <button class="btn" type="submit" [disabled]="savingPrice() || !validPriceDraft()">
+            {{ 'common.save' | translate }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+}

@@ -19,6 +19,7 @@ import { logger } from '../../../core/logger';
   styleUrls: ['./register.scss']
 })
 export class RegisterComponent implements OnDestroy {
+  private pendingLogin?: { email: string; password: string };
   private readonly fb = inject(FormBuilder);
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
@@ -41,8 +42,6 @@ export class RegisterComponent implements OnDestroy {
   resendingEmail = signal(false); // Si está enviando el email
 
   // Cleanup functions
-  private stopPolling?: () => void;
-  private removeStorageListener?: () => void;
   private cooldownInterval?: any;
 
   form = this.fb.group({
@@ -79,23 +78,14 @@ export class RegisterComponent implements OnDestroy {
       }
     });
 
-    // Escuchar cambios en localStorage como fallback
-    this.removeStorageListener = this.syncService.listenToStorageEvents();
   }
 
   ngOnDestroy(): void {
     this.destroy$.next();
     this.destroy$.complete();
 
-    // Limpiar polling si está activo
-    if (this.stopPolling) {
-      this.stopPolling();
-    }
 
     // Remover listener de storage
-    if (this.removeStorageListener) {
-      this.removeStorageListener();
-    }
 
     // Limpiar el temporizador de cooldown
     if (this.cooldownInterval) {
@@ -166,16 +156,14 @@ export class RegisterComponent implements OnDestroy {
 
         // Guardar credenciales para auto-login después de verificación
         logger.debug('[Register] Guardando credenciales para auto-login posterior');
-        localStorage.setItem('pendingAuth', JSON.stringify({
+        this.pendingLogin = {
           email: email!,
           password: password!
-        }));
+        };
 
         // NO intentar auto-login - solo esperar la verificación
         logger.debug('[Register] Esperando verificación de email para:', email);
 
-        // Iniciar polling para detectar cuando el email sea verificado
-        this.stopPolling = this.syncService.startPollingVerification(email!, 3000);
 
         // Iniciar temporizador de 30 segundos para reenvío
         this.startResendCooldown();
@@ -192,65 +180,36 @@ export class RegisterComponent implements OnDestroy {
    * Maneja cuando el email fue verificado desde otra pestaña
    */
   private handleEmailVerifiedFromAnotherTab(email: string): void {
-    logger.debug('[Register] Intentando auto-login después de verificación:', email);
-
-    // Obtener credenciales de pendingAuth
-    const raw = localStorage.getItem('pendingAuth');
-    if (!raw) {
-      logger.warn('[Register] No hay credenciales pendientes para auto-login');
-      this.waitingForVerification.set(false);
-      this.router.navigate(['/login'], {
-        queryParams: { verified: 'true' }
-      });
+    const pending = this.pendingLogin;
+    if (!pending || pending.email.trim().toLowerCase() !== email.trim().toLowerCase()) {
       return;
     }
 
-    try {
-      const { email: savedEmail, password } = JSON.parse(raw);
+    this.pendingLogin = undefined;
+    const { email: savedEmail, password } = pending;
+    this.loading.set(true);
+    this.auth.login({ email: savedEmail, password })
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: (user) => {
+          this.loading.set(false);
+          this.waitingForVerification.set(false);
+          logger.debug('[Register] Auto-login exitoso:', user);
 
-      // Verificar que el email coincida
-      if (savedEmail.toLowerCase() !== email.toLowerCase()) {
-        logger.warn('[Register] El email verificado no coincide con las credenciales guardadas');
-        this.waitingForVerification.set(false);
-        return;
-      }
 
-      // Hacer auto-login
-      this.loading.set(true);
-      this.auth.login({ email: savedEmail, password })
-        .pipe(takeUntil(this.destroy$))
-        .subscribe({
-          next: (user) => {
-            this.loading.set(false);
-            this.waitingForVerification.set(false);
-            logger.debug('[Register] Auto-login exitoso:', user);
 
-            // Limpiar credenciales pendientes
-            localStorage.removeItem('pendingAuth');
-
-            // Detener polling si está activo
-            if (this.stopPolling) {
-              this.stopPolling();
-              this.stopPolling = undefined;
-            }
-
-            // Redirigir
-            setTimeout(() => {
-              this.router.navigateByUrl('/');
-            }, 500);
-          },
-          error: (err) => {
-            this.loading.set(false);
-            this.waitingForVerification.set(false);
-            logger.error('[Register] Error en auto-login:', err);
-            this.error.set('Email verificado, pero ocurrió un error al iniciar sesión.');
-            localStorage.removeItem('pendingAuth');
-          }
-        });
-    } catch (e) {
-      logger.error('[Register] Error parseando pendingAuth:', e);
-      this.waitingForVerification.set(false);
-    }
+          // Redirigir
+          setTimeout(() => {
+            this.router.navigateByUrl('/');
+          }, 500);
+        },
+        error: (err) => {
+          this.loading.set(false);
+          this.waitingForVerification.set(false);
+          logger.error('[Register] Error en auto-login:', err);
+          this.error.set('Email verificado, pero ocurrió un error al iniciar sesión.');
+        }
+      });
   }
 
   /**
@@ -357,21 +316,7 @@ export class RegisterComponent implements OnDestroy {
     logger.debug('[Register] 🔄 Botón de reenvío clickeado');
 
     // Intentar obtener el email de múltiples fuentes
-    let emailToUse = this.form.get('email')?.value;
-
-    if (!emailToUse) {
-      // Intentar desde pendingAuth en localStorage
-      const pendingAuth = localStorage.getItem('pendingAuth');
-      if (pendingAuth) {
-        try {
-          const parsed = JSON.parse(pendingAuth);
-          emailToUse = parsed.email;
-          logger.debug('[Register] Email obtenido de pendingAuth:', emailToUse);
-        } catch (e) {
-          logger.error('[Register] Error parseando pendingAuth:', e);
-        }
-      }
-    }
+    const emailToUse = this.form.get('email')?.value || this.pendingLogin?.email;
 
     if (!emailToUse) {
       logger.error('[Register] ❌ No se pudo obtener el email para reenviar');

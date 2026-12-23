@@ -16,9 +16,11 @@ import { ProductService } from '../../services/product/product';
 import { ProductImageService } from '../../services/product-image/product-image';
 import { AuthService } from '../../services/auth/auth';
 import { CartService } from '../../services/cart/cart';
-import { ProductDTO, ProductOffer } from '../../models/product/product.model';
-import { TranslateModule } from '@ngx-translate/core';
+import { ProductDTO, ProductOffer, productOffers } from '../../models/product/product.model';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { PurchaseSuccessModalComponent, PurchaseSuccessData } from '../../components/purchase-success-modal/purchase-success-modal';
+
+import { EMPTY, finalize, switchMap } from 'rxjs';
 
 @Component({
   selector: 'app-store',
@@ -41,6 +43,7 @@ export class StoreComponent implements OnInit {
   private productsSrv = inject(ProductService);
   private imgSvc = inject(ProductImageService, { optional: true as any });
   private authService = inject(AuthService);
+  private translate = inject(TranslateService);
   readonly cart = inject(CartService);
 
   // ============================================================================
@@ -54,35 +57,7 @@ export class StoreComponent implements OnInit {
   /** Placeholders del skeleton mientras loading() es true (mismo shape que store-card). */
   readonly skeletonPlaceholders = Array.from({ length: 8 });
 
-  // ✅ NUEVO: Transformar productos en ofertas (marketplace)
-  offers = computed(() => {
-    const allProducts = this.products();
-    const offersList: ProductOffer[] = [];
-
-    allProducts.forEach(product => {
-      // Solo productos que tienen distribuidores asociados
-      if (product.distributors && product.distributors.length > 0) {
-        product.distributors.forEach(dist => {
-          offersList.push({
-            offerId: `${product.id}-${dist.dni}`,
-            productId: product.id,
-            description: product.description,
-            detail: product.detail,
-            imageUrl: product.imageUrl,
-            price: product.price,
-            stock: product.stock,
-            isIllegal: product.isIllegal,
-            distributorDni: dist.dni,
-            distributorName: dist.name,
-            zone: dist.zone
-          });
-        });
-      }
-    });
-
-    console.log('🛒 Offers generated:', offersList.length);
-    return offersList;
-  });
+  offers = computed(() => productOffers(this.products()));
 
   // ============================================================================
   // STATE - Búsqueda
@@ -114,6 +89,7 @@ export class StoreComponent implements OnInit {
   showCart = signal(false);
   bumpSig = signal(false);
   processing = signal(false);
+  checkoutNotice = signal<string | null>(null);
 
   showSuccessModal = signal(false);
   purchaseData = signal<PurchaseSuccessData | null>(null);
@@ -191,8 +167,8 @@ export class StoreComponent implements OnInit {
           }
         }
 
-        const overlay = this.imgSvc?.overlay?.bind(this.imgSvc) ?? ((arr: ProductDTO[]) => arr);
-        this.products.set(overlay(data ?? []));
+        this.updateProducts(data ?? []);
+        this.cart.syncPrices(this.offers());
         this.loading.set(false);
       },
       error: (err) => {
@@ -201,6 +177,10 @@ export class StoreComponent implements OnInit {
         this.loading.set(false);
       },
     });
+  }
+
+  private updateProducts(products: ProductDTO[]): void {
+    this.products.set(this.imgSvc ? this.imgSvc.overlay(products) : products);
   }
 
   // ============================================================================
@@ -289,12 +269,28 @@ export class StoreComponent implements OnInit {
     this.processing.set(true);
     this.error.set(null);
 
-    this.cart.checkout(clientDni).subscribe({
+    this.checkoutNotice.set(null);
+    this.productsSrv.getAllProducts().pipe(
+      switchMap(products => {
+        this.updateProducts(products);
+        const offers = this.offers();
+        const available = new Set(offers.map(offer => offer.offerId));
+        const pricesChanged = this.cart.syncPrices(offers);
+        if (this.cart.items().some(item => !available.has(item.offerId))) {
+          this.checkoutNotice.set(this.translate.instant('store.cart.offerUnavailable'));
+          return EMPTY;
+        }
+        if (pricesChanged) {
+          this.checkoutNotice.set(this.translate.instant('store.cart.priceUpdated'));
+          return EMPTY;
+        }
+        return this.cart.checkout(clientDni);
+      }),
+      finalize(() => this.processing.set(false))
+    ).subscribe({
       next: (results) => {
         const successfulSales = results.filter(r => r.success);
         const failedSales = results.filter(r => !r.success);
-
-        this.processing.set(false);
 
         if (successfulSales.length === 0) {
           // Todas fallaron
@@ -361,13 +357,14 @@ export class StoreComponent implements OnInit {
         }
 
         this.showSuccessModal.set(true);
-        this.cart.clear();
+        successfulSales.forEach(result =>
+          result.distributor.items.forEach(item => this.cart.remove(item.offerId))
+        );
         this.showCart.set(false);
       },
       error: (err) => {
         console.error('❌ Fatal error in checkout:', err);
-        this.processing.set(false);
-        this.error.set('Error fatal al procesar las compras. Por favor, intente nuevamente.');
+        this.checkoutNotice.set(this.translate.instant('store.cart.priceCheckFailed'));
       }
     });
   }
