@@ -16,11 +16,11 @@ ngx-translate (English and Spanish) · SCSS
 
 ## Run it
 
-You need Node 22, pnpm, and the [backend](https://github.com/lautaro-peralta/tgs-backend)
+You need Node 24, pnpm 11.25.0, and the [backend](https://github.com/lautaro-peralta/tgs-backend)
 on port 3000.
 
 ```bash
-pnpm install
+pnpm install --frozen-lockfile --ignore-scripts
 pnpm start      # http://localhost:4200, with /api proxied to the backend
 ```
 
@@ -29,6 +29,7 @@ pnpm start      # http://localhost:4200, with /api proxied to the backend
 ```bash
 pnpm test:ci    # unit tests, in Chrome
 pnpm i18n:check # both languages have the same keys
+pnpm exec cypress install  # only for trusted local test environments
 pnpm e2e        # Cypress, with the app running
 ```
 
