@@ -121,7 +121,7 @@
                   </span>
                 </td>
                 <!-- <span class="material-symbols-outlined icon-sm">check_circle</span> NUEVA CELDA: Mostrar distribuidores (admins y socios) -->
-                <td *ngIf="isAdmin() || isPartner()" data-label="Distribuidor(es)">
+                <td *ngIf="isAdmin() || isPartner()" class="distributor-prices" [attr.data-label]="'product.distributors' | translate">
                   @for (distributor of p.distributors; track distributor.dni) {
                     <div>{{ distributor.name }} · {{ distributorPrice(p, distributor) | currency:'ARS' }}</div>
                   } @empty {

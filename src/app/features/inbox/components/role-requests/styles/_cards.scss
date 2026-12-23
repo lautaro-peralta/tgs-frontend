@@ -1,16 +1,14 @@
 @use 'variables' as *;
+@use '../../../../../../styles/glass' as glass;
 
 /* ====== Cards ====== */
 
 /* Role Request Card & User Verification Card */
 .role-request-card,
 .user-verification-card {
-  background: $glass-bg;
-  border: 1px solid $border-glass;
+  @include glass.surface(light);
   border-radius: $border-radius;
   overflow: hidden;
-  backdrop-filter: blur(14px);
-  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.18), inset 0 1px rgba(255, 255, 255, 0.06);
   transition: all 0.25s cubic-bezier(0.25, 0.6, 0.3, 1);
 
   &:hover {

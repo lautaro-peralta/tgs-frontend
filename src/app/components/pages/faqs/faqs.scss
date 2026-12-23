@@ -1,3 +1,4 @@
+@use '../../../../styles/glass' as glass;
 @use '../../../../styles/variables' as theme;
 
 @include theme.info-page;
@@ -10,9 +11,8 @@
 }
 
 .card {
-  border: 1px solid rgba(255, 255, 255, .14);
+  @include glass.surface(light);
   border-radius: .9rem;
-  background: var(--bg-elev);
   overflow: hidden;
 }
 

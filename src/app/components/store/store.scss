@@ -1,3 +1,5 @@
+@use '../../../styles/glass' as glass;
+
 /* =========================================
    Tienda — dark + glass, cuadrada + carrito
    ========================================= */
@@ -45,9 +47,8 @@
   align-items: end;
   gap: var(--sp-4);
   padding: var(--panel-padding);
-  border: 1px solid var(--border);
+  @include glass.surface;
   border-radius: var(--radius);
-  background: var(--bg-elev);
 }
 
 .field {
@@ -115,7 +116,7 @@
   grid-template-rows: auto 1fr auto;
   border-radius: 16px;
   overflow: hidden;
-  background: var(--bg-elev);
+  @include glass.surface(light);
   transition: border-color .16s ease;
 }
 
@@ -127,8 +128,9 @@
   content: "";
   position: absolute;
   inset: 0;
-  background: #fff;
+  background: var(--accent);
   opacity: 0;
+  pointer-events: none;
   z-index: 2;
   animation: cardFlash .22s ease forwards;
 }
@@ -139,7 +141,7 @@
   }
 
   35% {
-    opacity: .9
+    opacity: .12
   }
 
   100% {
@@ -246,11 +248,8 @@
   display: grid;
   gap: var(--sp-3);
   place-items: center;
-  background: linear-gradient(180deg, rgba(255, 255, 255, .06), rgba(255, 255, 255, .02)), rgba(20, 22, 28, .35);
-  border: 1px solid rgba(255, 255, 255, .12);
+  @include glass.surface;
   border-radius: var(--radius);
-  backdrop-filter: blur(12px) saturate(120%);
-  -webkit-backdrop-filter: blur(12px) saturate(120%);
 }
 
 /* =========================
@@ -279,6 +278,17 @@
 
 .cart-fab:hover {
   background: var(--accent-hover);
+}
+
+/* En la barra móvil queda junto al menú, por debajo de ambos paneles laterales. */
+@media (max-width: 1024px) {
+  .cart-fab {
+    top: calc((var(--nav-h-mobile) - 44px) / 2);
+    right: calc(44px + 1.5rem);
+    bottom: auto;
+    height: 44px;
+    z-index: calc(var(--z-navbar) + 1);
+  }
 }
 
 .cart-fab__icon {
@@ -340,11 +350,8 @@
   justify-content: flex-start;
 
   padding: var(--sp-4);
-  border-left: 1px solid rgba(255, 255, 255, .12);
-  background: linear-gradient(180deg, rgba(255, 255, 255, .06), rgba(255, 255, 255, .02)), rgba(20, 22, 28, .35);
-  backdrop-filter: blur(12px) saturate(120%);
-  -webkit-backdrop-filter: blur(12px) saturate(120%);
-  box-shadow: -12px 0 28px rgba(0, 0, 0, .38), inset 0 1px 0 rgba(255, 255, 255, .06);
+  @include glass.surface(strong);
+  border-width: 0 0 0 1px;
 }
 
 .cart-drawer.open {
@@ -681,6 +688,11 @@
 
 /* Responsive */
 @media (max-width: 768px) {
+  .store__header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
   .store__filters {
     flex-direction: column;
     align-items: stretch;
@@ -923,17 +935,13 @@
 }
 
 .modal-content {
-  background: linear-gradient(180deg, #1e1e1e, #161616);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  @include glass.surface(strong);
   border-radius: 16px;
   max-width: 540px;
   width: 100%;
   max-height: 90vh;
   overflow-y: auto;
   position: relative;
-  box-shadow:
-    0 20px 60px rgba(0, 0, 0, 0.5),
-    0 0 0 1px rgba(195, 164, 98, 0.1);
   animation: slideUp 0.3s ease-out;
 }
 
@@ -2149,8 +2157,6 @@
 }
 
 .cart-drawer {
-  background: var(--bg-elev);
-
   .multiple-distributors-info {
     margin-block: 0 var(--sp-4);
     padding: 0;
@@ -2165,10 +2171,8 @@
   }
 
   .distributor-card {
+    @include glass.surface(light, $blur: false);
     padding: var(--sp-3);
-    border: 1px solid var(--border);
-    background: var(--bg-panel);
-    box-shadow: none;
     transform: none;
   }
 

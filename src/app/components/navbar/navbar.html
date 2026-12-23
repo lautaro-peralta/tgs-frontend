@@ -40,7 +40,7 @@
       </ng-container>
 
       <!-- <span class="material-symbols-outlined icon-sm">check_circle</span> Mis compras (visible para todos los usuarios autenticados) -->
-      <li class="menu__item menu__item--purchases" role="none" *ngIf="isAuthenticated()" [@slideIn]>
+      <li class="menu__item menu__item--purchases" role="none" *ngIf="isAuthenticated()">
         <a #mainBtn role="menuitem" routerLink="/mis-compras" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}">
           {{ 'nav.myPurchases' | translate }}
           <span class="underline"></span>
@@ -409,8 +409,7 @@
 <!-- 📱 Overlay del menú móvil -->
 <div class="mobile-overlay"
      *ngIf="mobileMenuOpen()"
-     (click)="closeMobileMenu()"
-     [@slideIn]></div>
+     (click)="closeMobileMenu()"></div>
 
 <!-- 📱 Menú lateral móvil -->
 <aside class="mobile-menu"
@@ -418,6 +417,7 @@
        [class.open]="mobileMenuOpen()"
        role="navigation"
        [attr.aria-hidden]="!mobileMenuOpen()"
+       [attr.inert]="mobileMenuOpen() ? null : ''"
        [attr.aria-label]="'nav.menu' | translate">
   <div class="mobile-menu__header">
     <span class="mobile-menu__title">{{ 'nav.menu' | translate }}</span>
@@ -450,13 +450,13 @@
       </a>
     </div>
 
-    <!-- Tienda (si tiene acceso) -->
-    <div class="mobile-menu__section" *ngIf="isAuthenticated() && canAccessStore()">
-      <a routerLink="/tienda" routerLinkActive="active" class="mobile-menu__link" (click)="closeMobileMenu()">
+    <!-- Accesos de la cuenta, como en la barra de escritorio. -->
+    <div class="mobile-menu__section" *ngIf="isAuthenticated()">
+      <a *ngIf="canAccessStore()" routerLink="/tienda" routerLinkActive="active" class="mobile-menu__link" (click)="closeMobileMenu()">
         <span class="material-symbols-outlined">store</span>
         <span>{{ 'nav.store' | translate }}</span>
       </a>
-      <a routerLink="/mis-compras" routerLinkActive="active" class="mobile-menu__link" *ngIf="isInStore()" (click)="closeMobileMenu()">
+      <a routerLink="/mis-compras" routerLinkActive="active" class="mobile-menu__link" (click)="closeMobileMenu()">
         <span class="material-symbols-outlined">shopping_bag</span>
         <span>{{ 'nav.myPurchases' | translate }}</span>
       </a>

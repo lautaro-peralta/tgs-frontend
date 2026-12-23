@@ -1,3 +1,5 @@
+@use '../../../../styles/glass' as glass;
+
 /* ====== Variables ====== */
 $primary-color: #c3a462;
 $success-color: #10b981;
@@ -126,10 +128,13 @@ $spacing-xl: 32px;
   display: flex;
   gap: $spacing-sm;
   margin-bottom: $spacing-xl;
-  padding-bottom: $spacing-md;
-  border-bottom: 1px solid $border-glass;
+  @include glass.surface;
+  padding: $spacing-xs;
+  border-radius: $border-radius;
 
   button {
+    border-radius: 8px;
+    overflow-wrap: anywhere;
     padding: $spacing-md $spacing-lg;
     background: transparent;
     border: none;
@@ -221,10 +226,8 @@ $spacing-xl: 32px;
   .section-header {
     margin-bottom: $spacing-xl;
     padding: $spacing-lg;
-    background: linear-gradient(180deg, $bg-glass, rgba(255, 255, 255, 0.02));
-    border: 1px solid $border-glass;
+    @include glass.surface;
     border-radius: $border-radius;
-    backdrop-filter: blur(12px);
 
     h2 {
       margin: 0 0 $spacing-sm;
@@ -306,10 +309,8 @@ $spacing-xl: 32px;
 .placeholder {
   text-align: center;
   padding: $spacing-xl * 3;
-  background: linear-gradient(180deg, $bg-glass, rgba(255, 255, 255, 0.02));
-  border: 1px solid $border-glass;
+  @include glass.surface;
   border-radius: $border-radius;
-  backdrop-filter: blur(12px);
 
   h2 {
     margin: 0 0 $spacing-md;
@@ -336,10 +337,8 @@ $spacing-xl: 32px;
 .not-authenticated {
   text-align: center;
   padding: $spacing-xl * 3;
-  background: linear-gradient(180deg, $bg-glass, rgba(255, 255, 255, 0.02));
-  border: 1px solid $border-glass;
+  @include glass.surface;
   border-radius: $border-radius;
-  backdrop-filter: blur(12px);
 
   .icon {
     font-size: 4rem;
@@ -751,10 +750,8 @@ $spacing-xl: 32px;
 .section-header {
   margin-bottom: $spacing-xl;
   padding: $spacing-lg;
-  background: linear-gradient(180deg, $bg-glass, rgba(255, 255, 255, 0.02));
-  border: 1px solid $border-glass;
+  @include glass.surface;
   border-radius: $border-radius;
-  backdrop-filter: blur(12px);
 
   h2 {
     margin: 0 0 $spacing-sm;

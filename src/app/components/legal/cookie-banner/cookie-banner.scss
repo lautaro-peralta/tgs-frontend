@@ -1,3 +1,4 @@
+@use '../../../../styles/glass' as glass;
 // Breakpoints alineados con $breakpoints en src/app/styles/_responsive.scss
 // (sm: 640px, md: 768px). Se usan @media directas -- igual que
 // components/legal/legal-page.scss -- para no arrastrar al bundle de este
@@ -17,10 +18,8 @@
   flex-direction: column;
   gap: var(--sp-4);
 
-  background: var(--bg-elev);
-  border: 1px solid var(--border);
+  @include glass.surface(strong);
   border-radius: var(--radius);
-  box-shadow: var(--shadow);
   padding: var(--sp-4) var(--sp-5);
 
   @media (min-width: 768px) {

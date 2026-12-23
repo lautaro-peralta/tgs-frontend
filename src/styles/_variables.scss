@@ -1,3 +1,4 @@
+@use 'glass' as glass;
 @use 'sass:color';
 
 /**
@@ -332,8 +333,7 @@ $breakpoint-2xl: 1536px;
   }
 
   .glass {
-    background: var(--bg-elev);
-    border: 1px solid var(--border);
+    @include glass.surface;
     border-radius: var(--radius);
   }
 

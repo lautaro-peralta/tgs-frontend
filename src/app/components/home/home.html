@@ -1,20 +1,22 @@
 <div class="home">
   <div class="layout" [class.logged-in]="isLoggedIn() && !showAuthPanel">
-    <section *ngIf="showAuthPanel" class="auth-panel glass" [class.hiding]="hiding" [class.enter]="entering"
+    <section *ngIf="showAuthPanel" class="auth-panel glass" [class.registering]="mode() === 'register'" [class.hiding]="hiding" [class.enter]="entering"
       [attr.aria-label]="'home.ariaAuth' | translate">
       <div class="auth-tabs" role="group" [attr.aria-label]="'home.ariaAuth' | translate">
         <button type="button" class="auth-tab" [class.active]="mode() === 'login'"
           [attr.aria-pressed]="mode() === 'login'" (click)="setMode('login')" data-cy="login-tab">
+          <span class="tab-icon" aria-hidden="true">🔐</span>
           {{ 'auth.login.title' | translate }}
         </button>
         <button type="button" class="auth-tab" [class.active]="mode() === 'register'"
           [attr.aria-pressed]="mode() === 'register'" (click)="setMode('register')" data-cy="register-tab">
+          <span class="tab-icon" aria-hidden="true">✨</span>
           {{ 'auth.register.title' | translate }}
         </button>
       </div>
 
       <div class="auth-body">
-        <div class="auth-half" *ngIf="mode() === 'login'">
+        <div class="auth-half left" *ngIf="mode() === 'login'">
           <!-- 🔄 Banner de espera de verificación (cuando está esperando que el usuario verifique desde otra pestaña) -->
           <div class="verification-standalone" *ngIf="waitingForVerification() && mode()==='login' && !loadingLogin"
             (click)="$event.stopPropagation()">
@@ -97,17 +99,18 @@
 
           <!-- Formulario LOGIN (solo visible si NO hay banner de verificación) -->
           <form class="auth-form" [attr.aria-label]="'auth.login.title' | translate" *ngIf="!needsEmailVerification()" [formGroup]="loginForm"
+            authExamples="login" #example="authExamples"
             (ngSubmit)="submitLogin()" (click)="$event.stopPropagation()">
 
             <label>
               <span>{{ 'auth.fields.emailOrUsername' | translate : {} : 'Email o Usuario' }}</span>
-              <input type="text" formControlName="email" autocomplete="username" required data-cy="email-input" />
+              <input type="text" formControlName="email" [placeholder]="example.text().email" autocomplete="username" required data-cy="email-input" />
             </label>
 
             <label>
               <span>{{ 'auth.fields.password' | translate }}</span>
               <div class="input-with-toggle">
-                <input [type]="showLoginPwd ? 'text' : 'password'" formControlName="password"
+                <input [type]="showLoginPwd ? 'text' : 'password'" formControlName="password" [placeholder]="example.text().password"
                   autocomplete="current-password"
                   required data-cy="password-input" />
                 <button type="button" class="pwd-toggle" (click)="showLoginPwd = !showLoginPwd"
@@ -133,7 +136,18 @@
           </form>
         </div>
 
-        <div class="auth-half" *ngIf="mode() === 'register'">
+        <!-- La mitad desenfocada es ilustrativa. Solo el formulario activo recibe datos y autocompletado. -->
+        <div class="auth-half auth-preview" aria-hidden="true" inert>
+          <div class="auth-form">
+            <div *ngIf="mode() === 'login'" class="preview-field">{{ 'auth.fields.username' | translate }}</div>
+            <div class="preview-field">{{ (mode() === 'login' ? 'auth.fields.email' : 'auth.fields.emailOrUsername') | translate }}</div>
+            <div class="preview-field">{{ 'auth.fields.password' | translate }}</div>
+            <div *ngIf="mode() === 'register'" class="forgot-password-link">{{ 'home.accountHelp' | translate }}</div>
+            <span class="btn">{{ (mode() === 'login' ? 'auth.register.submit' : 'auth.login.submit') | translate }}</span>
+          </div>
+        </div>
+
+        <div class="auth-half right" *ngIf="mode() === 'register'">
           <!-- 🔄 Banner de espera de verificación en REGISTRO (cuando está esperando que el usuario verifique desde otra pestaña) -->
           <div class="verification-standalone" *ngIf="waitingForVerification() && mode()==='register' && !loadingRegister"
             (click)="$event.stopPropagation()">
@@ -196,22 +210,23 @@
 
           <!-- Formulario REGISTRO (solo visible si NO hay banner de verificación) -->
           <form class="auth-form" [attr.aria-label]="'auth.register.title' | translate" *ngIf="!needsEmailVerification()" [formGroup]="registerForm"
+            authExamples="register" #example="authExamples"
             (ngSubmit)="submitRegister()" (click)="$event.stopPropagation()">
 
             <label>
               <span>{{ 'auth.fields.username' | translate }}</span>
-              <input type="text" formControlName="username" autocomplete="username" required data-cy="name-input" />
+              <input type="text" formControlName="username" [placeholder]="example.text().username" autocomplete="username" required data-cy="name-input" />
             </label>
 
             <label>
               <span>{{ 'auth.fields.email' | translate }}</span>
-              <input type="email" formControlName="email" autocomplete="email" required data-cy="email-input" />
+              <input type="email" formControlName="email" [placeholder]="example.text().email" autocomplete="email" required data-cy="email-input" />
             </label>
 
             <label>
               <span>{{ 'auth.fields.password' | translate }}</span>
               <div class="input-with-toggle">
-                <input [type]="showRegisterPwd ? 'text' : 'password'" formControlName="password"
+                <input [type]="showRegisterPwd ? 'text' : 'password'" formControlName="password" [placeholder]="example.text().password"
                   (focus)="onRegisterPasswordFocus()"
                   (blur)="onRegisterPasswordBlur()"
                   autocomplete="new-password" required data-cy="password-input" />

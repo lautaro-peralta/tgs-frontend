@@ -1,3 +1,4 @@
+@use '../../../styles/glass' as glass;
 .legal-page {
   background: transparent;
 }
@@ -47,8 +48,7 @@
 
 /* Content */
 .legal-content {
-  background: var(--bg-elev);
-  border: 1px solid var(--border);
+  @include glass.surface;
   border-radius: var(--radius);
   padding: var(--panel-padding);
   margin-bottom: var(--sp-6);

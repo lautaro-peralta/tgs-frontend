@@ -1,4 +1,5 @@
 @use '../app/styles/responsive' as *;
+@use 'glass' as glass;
 
 // ============================================================================
 // ESTILOS COMPARTIDOS DE LAS PANTALLAS DE GESTIÓN (CRUD)
@@ -65,11 +66,24 @@
 
   .panel,
   .glass-dark {
+    @include glass.surface;
     min-width: 0;
     padding: var(--panel-padding);
-    border: 1px solid var(--border);
     border-radius: var(--radius);
-    background: var(--bg-elev);
+  }
+
+  // El panel exterior ya desenfoca el fondo. En las listas evitamos crear
+  // una capa de desenfoque por tarjeta y conservamos los colores de selección.
+  .stats-bar,
+  .panel-accent,
+  .stat-card,
+  .chart-card,
+  .line-card,
+  .client-card,
+  .product-card,
+  .topic-card,
+  .user-card {
+    @include glass.surface(light, $blur: false);
   }
 
   .header {
@@ -167,8 +181,12 @@
     gap: var(--sp-4);
     padding: 0 0 var(--sp-4);
     margin-bottom: var(--sp-2);
-      /* venía como style="align-items: flex-end" en 12 plantillas */
     align-items: flex-end;
+  }
+
+  .filters.panel-accent {
+    padding: var(--sp-3);
+    align-items: center;
   }
 
   .label {
@@ -291,7 +309,7 @@
     width: 100%;
     border-collapse: separate;
     border-spacing: 0;
-    background: var(--bg-panel);
+    background: color-mix(in srgb, var(--bg-panel) 58%, transparent);
     border: 1px solid var(--border);
     border-radius: var(--radius);
     /* el recorte de esquinas lo hace .table-wrap: overflow aquí rompía el thead sticky */
@@ -510,16 +528,18 @@
     backdrop-filter: blur(2px);
   }
 
+  // appDialog también se usa en el editor de precios y el gráfico ampliado.
+  [role='dialog'][aria-modal='true'],
   .modal {
-    background: linear-gradient(180deg, rgba(255, 255, 255, .06), rgba(255, 255, 255, .02)), rgba(20, 22, 28, .95);
-    border: 1px solid rgba(255, 255, 255, .12);
+    @include glass.surface(strong);
+  }
+
+  .modal {
     border-radius: var(--radius);
     max-width: 600px;
     width: 100%;
     max-height: 90vh;
     overflow-y: auto;
-    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.4);
-    backdrop-filter: blur(12px);
   }
 
   .modal-header {
@@ -691,6 +711,12 @@
   @media (max-width: 640px) {
     .filters {
       flex-direction: column;
+      align-items: stretch;
+
+      &.panel-accent {
+        align-items: flex-start;
+        gap: var(--sp-2);
+      }
     }
 
     .input {

@@ -6,6 +6,7 @@
  * e internacionalización, y proporciona la estructura base de la aplicación.
  */
 import { Component, OnInit, inject } from '@angular/core';
+import { AmbientLight } from './shared/background/ambient-light';
 import { RouterOutlet } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { AuthService } from './services/auth/auth';
@@ -29,7 +30,7 @@ import { TranslateModule } from '@ngx-translate/core';
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [CommonModule, RouterOutlet, NavbarComponent, FooterComponent, CookieBannerComponent, ToastContainerComponent, TranslateModule],
+  imports: [CommonModule, AmbientLight, RouterOutlet, NavbarComponent, FooterComponent, CookieBannerComponent, ToastContainerComponent, TranslateModule],
   templateUrl: './app.html',
   styleUrls: ['./app.scss']
 })

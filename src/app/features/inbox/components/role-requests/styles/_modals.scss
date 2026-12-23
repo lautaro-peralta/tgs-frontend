@@ -1,4 +1,5 @@
 @use 'variables' as *;
+@use '../../../../../../styles/glass' as glass;
 
 /* ====== Modal Overlay ====== */
 .modal-overlay {
@@ -19,16 +20,13 @@
 
 /* ====== Modal Base ====== */
 .modal {
-  background: linear-gradient(135deg, rgba(15, 23, 42, 0.98), rgba(30, 41, 59, 0.95));
-  border: 1px solid $border-glass;
+  @include glass.surface(strong);
   border-radius: $border-radius;
   max-width: 600px;
   width: 100%;
   max-height: 90vh;
   overflow-y: auto;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6), inset 0 1px rgba(255, 255, 255, 0.08);
   animation: slideUp 0.3s ease;
-  backdrop-filter: blur(20px);
 
   /* Custom Scrollbar */
   scrollbar-width: thin;
@@ -170,18 +168,6 @@
     padding: $spacing-lg;
     border-top: 1px solid $border-glass;
   }
-}
-
-/* Glass Modal - Diseño mejorado */
-.glass-modal {
-  background: rgba(14, 15, 17, 0.95) !important;
-  backdrop-filter: blur(24px) saturate(140%) !important;
-  -webkit-backdrop-filter: blur(24px) saturate(140%) !important;
-  border: 1px solid rgba(195, 164, 98, 0.25) !important;
-  box-shadow:
-    0 24px 48px rgba(0, 0, 0, 0.9),
-    inset 0 1px 0 rgba(255, 255, 255, 0.1),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.5) !important;
 }
 
 /* Review Modal */

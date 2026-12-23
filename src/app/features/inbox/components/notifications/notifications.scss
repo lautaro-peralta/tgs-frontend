@@ -1,4 +1,5 @@
 @use 'sass:color';
+@use '../../../../../styles/glass' as glass;
 
 /* ====== Variables - Paleta GarrSYS ====== */
 $primary-color: #c3a462;
@@ -243,13 +244,11 @@ $spacing-xl: 32px;
 
 /* ====== Notification Card ====== */
 .notification-card {
-  background: $glass-bg;
-  border: 1px solid $border-glass;
+  @include glass.surface(light);
   border-radius: $border-radius;
   padding: $spacing-md;
   cursor: pointer;
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  backdrop-filter: blur(12px);
   position: relative;
   overflow: hidden;
 
@@ -278,7 +277,7 @@ $spacing-xl: 32px;
 
   &.unread {
     border-left: 4px solid $info-color;
-    background: linear-gradient(135deg, rgba(59, 130, 246, 0.08), rgba(59, 130, 246, 0.04));
+    background: linear-gradient(135deg, rgba(59, 130, 246, .08), transparent), var(--glass-light);
   }
 
   &.expanded {
