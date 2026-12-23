@@ -6,7 +6,8 @@
     <div class="spinner-small"></div>
     <div class="waiting-content">
       <strong>{{ 'register.waitingVerification' | translate }}</strong>
-      <p>{{ 'register.emailSentHint' | translate }}</p>
+      <p *ngIf="!error()">{{ 'register.emailSentHint' | translate }}</p>
+      <p *ngIf="error()" class="error" role="alert">{{ error() }}</p>
 
       <!-- Botón de reenvío con temporizador -->
       <div class="resend-section">

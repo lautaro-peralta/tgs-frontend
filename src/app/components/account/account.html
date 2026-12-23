@@ -38,9 +38,11 @@
         <strong>{{ 'account.verificationBanner.title' | translate }}</strong>
         <p>{{ 'account.verificationBanner.desc' | translate }}</p>
       </div>
-      <button class="btn-resend" (click)="resendVerificationEmail()" [disabled]="resendingEmail()" type="button">
-        {{ resendingEmail() ? ('account.verificationBanner.sending' | translate) : ('account.verificationBanner.resend'
-        | translate) }}
+      <button class="btn-resend" (click)="resendVerificationEmail()"
+        [disabled]="resendingEmail() || resendCooldown() > 0" type="button">
+        {{ resendingEmail() ? ('account.verificationBanner.sending' | translate)
+          : resendCooldown() > 0 ? ('home.verification.resend.buttonWithTimer' | translate:{ seconds: resendCooldown() })
+          : ('account.verificationBanner.resend' | translate) }}
       </button>
     </div>
   </div>

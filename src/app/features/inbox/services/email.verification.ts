@@ -1,6 +1,32 @@
-import { Injectable, inject } from '@angular/core';
+import { Injectable, computed, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, catchError, throwError } from 'rxjs';
+
+export const VERIFICATION_COOLDOWN_SECONDS = 120;
+
+/** Cada formulario mantiene su propia cuenta regresiva. La API controla el plazo real. */
+export class VerificationCooldown {
+  private timer?: ReturnType<typeof setInterval>;
+  readonly seconds = signal(0);
+  readonly canResend = computed(() => this.seconds() === 0);
+
+  start(seconds = VERIFICATION_COOLDOWN_SECONDS): void {
+    this.clear();
+    const deadline = Date.now() + seconds * 1000;
+    this.seconds.set(seconds);
+    this.timer = setInterval(() => {
+      const remaining = Math.ceil((deadline - Date.now()) / 1000);
+      if (remaining <= 0) this.clear();
+      else this.seconds.set(remaining);
+    }, 1000);
+  }
+
+  clear(): void {
+    clearInterval(this.timer);
+    this.timer = undefined;
+    this.seconds.set(0);
+  }
+}
 
 export type VerificationStatusResponse = {
   success: boolean;
@@ -63,7 +89,7 @@ export class EmailVerificationService {
       .pipe(catchError((err) => throwError(() => this.normalizeError(err))));
   }
 
-  /** Estado (público) */
+  /** Estado del correo de la cuenta autenticada. */
   status(email: string): Observable<VerificationStatusResponse> {
     return this.http
       .get<VerificationStatusResponse>(`${this.base}/status/${encodeURIComponent(email)}`, {
@@ -74,12 +100,10 @@ export class EmailVerificationService {
 
   // ==== Helpers de detección para la UI ====
   isEmailVerificationError(err: any): boolean {
-    const status = err?.status || err?.error?.status;
     const code = err?.code || err?.error?.code || err?.error?.errors?.[0]?.code;
     const msg = (err?.message || err?.error?.message || '').toString().toLowerCase();
-    return status === 403 ||
-           code === 'EMAIL_VERIFICATION_REQUIRED' ||
-           msg.includes('verify') || msg.includes('verific');
+    if (code) return code === 'EMAIL_VERIFICATION_REQUIRED';
+    return msg.includes('verify your email') || msg.includes('email verification required');
   }
 
   isCooldownError(err: any): boolean {
@@ -108,7 +132,7 @@ export class EmailVerificationService {
                           err?.cooldownSeconds;
 
     // Si no hay cooldownSeconds, devuelve 120 (2 minutos) por defecto
-    return cooldownSeconds || 120;
+    return cooldownSeconds || VERIFICATION_COOLDOWN_SECONDS;
   }
 
   private normalizeError(err: any) {

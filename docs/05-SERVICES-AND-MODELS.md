@@ -99,25 +99,15 @@ interface CreateSaleResponse {
 
 **Archivo**: `src/app/services/cart/cart.ts`
 
-El `CartService` es el único servicio **sin comunicación HTTP**. Gestiona el estado del carrito de compras en memoria y lo persiste en `localStorage` bajo la clave `cart.v1`.
+El carrito agrupa las selecciones por distribuidor. Solo persiste en
+`sessionStorage` bajo `cart.v2` el identificador de la cuenta y la selección
+de identificadores de oferta y cantidades. El identificador combina el ID del
+producto con el UUID público del distribuidor. Los nombres y precios se obtienen
+del catálogo. Cambiar de cuenta o cerrar sesión descarta la selección.
 
-El estado se expone como Signals reactivos:
-
-```typescript
-readonly items = signal<CartItem[]>(this.load()); // Carga inicial desde localStorage
-readonly count = computed(() => items().reduce((n, it) => n + it.qty, 0));
-readonly total = computed(() => items().reduce((s, it) => s + it.price * it.qty, 0));
-```
-
-| Método         | Descripción                                                |
-| -------------- | ---------------------------------------------------------- |
-| `add(product)` | Agrega al carrito. Si ya existe, incrementa la cantidad.   |
-| `inc(id)`      | Incrementa en 1 la cantidad de un ítem.                    |
-| `dec(id)`      | Decrementa en 1. Elimina el ítem si la cantidad llega a 0. |
-| `remove(id)`   | Elimina un ítem directamente.                              |
-| `clear()`      | Vacía el carrito completo.                                 |
-
-Toda mutación llama internamente a `persist()`, que serializa el estado actual a `localStorage`.
+Para cada grupo se crea una venta con `distributorId`. La API resuelve la
+relación y confirma el importe calculado. Las pantallas de gestión pueden
+usar el DNI cuando sus permisos lo autorizan.
 
 ---
 

@@ -27,7 +27,8 @@ export interface ProductDTO {
 }
 
 export interface ProductDistributorDTO {
-  dni: string;
+  publicId?: string;
+  dni?: string;
   name: string;
   price?: number | null;
   zone?: {
@@ -103,7 +104,8 @@ export interface ProductOffer {
   isIllegal: boolean;
   
   // Información específica del distribuidor
-  distributorDni: string;
+  distributorId?: string;
+  distributorDni?: string;
   distributorName: string;
   price: number;           // Precio definido por este distribuidor
   stock: number;           // Stock disponible en este distribuidor
@@ -116,23 +118,26 @@ export interface ProductOffer {
   } | null;
   
   // Identificador único de la oferta (para el carrito)
-  offerId: string;  // Formato: "productId-distributorDni"
+  offerId: string;
 }
 
 export function productOffers(products: ProductDTO[]): ProductOffer[] {
-  return products.flatMap(product => (product.distributors ?? []).map(distributor => ({
-    offerId: `${product.id}-${distributor.dni}`,
-    productId: product.id,
-    description: product.description,
-    detail: product.detail,
-    imageUrl: product.imageUrl,
-    isIllegal: product.isIllegal,
-    stock: product.stock,
-    distributorDni: distributor.dni,
-    distributorName: distributor.name,
-    price: effectiveDistributorPrice(product, distributor),
-    zone: distributor.zone,
-  })));
+  return products.flatMap(product => (product.distributors ?? [])
+    .filter(distributor => distributor.publicId || distributor.dni)
+    .map(distributor => ({
+      offerId: `${product.id}-${distributor.publicId || distributor.dni}`,
+      productId: product.id,
+      description: product.description,
+      detail: product.detail,
+      imageUrl: product.imageUrl,
+      isIllegal: product.isIllegal,
+      stock: product.stock,
+      distributorId: distributor.publicId,
+      distributorDni: distributor.dni,
+      distributorName: distributor.name,
+      price: effectiveDistributorPrice(product, distributor),
+      zone: distributor.zone,
+    })));
 }
 
 /**

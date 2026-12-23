@@ -185,7 +185,7 @@
     "success": {
       "profileCompleted": "Profile completed successfully.",
       "emailSent": "We sent you a verification email.",
-      "photoUpdated": "Profile photo updated.",
+      "photoUpdated": "Profile photo updated for this tab. Reloading or signing out clears it.",
       "phoneUpdated": "Phone number updated.",
       "addressUpdated": "Address updated."
     },
@@ -314,6 +314,10 @@
       "emailOrUsername": "you@email.com or your_username",
       "password": "••••••••"
     },
+    "logoutError": {
+      "title": "Could not sign out",
+      "message": "The server did not confirm sign-out. Try again when your connection is restored."
+    },
     "forgotPassword": {
       "title": "Forgot your password?",
       "subtitle": "Enter your email and we'll send you a link to reset your password",
@@ -322,14 +326,15 @@
       "sending": "Sending...",
       "sendButton": "Send link",
       "backButton": "Back",
-      "successTitle": "Email sent",
-      "successMessage": "We've sent a reset link to your email",
-      "checkEmail": "Check your inbox and click the link",
+      "successTitle": "Check your email",
+      "successMessage": "If the email belongs to a verified account, you’ll receive a password reset link.",
+      "checkEmail": "The link expires in 30 minutes.",
       "tryAgain": "Try again",
       "errors": {
+        "unavailable": "Email recovery is unavailable. Contact us for help.",
         "enterEmail": "Please enter your email",
         "sendFailed": "Error sending email",
-        "cooldown": "Please wait 5 minutes before requesting another reset",
+        "cooldown": "Too many requests. Wait a few minutes and try again.",
         "requestFailed": "Error processing request"
       }
     },
@@ -347,7 +352,7 @@
       "uppercase": "At least one uppercase letter (A-Z)",
       "lowercase": "At least one lowercase letter (a-z)",
       "number": "At least one number (0-9)",
-      "special": "At least one special character (@$!%*?&)",
+      "special": "At least one special character, such as @, # or !",
       "processing": "Processing...",
       "resetButton": "Reset password",
       "successTitle": "Password reset",
@@ -362,13 +367,13 @@
         "linkInvalid": "This link is invalid",
         "validationFailed": "Error validating link",
         "passwordsMismatch": "Passwords do not match",
-        "minLengthError": "Password must be at least 8 characters",
+        "minLengthError": "Your password must contain 8 to 128 characters",
         "uppercaseError": "Password must contain at least one uppercase letter",
         "lowercaseError": "Password must contain at least one lowercase letter",
         "numberError": "Password must contain at least one number",
-        "specialError": "Password must contain at least one special character (@$!%*?&)",
+        "specialError": "Your password must include a special character",
         "resetFailed": "Error resetting password",
-        "requestNew": "The link has expired. Please request a new one.",
+        "requestNew": "This link has expired or is no longer valid. Request a new one.",
         "requestFailed": "We couldn't process your request. Please try again."
       }
     },
@@ -402,7 +407,7 @@
       "uppercase": "At least one uppercase letter (A-Z)",
       "lowercase": "At least one lowercase letter (a-z)",
       "number": "At least one number (0-9)",
-      "special": "At least one special character (@$!%*?&)"
+      "special": "At least one special character, such as @, # or !"
     }
   },
   "credential": {
@@ -452,7 +457,7 @@
     "verification": {
       "waiting": {
         "title": "Waiting for email verification...",
-        "message": "We have sent an email to your address. Click the link to verify your account and access automatically."
+        "message": "Check your inbox and open the latest link to verify your account. If the email does not arrive, you can request another after two minutes."
       },
       "unverified": {
         "title": "Email not verified",
@@ -460,7 +465,7 @@
         "close": "Close"
       },
       "sent": {
-        "title": "Verification email sent",
+        "title": "Verification request received",
         "message": "Check your inbox and click the link to verify your account."
       },
       "notReceived": {
@@ -488,7 +493,7 @@
     "ariaAuth": "Authentication",
     "ariaAuthMobile": "Authentication options",
     "ariaBranding": "Branding",
-    "accountHelp": "Help with your account"
+    "accountHelp": "Forgot your password?"
   },
   "common": {
     "close": "Close",
@@ -2087,7 +2092,7 @@
     "questions": "Have a question or want to exercise a right over your data?",
     "contactUs": "Contact us",
     "cookieBanner": {
-      "message": "GarrSYS uses session cookies and local storage for features such as language preferences and the cart. See what your browser stores.",
+      "message": "GarrSYS uses cookies to sign you in, saves your preferences in the browser, and remembers your cart in this tab.",
       "accept": "Got it",
       "moreInfo": "More information"
     },
@@ -2109,7 +2114,7 @@
         "roles": {
           "title": "Accounts and permissions",
           "content": [
-            "The actions you can take depend on the roles assigned by the server. Evaluation accounts are provided for the agreed purpose and environment."
+            "Permissions depend on the roles assigned by the server. Use your own evaluation account and sign out before leaving a shared device."
           ]
         },
         "responsibilities": {
@@ -2145,7 +2150,7 @@
           "title": "Operator and data processed",
           "content": [
             "The GarrSYS academic team operates this demo. Use the contact link below for questions about your data.",
-            "Creating an account records your username and email. Your profile may include a name, national ID, phone number, address, and photo if you provide them. The system also records roles, requests, simulated operations, and technical session information such as IP addresses and browser user agents."
+            "Creating an account records your username and email. Your profile may include your name, national ID, phone number, and address. Your profile photo stays in memory in this tab until you reload or sign out. The server also records roles, requests, simulated transactions, and technical session information such as your IP address and browser type."
           ]
         },
         "usage": {
@@ -2169,7 +2174,9 @@
         "retention": {
           "title": "Retention",
           "content": [
-            "Signing out does not remove your account data or related records. You can send a deletion request through the project contact."
+            "Verification links expire after 15 minutes, password reset links after 30 minutes, and refresh tokens after seven days. A daily task deletes expired verification records, password reset data, and refresh tokens.",
+            "When email verification is required, the task also removes new pending registrations after seven days of inactivity. Accounts created before this change are exempt from automatic removal.",
+            "After you sign out, your account and transaction history remain on the server. You can request deletion through the contact link."
           ]
         },
         "rights": {
@@ -2216,19 +2223,20 @@
         "types": {
           "title": "Preferences and local data",
           "content": [
-            "Local storage remembers the language, cart, locally cached images, whether there was a session, and whether you dismissed this notice."
+            "Local storage remembers your language, locally saved product images, a session indicator, and whether you dismissed this notice.",
+            "To restore your cart on reload, sessionStorage holds your account ID, offer IDs, and quantities for this tab. The app retrieves current prices from the catalog."
           ]
         },
         "management": {
           "title": "Signing out",
           "content": [
-            "Signing out clears the authentication cookies when the server receives the request. Preferences and the cart are managed separately."
+            "Once the server confirms sign-out, the browser clears your access and refresh cookies. Your cart is cleared when you sign out, switch accounts, or close the tab."
           ]
         },
         "security": {
           "title": "Credentials",
           "content": [
-            "Passwords and session tokens are not stored in localStorage."
+            "The app keeps passwords and session tokens out of both localStorage and sessionStorage."
           ]
         },
         "thirdParty": {
@@ -2240,7 +2248,7 @@
         "disable": {
           "title": "Browser controls",
           "content": [
-            "You can delete site data in your browser settings. Blocking cookies may prevent sign-in. Deleting local storage resets preferences and the cart."
+            "Clear site data in your browser to reset your preferences and empty the cart. Blocking cookies may prevent sign-in."
           ]
         },
         "updates": {
@@ -2251,7 +2259,7 @@
         }
       }
     },
-    "lastUpdatedDate": "December 17, 2026"
+    "lastUpdatedDate": "December 18, 2026"
   },
   "footer": {
     "tagline": "Distribution management and control system",
@@ -2287,7 +2295,7 @@
     "subtitle": "Enter your credentials to continue",
     "emailUnverified": "Email not verified",
     "mustVerify": "You need to verify your email before logging in.",
-    "verificationSent": "Verification email sent",
+    "verificationSent": "Verification request received",
     "checkInbox": "Check your inbox and click the link to verify your account.",
     "noEmail": "Didn't get the email?",
     "resendHint": "Use the button below to send it again.",
@@ -2300,7 +2308,7 @@
     "noAccount": "Don't have an account?",
     "registerHere": "Sign up here",
     "emailPlaceholder": "you@email.com or your_username",
-    "clickLinkHint": "Click the link we sent to your email. This page will refresh on its own once your account is verified."
+    "clickLinkHint": "Check your inbox and open the latest link to verify your account. If the email does not arrive, you can request another after two minutes."
   },
   "register": {
     "title": "Create account",
@@ -2309,7 +2317,7 @@
     "verifyToContinue": "Verify your email to continue.",
     "email": "Email",
     "usernameOptional": "Username (optional)",
-    "emailSentHint": "We sent an email to your address. Click the link to verify your account and get signed in automatically."
+    "emailSentHint": "Check your inbox and open the latest link to verify your account. If the email does not arrive, you can request another after two minutes."
   },
   "emailVerification": {
     "verifying": "Verifying your email…",

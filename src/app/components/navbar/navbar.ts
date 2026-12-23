@@ -20,7 +20,7 @@ import { filter } from 'rxjs/operators';
 import { AuthService } from '../../services/auth/auth';
 import { Role } from '../../models/user/user.model';
 import { I18nService } from '../../services/i18n/i18n.js';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { AuthTransitionService } from '../../services/ui/auth-transition';
 import { NotificationService } from '../../features/inbox/services/notification.service';
 import { LoggerService } from '../../services/logger/logger';
@@ -74,6 +74,7 @@ export class NavbarComponent implements AfterViewInit, OnDestroy {
   private notificationService = inject(NotificationService);
   private logger = inject(LoggerService);
   private toastService = inject(ToastService);
+  private translate = inject(TranslateService);
   private host = inject<ElementRef<HTMLElement>>(ElementRef);
 
   // Signal para el contador de notificaciones no leídas
@@ -515,27 +516,19 @@ export class NavbarComponent implements AfterViewInit, OnDestroy {
     this.indicator = { x, y, w, h, visible: true };
   }
 
-  /**
-   * Logout con animación full-screen (velo global)
-   */
   logout(): void {
-    // Disparar velo en modo "logout"
     this.transition.start('logout');
-    // Mensaje se controla desde app.html; mantenemos fase "loading" hasta finalizar
-
-    // Pequeño delay para permitir que el velo aparezca antes de la petición
-    setTimeout(() => {
-      this.auth.logout().subscribe({
-        next: () => {
-          // Dar feedback visual breve antes de cerrar el velo
-          setTimeout(() => this.transition.finish(), 800);
-        },
-        error: () => {
-          // Aunque falle la llamada, cerramos sesión local y removemos el velo
-          setTimeout(() => this.transition.finish(), 800);
-        }
-      });
-    }, 120);
+    this.auth.logout().subscribe({
+      next: () => this.transition.finish(),
+      error: () => {
+        this.transition.finish();
+        this.toastService.show({
+          type: 'error',
+          title: this.translate.instant('auth.logoutError.title'),
+          message: this.translate.instant('auth.logoutError.message'),
+        });
+      },
+    });
   }
 
   /**

@@ -24,7 +24,7 @@ export interface PurchaseSuccessData {
   multipleSales?: Array<{
     saleId: number;
     distributor: {
-      dni: string;
+      dni?: string;
       name: string;
       phone?: string | null;
       email: string;

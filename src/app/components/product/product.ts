@@ -333,7 +333,7 @@ export class ProductComponent implements OnInit {
   }
 
   editableDistributors(product: ProductDTO): ProductDistributorDTO[] {
-    const distributors = product.distributors ?? [];
+    const distributors = (product.distributors ?? []).filter(distributor => !!distributor.dni);
     if (this.isAdmin()) return distributors;
     if (!this.isDistributor()) return [];
     return distributors.filter(distributor => distributor.dni === this.currentUserDni());
@@ -350,7 +350,7 @@ export class ProductComponent implements OnInit {
 
   openPriceEditor(product: ProductDTO): void {
     const [first] = this.editableDistributors(product);
-    if (!first) return;
+    if (!first?.dni) return;
     this.priceProduct.set(product);
     this.selectPriceDistributor(first.dni);
   }

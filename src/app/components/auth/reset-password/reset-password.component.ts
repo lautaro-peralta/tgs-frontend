@@ -1,11 +1,12 @@
 import { Component, inject, signal, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { CommonModule, Location } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { PasswordResetService } from '../../../services/password-reset/password-reset.service';
 import { firstValueFrom } from 'rxjs';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
-import { logger } from '../../../core/logger';
+import { HttpErrorResponse } from '@angular/common/http';
+import { AuthService } from '../../../services/auth/auth';
 
 @Component({
   standalone: true,
@@ -17,6 +18,8 @@ import { logger } from '../../../core/logger';
 export class ResetPasswordComponent implements OnInit {
   private route = inject(ActivatedRoute);
   private router = inject(Router);
+  private location = inject(Location);
+  private auth = inject(AuthService);
   private resetService = inject(PasswordResetService);
   private translate = inject(TranslateService);
 
@@ -30,47 +33,30 @@ export class ResetPasswordComponent implements OnInit {
   isLoading = signal(false);
 
   ngOnInit() {
-    const token = this.route.snapshot.paramMap.get('token') || '';
-    logger.debug('[ResetPassword] Token:', token);
-
-    if (token) {
-      this.token = token;
-      this.validateToken();
+    const fragment = this.route.snapshot.fragment ?? '';
+    this.token = new URLSearchParams(fragment).get('token') ?? '';
+    if (fragment) this.location.replaceState('/reset-password');
+    if (/^[0-9a-f]{64}$/.test(this.token)) {
+      void this.validateToken();
     } else {
-      this.error.set(this.translate.instant('auth.resetPassword.errors.tokenNotProvided'));
+      this.error.set(this.translate.instant('auth.resetPassword.errors.linkInvalid'));
       this.state.set('error');
     }
   }
 
   async validateToken() {
     try {
-      const res = await firstValueFrom(this.resetService.validateToken(this.token));
-      logger.debug('[ResetPassword] Validation:', res);
-
-      if (res.data?.isValid) {
+      const { data } = await firstValueFrom(this.resetService.validateToken(this.token));
+      if (data.isValid) {
         this.state.set('form');
-      } else {
-        if (res.data?.status === 'used') {
-          this.error.set(this.translate.instant('auth.resetPassword.errors.linkUsed'));
-        } else if (res.data?.status === 'expired') {
-          this.error.set(this.translate.instant('auth.resetPassword.errors.linkExpired'));
-        } else {
-          this.error.set(this.translate.instant('auth.resetPassword.errors.linkInvalid'));
-        }
-        this.state.set('error');
+        return;
       }
-    } catch (e: any) {
-      logger.error('[ResetPassword] Validation error:', e);
-
-      if (this.resetService.isTokenExpired(e)) {
-        this.error.set(this.translate.instant('auth.resetPassword.errors.requestNew'));
-      } else if (this.resetService.isTokenAlreadyUsed(e)) {
-        this.error.set(this.translate.instant('auth.resetPassword.errors.linkUsed'));
-      } else {
-        this.error.set(e.message || this.translate.instant('auth.resetPassword.errors.validationFailed'));
-      }
-      this.state.set('error');
+      const key = data.status === 'expired' ? 'linkExpired' : 'linkInvalid';
+      this.error.set(this.translate.instant(`auth.resetPassword.errors.${key}`));
+    } catch {
+      this.error.set(this.translate.instant('auth.resetPassword.errors.validationFailed'));
     }
+    this.state.set('error');
   }
 
   togglePasswordVisibility(field: 'password' | 'confirm') {
@@ -88,7 +74,7 @@ export class ResetPasswordComponent implements OnInit {
     }
 
     // Validate password requirements (8 chars, uppercase, lowercase, number, special)
-    if (this.newPassword.length < 8) {
+    if (this.newPassword.length < 8 || this.newPassword.length > 128) {
       this.error.set(this.translate.instant('auth.resetPassword.errors.minLengthError'));
       return;
     }
@@ -108,7 +94,7 @@ export class ResetPasswordComponent implements OnInit {
       return;
     }
 
-    if (!/[@$!%*?&]/.test(this.newPassword)) {
+    if (!/[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(this.newPassword)) {
       this.error.set(this.translate.instant('auth.resetPassword.errors.specialError'));
       return;
     }
@@ -117,29 +103,19 @@ export class ResetPasswordComponent implements OnInit {
     this.error.set('');
 
     try {
-      const res = await firstValueFrom(
-        this.resetService.resetPassword(this.token, this.newPassword)
-      );
-      logger.debug('[ResetPassword] Success:', res);
-
-      if (res.success) {
-        this.state.set('success');
-        // Redirect to login after 3 seconds
-        setTimeout(() => {
-          this.goToLogin();
-        }, 3000);
-      } else {
-        this.error.set(res.message || this.translate.instant('auth.resetPassword.errors.resetFailed'));
-      }
-    } catch (e: any) {
-      logger.error('[ResetPassword] Error:', e);
-
-      if (this.resetService.isTokenExpired(e)) {
+      await firstValueFrom(this.resetService.resetPassword(this.token, this.newPassword));
+      this.token = '';
+      this.newPassword = '';
+      this.confirmPassword = '';
+      this.auth.endSession(false);
+      this.state.set('success');
+    } catch (error) {
+      const code = error instanceof HttpErrorResponse ? error.error?.code : undefined;
+      if (code === 'TOKEN_EXPIRED' || code === 'TOKEN_INVALID') {
         this.error.set(this.translate.instant('auth.resetPassword.errors.requestNew'));
-      } else if (this.resetService.isTokenAlreadyUsed(e)) {
-        this.error.set(this.translate.instant('auth.resetPassword.errors.linkUsed'));
+        this.state.set('error');
       } else {
-        this.error.set(e.message || this.translate.instant('auth.resetPassword.errors.requestFailed'));
+        this.error.set(this.translate.instant('auth.resetPassword.errors.requestFailed'));
       }
     } finally {
       this.isLoading.set(false);

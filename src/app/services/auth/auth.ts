@@ -11,13 +11,16 @@
 import { Injectable, inject, signal, computed } from '@angular/core';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Router } from '@angular/router';
-import { Observable, BehaviorSubject, ReplaySubject, throwError, of, timer } from 'rxjs';
+import { Observable, BehaviorSubject, ReplaySubject, throwError, of, timer, fromEvent } from 'rxjs';
 import { tap, catchError, map, take, timeout } from 'rxjs/operators';
 import { Role, User } from '../../models/user/user.model';
 import { LoggerService } from '../logger/logger';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { CartService } from '../cart/cart';
 import { ToastService } from '../../shared/services/toast.service';
 
 const API_URL = '';
+const SESSION_HINT = 'garrsys.session';
 
 export interface AuthResponse {
   success: boolean;
@@ -51,9 +54,12 @@ export class AuthService {
   private readonly http = inject(HttpClient);
   private readonly router = inject(Router);
   private readonly logger = inject(LoggerService);
+  private readonly cart = inject(CartService);
+  readonly profilePhoto = signal<string | null>(null);
   
   /** Marca temporal del último sync exitoso con el backend */
   private _lastSyncAt = 0;
+  private sessionGeneration = 0;
   
   /** Timer para auto-refresh del token */
   private _refreshTimer?: any;
@@ -138,7 +144,14 @@ export class AuthService {
   // ============================================================================
   
   constructor() {
-    this.logger.debug('[AuthService] Initialized');
+    if (typeof window !== 'undefined') {
+      fromEvent<StorageEvent>(window, 'storage').pipe(takeUntilDestroyed()).subscribe(event => {
+        if (event.key === SESSION_HINT && event.newValue === null) {
+          this.forgetAccount();
+          void this.router.navigate(['/']);
+        }
+      });
+    }
   }
 
   // ============================================================================
@@ -150,29 +163,66 @@ export class AuthService {
    * Intenta restaurar la sesión usando el refresh token existente
    */
   hasSessionHint(): boolean {
-    return localStorage.getItem('garrsys.session') === '1';
+    try {
+      return localStorage.getItem(SESSION_HINT) === '1';
+    } catch {
+      return false;
+    }
+  }
+
+  private clearLegacyStorage(): boolean {
+    const staleKeys = ['auth_user', 'auth_token', 'pendingAuth', 'emailVerificationEvent', 'cart.v1'];
+    try {
+      for (const key of staleKeys) sessionStorage.removeItem(key);
+    } catch {
+      // localStorage puede seguir disponible aunque se bloquee sessionStorage.
+    }
+    try {
+      const previousUser = localStorage.getItem('auth_user') !== null;
+      for (const key of staleKeys) {
+        localStorage.removeItem(key);
+      }
+      // Versiones anteriores mezclaban fotos de perfil e imágenes de productos.
+      const images = localStorage.getItem('product.imageMap.v1');
+      if (images?.includes('profile-photo-')) {
+        localStorage.removeItem('product.imageMap.v1');
+        const products = Object.entries(JSON.parse(images)).filter(([key]) => /^\d+$/.test(key));
+        if (products.length) {
+          localStorage.setItem('product.imageMap.v1', JSON.stringify(Object.fromEntries(products)));
+        }
+      }
+      return previousUser;
+    } catch {
+      return false;
+    }
+  }
+
+  private rememberSession(active: boolean): void {
+    try {
+      if (active) localStorage.setItem(SESSION_HINT, '1');
+      else localStorage.removeItem(SESSION_HINT);
+    } catch {
+      // El navegador puede restringir localStorage aun con cookies habilitadas.
+    }
   }
 
   public initialize(): void {
-    const hadSession = this.hasSessionHint() || localStorage.getItem('auth_user') !== null;
-    // Elimina datos que podían quedar de versiones anteriores.
-    localStorage.removeItem('auth_token');
-    localStorage.removeItem('auth_user');
-    localStorage.removeItem('pendingAuth');
-    localStorage.removeItem('emailVerificationEvent');
-
+    const hadSession = this.clearLegacyStorage() || this.hasSessionHint();
+    const generation = this.sessionGeneration;
     this.me().pipe(
       // El access token dura 15 minutos. Si venció pero hubo una sesión,
       // el refresh token todavía puede recuperarla.
       catchError(err => hadSession && err.status === 401 ? this.refresh() : throwError(() => err))
     ).subscribe({
       next: () => {
-        localStorage.setItem('garrsys.session', '1');
-        this.scheduleTokenRefresh();
+        if (generation === this.sessionGeneration) {
+          this.rememberSession(true);
+          this.scheduleTokenRefresh();
+        }
         this.sessionRestoredSubject.next();
       },
-      error: () => {
-        localStorage.removeItem('garrsys.session');
+      error: err => {
+        if (generation === this.sessionGeneration && err.status === 401) this.endSession(false);
         this.sessionRestoredSubject.next();
       }
     });
@@ -193,7 +243,9 @@ export class AuthService {
     ).pipe(
       map(response => response.data),
       tap(user => {
-        localStorage.setItem('garrsys.session', '1');
+        // Una nueva sesión también descarta los datos de un ingreso previo de la misma cuenta.
+        this.endSession(false);
+        this.rememberSession(true);
         this.setUser(user);
         this.scheduleTokenRefresh();
         this.forceRefresh();
@@ -216,39 +268,29 @@ export class AuthService {
     );
   }
 
-  /**
-   * Cierra la sesión del usuario
-   * OPTIMIZADO: Limpia el estado local inmediatamente sin esperar al backend
-   */
   logout(): Observable<void> {
-    // ✅ OPTIMIZACIÓN 1: Cancelar el timer de refresh
-    this.cancelTokenRefresh();
-
-    // ✅ OPTIMIZACIÓN 2: Limpiar estado local INMEDIATAMENTE (sin esperar backend)
-    this.clearUser();
-
-    localStorage.removeItem('garrsys.session');
-
-    // ✅ OPTIMIZACIÓN 3: Redirigir inmediatamente
-    this.router.navigate(['/']);
-
-    // ✅ OPTIMIZACIÓN 4: Notificar al backend en segundo plano (con timeout)
-    // Si el backend no responde en 5 segundos, ignorar el error
-    this.http.post<void>(
+    return this.http.post<void>(
       `${API_URL}/api/auth/logout`,
       {},
       { withCredentials: true }
     ).pipe(
-      timeout(5000), // Timeout de 5 segundos
-      catchError(err => {
-        // Ignorar errores del backend - ya limpiamos el estado local
-        this.logger.warn('[AuthService] Logout backend falló o tardó, estado local ya limpiado:', err);
-        return of(undefined as any);
-      })
-    ).subscribe(); // Fire and forget
+      timeout(5000),
+      tap(() => this.endSession()),
+      map(() => undefined)
+    );
+  }
 
-    // Retornar observable completado inmediatamente
-    return of(undefined as any);
+  endSession(redirect = true): void {
+    this.forgetAccount();
+    this.rememberSession(false);
+    if (redirect) void this.router.navigate(['/']);
+  }
+
+  private forgetAccount(): void {
+    this.sessionGeneration++;
+    this.cancelTokenRefresh();
+    this.clearLegacyStorage();
+    this.setUser(null);
   }
 
   /**
@@ -256,6 +298,7 @@ export class AuthService {
    * NOTA: Este método es llamado automáticamente por el interceptor
    */
   refresh(): Observable<User> {
+    const generation = this.sessionGeneration;
     return this.http.post<AuthResponse>(
       `${API_URL}/api/auth/refresh`,
       {},
@@ -263,14 +306,16 @@ export class AuthService {
     ).pipe(
       map(response => response.data),
       tap(user => {
+        if (generation !== this.sessionGeneration) return;
         this.setUser(user);
         this.dismissSessionWarning();
         this.scheduleTokenRefresh();
       }),
       catchError(err => {
-        this.logger.error('[AuthService] Refresh failed:', err);
-        this.clearUser();
-        this.cancelTokenRefresh();
+        this.logger.error('[AuthService] Refresh failed', { status: err?.status });
+        if (generation === this.sessionGeneration && err.status === 401) {
+          this.endSession(false);
+        }
         return throwError(() => err);
       })
     );
@@ -290,12 +335,15 @@ export class AuthService {
    * Obtiene el usuario actual desde el servidor
    */
   me(): Observable<User> {
+    const generation = this.sessionGeneration;
     return this.http.get<AuthResponse>(
       `${API_URL}/api/users/me`,
       { withCredentials: true }
     ).pipe(
       map(response => response.data),
-      tap(user => this.setUser(user)),
+      tap(user => {
+        if (generation === this.sessionGeneration) this.setUser(user);
+      }),
       catchError(this.handleError.bind(this))
     );
   }
@@ -313,13 +361,16 @@ export class AuthService {
     phone: string;
     address: string;
   }): Observable<User> {
+    const generation = this.sessionGeneration;
     return this.http.put<AuthResponse>(
       `${API_URL}/api/users/me/complete-profile`,
       data,
       { withCredentials: true }
     ).pipe(
       map(response => response.data),
-      tap(user => this.setUser(user)),
+      tap(user => {
+        if (generation === this.sessionGeneration) this.setUser(user);
+      }),
       catchError(this.handleError.bind(this))
     );
   }
@@ -328,13 +379,16 @@ export class AuthService {
    * Actualiza información personal del usuario (teléfono, dirección)
    */
   updatePersonalInfo(data: { phone?: string; address?: string }): Observable<User> {
+    const generation = this.sessionGeneration;
     return this.http.patch<AuthResponse>(
       `${API_URL}/api/users/me/personal-info`,
       data,
       { withCredentials: true }
     ).pipe(
       map(response => response.data),
-      tap(user => this.setUser(user)),
+      tap(user => {
+        if (generation === this.sessionGeneration) this.setUser(user);
+      }),
       catchError(this.handleError.bind(this))
     );
   }
@@ -453,6 +507,14 @@ export class AuthService {
    * Actualiza el estado del usuario en las señales
    */
   private setUser(user: User | null): void {
+    if (!user || this.userSignal()?.id !== user.id) {
+      if (user && this.userSignal()) {
+        this.sessionGeneration++;
+        this.clearLegacyStorage();
+      }
+      this.profilePhoto.set(null);
+      this.cart.setAccount(user?.id ?? null);
+    }
     // Forzar nueva referencia para trigger de señales
     const userCopy = user ? { ...user } : null;
 
@@ -460,13 +522,6 @@ export class AuthService {
     this.userSubject.next(userCopy);
 
     this._lastSyncAt = Date.now();
-  }
-
-  /**
-   * Limpia el estado del usuario
-   */
-  private clearUser(): void {
-    this.setUser(null);
   }
 
   // ============================================================================
@@ -488,7 +543,7 @@ export class AuthService {
     this._refreshTimer = timer(refreshTime).pipe(take(1)).subscribe(() => {
       this.refresh().subscribe({
         error: (err) => {
-          this.logger.error('[AuthService] Auto-refresh failed:', err);
+          this.logger.error('[AuthService] Auto-refresh failed', { status: err?.status });
           // El interceptor manejará el error y hará logout si es necesario
         }
       });
@@ -577,7 +632,7 @@ export class AuthService {
       message: errorMessage
     };
 
-    this.logger.error('[AuthService] HTTP error:', { status: error.status, url: error.url, normalized });
+    this.logger.error('[AuthService] HTTP error', { status: error.status, code: normalized.code });
     return throwError(() => normalized);
   }
 }

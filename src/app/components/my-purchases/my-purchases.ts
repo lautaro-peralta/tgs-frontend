@@ -80,13 +80,6 @@ export class MyPurchasesComponent implements OnInit, OnDestroy {
     this.loading.set(true);
     this.error.set(null);
 
-    const currentUser = this.me();
-    logger.debug('[MyPurchases] 👤 Usuario actual:', {
-      username: currentUser?.username,
-      email: currentUser?.email,
-      hasPersonInfo: !!currentUser?.person
-    });
-
     // Cargar ventas y productos en paralelo
     // El backend automáticamente filtra por el DNI del usuario autenticado
     forkJoin({
@@ -99,7 +92,6 @@ export class MyPurchasesComponent implements OnInit, OnDestroy {
           logger.debug('[MyPurchases] ✅ Datos recibidos exitosamente');
           logger.debug('[MyPurchases] 📦 Compras del usuario:', sales.length);
           logger.debug('[MyPurchases] 🛍️ Productos cargados:', products.length);
-          logger.debug('[MyPurchases] 📋 Detalle de compras:', sales);
 
           // Guardar productos y compras
           this.products.set(products);
@@ -110,7 +102,6 @@ export class MyPurchasesComponent implements OnInit, OnDestroy {
           const purchasesWithoutDetails = sales.filter(s => !s.details || s.details.length === 0);
           if (purchasesWithoutDetails.length > 0) {
             logger.warn('[MyPurchases] ⚠️ Encontradas compras sin detalles:', purchasesWithoutDetails.length);
-            logger.warn('[MyPurchases] 📋 Compras sin detalles:', purchasesWithoutDetails);
           }
         },
         error: (err: HttpErrorResponse) => {
@@ -154,20 +145,11 @@ export class MyPurchasesComponent implements OnInit, OnDestroy {
    * Maneja errores HTTP
    */
   private handleError(error: HttpErrorResponse, fallbackMessage: string): void {
-    logger.error('[MyPurchases] ❌ Error HTTP detectado:', {
-      status: error.status,
-      statusText: error.statusText,
-      message: error.message,
-      error: error.error,
-      url: error.url
-    });
-
     if (error.status === 401) {
       this.error.set('⚠️ No autorizado. Por favor, inicia sesión nuevamente.');
     } else if (error.status === 403) {
       // Error de permisos - probablemente el usuario no tiene acceso al endpoint
       logger.debug('[MyPurchases] ⚠️ Error 403 - Sin permisos para acceder al endpoint');
-      logger.debug('[MyPurchases] 📋 Detalle del error:', error.error);
 
       this.purchases.set([]);
       this.products.set([]);
@@ -199,7 +181,6 @@ export class MyPurchasesComponent implements OnInit, OnDestroy {
       this.error.set('⚠️ Error del servidor. Por favor, intenta más tarde.');
     } else {
       // Otros errores
-      logger.warn('[MyPurchases] ⚠️ Error no manejado:', error.status, error.error?.message || error.message);
       this.purchases.set([]);
       this.products.set([]);
       this.error.set(`⚠️ Error ${error.status}: ${error.error?.message || error.message || fallbackMessage}`);
@@ -243,7 +224,6 @@ export class MyPurchasesComponent implements OnInit, OnDestroy {
     // Primero intentar obtener el total directo
     if (purchase.total || purchase.amount || purchase.saleAmount) {
       const total = purchase.total || purchase.amount || purchase.saleAmount || 0;
-      logger.debug(`[MyPurchases] Total directo para compra #${purchase.id}:`, total);
       return total;
     }
 
@@ -252,11 +232,9 @@ export class MyPurchasesComponent implements OnInit, OnDestroy {
       const calculated = purchase.details.reduce((sum, detail) => {
         return sum + (detail.subtotal ?? (chargedUnitPrice(detail) ?? 0) * detail.quantity);
       }, 0);
-      logger.debug(`[MyPurchases] Total calculado para compra #${purchase.id}:`, calculated, 'detalles:', purchase.details);
       return calculated;
     }
 
-    logger.warn(`[MyPurchases] ⚠️ No se pudo obtener total para compra #${purchase.id}`, purchase);
     return 0;
   }
 }

@@ -96,7 +96,8 @@ export interface SaleDTO {
  */
 export interface CreateSaleDTO {
   clientDni?: string;         // ✅ CAMBIAR A OPCIONAL (el backend usa el del usuario autenticado si no se proporciona)
-  distributorDni: string;     // DNI del distribuidor (requerido por el backend)
+  distributorId?: string;     // Identificador público para las compras de la tienda
+  distributorDni?: string;    // Identificador usado por gestión y catálogos anteriores
   details: SaleDetailDTO[];   // Lista de productos y cantidades
   person?: {                  // Información adicional del cliente (opcional)
     name: string;

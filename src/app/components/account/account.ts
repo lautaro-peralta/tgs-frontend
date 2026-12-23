@@ -7,8 +7,7 @@ import { ActivatedRoute } from '@angular/router';
 import { Subject, takeUntil } from 'rxjs';
 import { FormsModule } from '@angular/forms';
 import { AuthService } from '../../services/auth/auth';
-import { EmailVerificationService } from '../../features/inbox/services/email.verification.js';
-import { ProductImageService } from '../../services/product-image/product-image';
+import { EmailVerificationService, VerificationCooldown } from '../../features/inbox/services/email.verification.js';
 import { DialogDirective } from '../../shared/a11y/dialog.directive';
 
 @Component({
@@ -22,7 +21,6 @@ export class AccountComponent implements OnInit, OnDestroy {
   private readonly auth = inject(AuthService);
   private readonly route = inject(ActivatedRoute);
   private readonly emailVerificationService = inject(EmailVerificationService);
-  private readonly productImageService = inject(ProductImageService);
   private readonly translate = inject(TranslateService);
   private readonly destroy$ = new Subject<void>();
 
@@ -34,17 +32,16 @@ export class AccountComponent implements OnInit, OnDestroy {
 
   // Estado de verificación de email
   resendingEmail = signal(false);
-  emailSent = signal(false);
 
   // Flag para mostrar mensaje de completar perfil
   showCompleteProfileMessage = signal(false);
 
   // Cooldown para reenvío
-  private cooldownInterval?: ReturnType<typeof setInterval>;
-  resendCooldown = signal(0);
+  private readonly cooldown = new VerificationCooldown();
+  readonly resendCooldown = this.cooldown.seconds;
 
   // Estado de foto de perfil
-  photoUrl = signal<string | null>(null);
+  photoUrl = this.auth.profilePhoto;
   photoUploading = signal(false);
 
   // Estado de edición de información
@@ -69,13 +66,12 @@ export class AccountComponent implements OnInit, OnDestroy {
     }
 
     this.fetchMe();
-    this.loadProfilePhoto();
   }
 
   ngOnDestroy(): void {
     this.destroy$.next();
     this.destroy$.complete();
-    this.clearCooldown();
+    this.cooldown.clear();
   }
 
   /**
@@ -178,12 +174,11 @@ export class AccountComponent implements OnInit, OnDestroy {
    */
   resendVerificationEmail(): void {
     const user = this.me();
-    if (!user) return;
+    if (!user || this.resendingEmail() || !this.cooldown.canResend()) return;
 
     this.resendingEmail.set(true);
     this.error.set(null);
     this.ok.set(null);
-    this.emailSent.set(false);
 
     this.emailVerificationService.resendVerification()
       .pipe(takeUntil(this.destroy$))
@@ -191,13 +186,12 @@ export class AccountComponent implements OnInit, OnDestroy {
         next: (response) => {
           this.resendingEmail.set(false);
           if (response.success) {
-            this.emailSent.set(true);
             this.ok.set(this.translate.instant('account.success.emailSent'));
-            this.startCooldown();
+            this.cooldown.start();
 
             // Limpiar mensaje después de 5 segundos
             setTimeout(() => {
-              if (this.ok()?.includes(this.translate.instant('account.emailVerification.emailSent'))) {
+              if (this.ok()?.includes(this.translate.instant('account.success.emailSent'))) {
                 this.ok.set(null);
               }
             }, 5000);
@@ -211,44 +205,15 @@ export class AccountComponent implements OnInit, OnDestroy {
           // Usar helpers del servicio para detectar errores específicos
           if (this.emailVerificationService.isCooldownError(err)) {
             this.error.set(this.translate.instant('account.emailVerification.cooldown'));
-            this.startCooldown();
+            this.cooldown.start();
           } else if (this.emailVerificationService.isAlreadyVerifiedError(err)) {
             this.error.set(this.translate.instant('account.emailVerification.alreadyVerified'));
-            this.emailSent.set(false);
           } else {
             const errorMsg = err.error?.message || this.translate.instant('account.emailVerification.sendError');
             this.error.set(errorMsg);
           }
         }
       });
-  }
-
-  /**
-   * Inicia el cooldown de 2 minutos
-   */
-  private startCooldown(): void {
-    this.resendCooldown.set(120); // 2 minutos
-
-    this.cooldownInterval = setInterval(() => {
-      const current = this.resendCooldown();
-      if (current <= 1) {
-        this.clearCooldown();
-      } else {
-        this.resendCooldown.set(current - 1);
-      }
-    }, 1000);
-  }
-
-  /**
-   * Limpia el intervalo de cooldown
-   */
-  private clearCooldown(): void {
-    if (this.cooldownInterval) {
-      clearInterval(this.cooldownInterval);
-      this.cooldownInterval = undefined;
-    }
-    this.resendCooldown.set(0);
-    this.emailSent.set(false);
   }
 
   /**
@@ -305,20 +270,6 @@ export class AccountComponent implements OnInit, OnDestroy {
   }
 
   /**
-   * Carga la foto de perfil desde localStorage
-   */
-  private loadProfilePhoto(): void {
-    const userId = this.me()?.id;
-    if (!userId) return;
-
-    const photoKey = `profile-photo-${userId}`;
-    const savedPhoto = this.productImageService.get(photoKey);
-    if (savedPhoto) {
-      this.photoUrl.set(savedPhoto);
-    }
-  }
-
-  /**
    * Sube una nueva foto de perfil
    */
   uploadPhoto(event: Event): void {
@@ -348,13 +299,9 @@ export class AccountComponent implements OnInit, OnDestroy {
 
     const reader = new FileReader();
     reader.onload = () => {
-      const base64 = reader.result as string;
-      const photoKey = `profile-photo-${userId}`;
-
-      // Guardar en localStorage
-      this.productImageService.set(photoKey, base64);
-      this.photoUrl.set(base64);
       this.photoUploading.set(false);
+      if (this.me()?.id !== userId) return;
+      this.photoUrl.set(reader.result as string);
       this.ok.set(this.translate.instant('account.success.photoUpdated'));
       setTimeout(() => this.ok.set(null), 3000);
     };

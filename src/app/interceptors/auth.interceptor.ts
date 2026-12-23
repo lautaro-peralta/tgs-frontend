@@ -63,7 +63,8 @@ function isAuthEndpoint(url: string): boolean {
   return url.includes('/api/auth/login') || 
          url.includes('/api/auth/register') || 
          url.includes('/api/auth/refresh') ||
-         url.includes('/api/auth/logout');
+         url.includes('/api/auth/logout') ||
+         url.includes('/api/password-reset/');
 }
 
 /**
@@ -165,8 +166,8 @@ export const authInterceptor: HttpInterceptorFn = (req, next): Observable<HttpEv
 
         // Intentar refrescar el token
         return authService.refresh().pipe(
-          switchMap((user) => {
-            logger.debug('[AuthInterceptor] Token refreshed successfully:', user.username);
+          switchMap(() => {
+            logger.debug('[AuthInterceptor] Token refreshed successfully');
             isRefreshing = false;
 
             // Procesar todos los requests que estaban en cola
@@ -177,25 +178,17 @@ export const authInterceptor: HttpInterceptorFn = (req, next): Observable<HttpEv
             return next(req);
           }),
           catchError((refreshError) => {
-            logger.error('[AuthInterceptor] Token refresh failed:', refreshError);
+            logger.error('[AuthInterceptor] Token refresh failed', { status: refreshError?.status });
             isRefreshing = false;
 
             // Rechazar todos los requests pendientes
             rejectPendingRequests(refreshError);
 
-            // Un visitante que nunca inició sesión no tiene nada que cerrar: ni aviso ni redirección
-            if (!hadSession) return throwError(() => refreshError);
+            if (hadSession && refreshError.status === 401) {
+              authService.notifySessionExpired();
+              authService.endSession();
+            }
 
-            // Limpiar sesión y redirigir al login
-            logger.debug('[AuthInterceptor] Logging out and redirecting to home');
-            authService.notifySessionExpired();
-            authService.logout().subscribe({
-              error: () => {
-                // Asegurar redirección incluso si el logout falla
-                router.navigateByUrl('/');
-              }
-            });
-            
             return throwError(() => refreshError);
           })
         );

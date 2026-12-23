@@ -5,7 +5,7 @@ import { Router, RouterModule } from '@angular/router';
 import { PasswordResetService } from '../../../services/password-reset/password-reset.service';
 import { firstValueFrom } from 'rxjs';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
-import { logger } from '../../../core/logger';
+import { HttpErrorResponse } from '@angular/common/http';
 
 @Component({
   standalone: true,
@@ -34,23 +34,12 @@ export class ForgotPasswordComponent {
     this.error.set('');
 
     try {
-      const res = await firstValueFrom(this.resetService.requestReset(this.email));
-      logger.debug('[ForgotPassword] Response:', res);
-
-      if (res.success) {
-        this.state.set('sent');
-      } else {
-        this.error.set(res.message || this.translate.instant('auth.forgotPassword.errors.sendFailed'));
-        this.state.set('error');
-      }
-    } catch (e: any) {
-      logger.error('[ForgotPassword] Error:', e);
-
-      if (this.resetService.isCooldownError(e)) {
-        this.error.set(this.translate.instant('auth.forgotPassword.errors.cooldown'));
-      } else {
-        this.error.set(e.message || this.translate.instant('auth.forgotPassword.errors.requestFailed'));
-      }
+      await firstValueFrom(this.resetService.requestReset(this.email.trim()));
+      this.state.set('sent');
+    } catch (error) {
+      const status = error instanceof HttpErrorResponse ? error.status : 0;
+      const key = status === 429 ? 'cooldown' : status === 503 ? 'unavailable' : 'requestFailed';
+      this.error.set(this.translate.instant(`auth.forgotPassword.errors.${key}`));
       this.state.set('error');
     } finally {
       this.isLoading.set(false);

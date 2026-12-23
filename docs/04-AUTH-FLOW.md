@@ -124,70 +124,30 @@ Signals derivados se recalculan automáticamente
 Router navega según los roles del usuario
 ```
 
-### Registro
+### Registro y verificación
 
-```
-Usuario completa el formulario de registro
-    ↓
-AuthService.register({ username, email, password })
-    ↓
-POST /api/auth/register
-    ↓
-Backend: crea usuario, envía email de verificación, genera tokens
-    ↓
-AuthService: actualiza userSignal (usuario queda autenticado)
-    ↓
-UI muestra indicación para verificar el email
-```
+La API recibe el alta en `POST /api/auth/register`. Una cuenta existente se conserva.
+En producción hace falta confirmar el correo antes de iniciar sesión. Si el envío
+falla, la pantalla ofrece un reintento inmediato. Tras un envío correcto el
+contador de reenvío es de 120 segundos.
 
-### Verificación de Email
+La aplicación maneja la ruta `/verify-email/:token`. La API verifica el enlace
+una sola vez en `GET /api/email-verification/verify/:token` y exige que la cuenta,
+el correo y el plazo de 15 minutos sigan vigentes. Los formularios conservan
+las credenciales solo en memoria mientras esperan. Al volver a abrir la web
+se eliminan los datos heredados de versiones anteriores.
 
-```
-Usuario recibe email → hace clic en el link
-    ↓
-Navegador abre /verify-email?token=<jwt>
-    ↓
-EmailVerificationComponent extrae el token de la URL
-(soporta path param, query param y hash)
-    ↓
-EmailVerificationService.verify(token)
-    ↓
-POST /api/auth/verify-email/:token
-    ↓
-Backend: valida token, marca emailVerified = true en la base de datos
-    ↓
-Componente muestra resultado (éxito / error / token expirado)
-```
+### Recuperación
 
-### Recuperación de Contraseña
+La solicitud devuelve un mensaje genérico. El enlace contiene un secreto de
+un solo uso en el fragmento y vence a los 30 minutos. Al completar el cambio
+de contraseña, la API invalida las sesiones anteriores de la cuenta.
 
-```
-1. Usuario accede a /forgot-password
-   → POST /api/auth/forgot-password  (envía email con link)
+### Cierre
 
-2. Usuario hace clic en el link del email → /reset-password/:token
-   → ResetPasswordComponent valida y envía nueva contraseña
-   → POST /api/auth/reset-password/:token
-
-3. Backend invalida el token y actualiza la contraseña
-4. Usuario es redirigido a / para iniciar sesión
-```
-
-### Logout
-
-```
-AuthService.logout()
-    ↓
-DELETE /api/auth/logout
-    ↓
-Backend invalida el refresh token y limpia las cookies
-    ↓
-AuthService: userSignal.set(null)
-    ↓
-Guards redirigen automáticamente las rutas protegidas a /
-```
-
----
+La interfaz espera confirmación de la API. El cierre invalida la sesión y
+elimina su indicador local. Las demás pestañas reciben la señal de cierre.
+El carrito queda separado por cuenta y pestaña.
 
 ## Modelo de Datos: Usuario
 
@@ -230,10 +190,8 @@ enum Role {
 
 ## Consideraciones de Seguridad
 
-**HTTP-only cookies**: Los tokens nunca son accesibles desde JavaScript, eliminando el riesgo de robo por XSS. El navegador los gestiona y envía automáticamente.
+**HTTP-only cookies**: Los tokens nunca son accesibles desde JavaScript, limitando la exposición de los tokens a scripts. El navegador los gestiona y envía automáticamente.
 
 **`withCredentials: true`**: Todas las peticiones al backend incluyen este flag para que el navegador adjunte las cookies de dominio cruzado (aplica en desarrollo donde frontend y backend están en puertos distintos).
 
 **Exclusión del refresh en endpoints de auth**: El interceptor identifica y excluye los endpoints `/login`, `/register`, `/refresh` y `/logout` del ciclo de refresh automático para evitar bucles infinitos.
-
-**Bypass de desarrollo**: La comprobación `localStorage.getItem('authBypass')` existe únicamente para facilitar el desarrollo frontend sin backend. No representa un riesgo en producción dado que opera únicamente en la capa de guards del cliente, sin saltear ninguna validación del servidor.
