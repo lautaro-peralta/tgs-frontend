@@ -8,7 +8,6 @@ const knownDevelopment = new Map([
   ['GHSA-mrhx-c7xc-m3w5', ['zod@3.25.76', 'zod@3.23.8']],
   ['GHSA-xcx6-jx8p-x3h5', ['@azure/msal-node@5.5.0']],
   ['GHSA-wp8c-jm64-5g84', ['parse5@7.3.0']],
-  ['GHSA-42h4-gpjh-8xhf', ['domutils@3.2.2', 'domutils@2.8.0']],
 ]);
 
 for (const production of [true, false]) {

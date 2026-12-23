@@ -152,6 +152,6 @@ Ejecutá `pnpm test:security` y `pnpm audit` para consultar el detalle. La integ
 | Cypress y herramientas de navegador | Dos avisos de `extract-zip` sin versión corregida publicada en la auditoría. La instalación normal desactiva scripts de terceros. Usá ejecutores aislados y binarios de confianza. |
 | Lighthouse y herramientas de navegador | `zod` 3 en el protocolo del navegador. Limitá las pruebas a páginas y navegadores controlados hasta actualizar la cadena de dependencias. |
 | Artillery | La integración con Azure incorpora `@azure/msal-node`. El proceso de entrega no ejecuta pruebas de carga ni necesita credenciales de nube. |
-| Generación de informes y análisis de HTML | `parse5` 7 y `domutils` siguen presentes en herramientas de desarrollo. La compilación procesa recursos del repositorio. Revisá los recursos externos y mantené la compilación aislada. |
+| Generación de informes y análisis de HTML | `parse5` 7 sigue presente en herramientas de desarrollo. La compilación procesa recursos del repositorio. Revisá los recursos externos y mantené la compilación aislada. |
 
 Revisá estos avisos al actualizar las herramientas. La compatibilidad de las versiones principales de las bibliotecas transitivas se valida con sus consumidores antes de cambiar de rama de versión. Los permisos predeterminados de CI se limitan a lectura. La sincronización externa solo se inicia manualmente y abre una propuesta en otra rama. La cuenta de automatización requiere permiso para abrir propuestas en GitHub.
