@@ -3,7 +3,7 @@
 import { Component, OnInit, Input,inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { UserVerificationService } from '../../services/user-verification';
-import { UserVerificationStatusResponse, UserVerificationStatus } from '../../models/user-verification.model';
+import { UserVerificationStatusResponse, UserVerificationStatus, VERIFICATION_ICONS } from '../../models/user-verification.model';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
 @Component({
@@ -113,13 +113,7 @@ async requestVerification(): Promise<void> {
   }
 
   getStatusIcon(status: UserVerificationStatus): string {
-    const icons: Record<UserVerificationStatus, string> = {
-      [UserVerificationStatus.PENDING]: '⏳',
-      [UserVerificationStatus.VERIFIED]: '✅',
-      [UserVerificationStatus.EXPIRED]: '⏰',
-      [UserVerificationStatus.CANCELLED]: '❌',
-    };
-    return icons[status];
+    return VERIFICATION_ICONS[status] ?? 'info';
   }
 
   getStatusText(status: UserVerificationStatus): string {

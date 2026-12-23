@@ -16,10 +16,12 @@
      no queda "sticky" en desktop, solo habilita el stacking */
   position: relative;
   z-index: var(--z-navbar);
+  background: rgb(10 14 22 / 30%);
+  -webkit-backdrop-filter: blur(8px);
   backdrop-filter: blur(8px);
 
   /* Fixed solo en móvil - siempre arriba */
-  @media (max-width: 768px) {
+  @media (max-width: 1024px) {
     position: fixed;
     top: 0;
     left: 0;
@@ -72,7 +74,7 @@
   filter: drop-shadow(0 2px 4px rgba(0, 0, 0, .3));
 
   /* Mostrar solo en móvil */
-  @media (max-width: 768px) {
+  @media (max-width: 1024px) {
     display: block;
   }
 }
@@ -768,26 +770,10 @@
 /* ====== Botón Mis Compras ====== */
 .menu__item--purchases {
   display: inline-flex;
+  animation: fadeIn .25s ease;
 
   a {
     white-space: nowrap;
-  }
-}
-
-/* Hacer que los elementos siguientes se desplacen suavemente */
-.menu--left {
-  transition: gap 1.2s cubic-bezier(0.68, -0.55, 0.265, 1.55);
-}
-
-.menu--left > * {
-  transition: all 1.2s cubic-bezier(0.68, -0.55, 0.265, 1.55);
-}
-
-/* Evitar transiciones en el botón de Mis compras cuando ya está visible */
-.menu__item--purchases {
-  // La animación @slideIn maneja la entrada, no CSS transitions
-  a {
-    transition: transform .15s ease, border-color .2s ease, background .2s ease, box-shadow .2s ease, color .2s ease !important;
   }
 }
 
@@ -1143,7 +1129,7 @@
   }
 
   /* Solo visible en móviles */
-  @media (max-width: 768px) {
+  @media (max-width: 1024px) {
     display: flex;
   }
 }
@@ -1566,8 +1552,13 @@
   text-align: center;
 }
 
-/* Ocultar menús desktop en móvil */
-@media (max-width: 768px) {
+/* Dejar sitio al menú de cuentas con permisos de gestión en tablet. */
+@media (max-width: 1024px) {
+  .nav__content {
+    height: var(--nav-h-mobile);
+    padding-block: 0;
+  }
+
   .menu--left,
   .spacer,
   .menu--right {

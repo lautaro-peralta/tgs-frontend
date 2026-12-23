@@ -413,11 +413,11 @@ export class SaleComponent implements OnInit {
 
     // 🏆 ECharts: Top productos (Podio de ranking)
     const podiumColors = [
-      { gradient: ['rgba(255, 215, 0, 1)', 'rgba(255, 193, 7, 0.7)'], medal: '🥇', glow: 'rgba(255, 215, 0, 0.6)' },
-      { gradient: ['rgba(192, 192, 192, 1)', 'rgba(169, 169, 169, 0.7)'], medal: '🥈', glow: 'rgba(192, 192, 192, 0.6)' },
-      { gradient: ['rgba(205, 127, 50, 1)', 'rgba(184, 115, 51, 0.7)'], medal: '🥉', glow: 'rgba(205, 127, 50, 0.6)' },
-      { gradient: ['rgba(59, 130, 246, 0.9)', 'rgba(59, 130, 246, 0.6)'], medal: '④', glow: 'rgba(59, 130, 246, 0.5)' },
-      { gradient: ['rgba(156, 163, 175, 0.8)', 'rgba(156, 163, 175, 0.5)'], medal: '⑤', glow: 'rgba(156, 163, 175, 0.4)' }
+      { gradient: ['rgba(255, 215, 0, 1)', 'rgba(255, 193, 7, 0.7)'], glow: 'rgba(255, 215, 0, 0.6)' },
+      { gradient: ['rgba(192, 192, 192, 1)', 'rgba(169, 169, 169, 0.7)'], glow: 'rgba(192, 192, 192, 0.6)' },
+      { gradient: ['rgba(205, 127, 50, 1)', 'rgba(184, 115, 51, 0.7)'], glow: 'rgba(205, 127, 50, 0.6)' },
+      { gradient: ['rgba(59, 130, 246, 0.9)', 'rgba(59, 130, 246, 0.6)'], glow: 'rgba(59, 130, 246, 0.5)' },
+      { gradient: ['rgba(156, 163, 175, 0.8)', 'rgba(156, 163, 175, 0.5)'], glow: 'rgba(156, 163, 175, 0.4)' }
     ];
 
     const productsChart: EChartsOption = {
@@ -438,9 +438,8 @@ export class SaleComponent implements OnInit {
         formatter: (params: any) => {
           const data = params[0];
           const rank = data.dataIndex + 1;
-          const medal = podiumColors[data.dataIndex]?.medal || `${rank}°`;
           return `<div style="padding: 10px;">
-            <div style="font-size: 28px; text-align: center; margin-bottom: 8px;">${medal}</div>
+            <div style="font-size: 28px; text-align: center; margin-bottom: 8px;">#${rank}</div>
             <div style="font-weight: bold; margin-bottom: 8px; font-size: 15px; text-align: center;">${data.name}</div>
             <div style="text-align: center;">
               <span style="color: #c3a462; font-size: 20px; font-weight: bold;">${data.value}</span>
@@ -521,9 +520,7 @@ export class SaleComponent implements OnInit {
           fontSize: 22,
           fontWeight: 'bold',
           color: '#fff',
-          formatter: (params: any) => {
-            return podiumColors[params.dataIndex]?.medal || `${params.dataIndex + 1}°`;
-          },
+          formatter: ({ dataIndex }) => `#${dataIndex + 1}`,
           offset: [0, -15],
           backgroundColor: 'transparent',
           padding: 0

@@ -464,11 +464,11 @@ export class AuthService {
     if (!user) return requirements;
 
     if (!(user as any).isVerified) {
-      requirements.push('✅ Verificar tu cuenta con un administrador');
+      requirements.push('Verificar tu cuenta con un administrador');
     }
 
     if (!(user as any).hasPersonalInfo) {
-      requirements.push('📝 Completar tu información personal (DNI, nombre, teléfono, dirección)');
+      requirements.push('Completar tu información personal (DNI, nombre, teléfono, dirección)');
     }
 
     return requirements;
@@ -481,19 +481,19 @@ export class AuthService {
     if (!user) return suggestions;
 
     if (!user.emailVerified) {
-      suggestions.push('✉️ Verifica tu email haciendo clic en el enlace que te enviamos');
+      suggestions.push('Verifica tu email haciendo clic en el enlace que te enviamos');
     }
 
     if (!(user as any).hasPersonalInfo) {
-      suggestions.push('📝 Completa tu información personal (DNI, nombre, teléfono, dirección)');
+      suggestions.push('Completa tu información personal (DNI, nombre, teléfono, dirección)');
     }
 
     if (!(user as any).isVerified && !(user.roles ?? []).includes(Role.ADMIN)) {
-      suggestions.push('ℹ️ Solicita verificación de cuenta para habilitar todas las funciones');
+      suggestions.push('Solicita verificación de cuenta para habilitar todas las funciones');
     }
 
     if (!(user as any).isActive) {
-      suggestions.push('⚠️ Tu cuenta está inactiva. Contacta al soporte');
+      suggestions.push('Tu cuenta está inactiva. Contacta al soporte');
     }
 
     return suggestions;

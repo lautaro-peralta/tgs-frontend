@@ -162,7 +162,7 @@
       <h2 class="title">
         {{ (editDni() == null ? 'clients.newTitle' : 'clients.editTitle') | translate }}
       </h2>
-      <button type="button" class="btn-close" (click)="toggleNew()" [attr.aria-label]="'common.close' | translate">&times;</button>
+      <button type="button" class="btn-close" (click)="toggleNew()" [attr.aria-label]="'common.close' | translate"><span class="material-symbols-outlined" aria-hidden="true">close</span></button>
     </div>
 
     <form [formGroup]="form" (ngSubmit)="save()" class="form-grid">

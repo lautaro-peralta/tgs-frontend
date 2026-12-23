@@ -332,11 +332,6 @@ select {
     &:checked + .checkbox-custom {
       background: linear-gradient(135deg, $primary-color, color.adjust($primary-color, $lightness: -10%));
       border-color: $primary-color;
-
-      &::after {
-        opacity: 1;
-        transform: scale(1);
-      }
     }
   }
 
@@ -349,19 +344,6 @@ select {
     border: 2px solid rgba(255, 255, 255, 0.2);
     transition: all 0.2s ease;
     flex-shrink: 0;
-
-    &::after {
-      content: '✓';
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%) scale(0);
-      color: white;
-      font-size: 0.75rem;
-      font-weight: 700;
-      opacity: 0;
-      transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-    }
   }
 
   .product-name {

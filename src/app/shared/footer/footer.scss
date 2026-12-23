@@ -1,3 +1,4 @@
+@use '../../../styles/glass' as glass;
 /* ========================================
    APP FOOTER - Tema Garrison / Peaky Blinders
    Diseño horizontal full-width con contenido centrado
@@ -8,8 +9,8 @@
   margin-top: auto;
   flex-shrink: 0;
   width: 100%;
-  background: var(--bg-panel);
-  border-top: 1px solid var(--border);
+  @include glass.surface;
+  border-width: 1px 0 0;
   color: var(--muted);
   font-size: .85rem;
 }
@@ -102,20 +103,6 @@
 
   &:active {
     transform: translateY(0);
-  }
-}
-
-.social-icon {
-  display: block;
-  font-size: 16px;
-  line-height: 1;
-
-  &[data-icon='github']::before {
-    content: '⚙';
-  }
-
-  &[data-icon='email']::before {
-    content: '✉';
   }
 }
 

@@ -10,6 +10,7 @@
       </span>
       <!-- <span class="material-symbols-outlined icon-sm">check_circle</span> Badge de verificación -->
       <span class="verification-badge" [class.verified]="isVerified()">
+        <span class="material-symbols-outlined icon-sm" aria-hidden="true">{{ isVerified() ? 'check_circle' : 'schedule' }}</span>
         {{ isVerified() ? ('inbox.verified' | translate) : ('inbox.notVerified' | translate) }}
       </span>
       <span class="role-badge" *ngFor="let role of visibleHeaderRoles()">
@@ -35,14 +36,17 @@
       <nav class="inbox-tabs" role="tablist">
         <button role="tab" [attr.aria-selected]="activeSection() === 'notifications'"
           [class.active]="activeSection() === 'notifications'" (click)="setActiveSection('notifications')">
-          {{ 'inbox.tabs.notifications' | translate : {} : '🔔 Notificaciones' }}
+          <span class="material-symbols-outlined icon-sm" aria-hidden="true">notifications</span>
+          {{ 'inbox.tabs.notifications' | translate }}
         </button>
         <button role="tab" [attr.aria-selected]="activeSection() === 'user-verification'"
           [class.active]="activeSection() === 'user-verification'" (click)="setActiveSection('user-verification')">
+          <span class="material-symbols-outlined icon-sm" aria-hidden="true">verified_user</span>
           {{ 'inbox.tabs.userVerificationPlural' | translate }}
         </button>
         <button role="tab" [attr.aria-selected]="activeSection() === 'role-requests'"
           [class.active]="activeSection() === 'role-requests'" (click)="setActiveSection('role-requests')">
+          <span class="material-symbols-outlined icon-sm" aria-hidden="true">assignment</span>
           {{ 'inbox.tabs.roleRequestsPlural' | translate }}
         </button>
       </nav>
@@ -74,17 +78,19 @@
       <nav class="inbox-tabs" role="tablist">
         <button role="tab" [attr.aria-selected]="activeSection() === 'notifications'"
           [class.active]="activeSection() === 'notifications'" (click)="setActiveSection('notifications')">
-          {{ 'inbox.tabs.notifications' | translate : {} : '🔔 Notificaciones' }}
+          <span class="material-symbols-outlined icon-sm" aria-hidden="true">notifications</span>
+          {{ 'inbox.tabs.notifications' | translate }}
         </button>
         <button role="tab" [attr.aria-selected]="activeSection() === 'user-verification'"
           [class.active]="activeSection() === 'user-verification'" (click)="setActiveSection('user-verification')">
+          <span class="material-symbols-outlined icon-sm" aria-hidden="true">verified_user</span>
           {{ 'inbox.tabs.userVerification' | translate }}
         </button>
         <button role="tab" [attr.aria-selected]="activeSection() === 'role-requests'"
           [class.active]="activeSection() === 'role-requests'" (click)="setActiveSection('role-requests')"
           [disabled]="!isVerified()" [title]="!isVerified() ? ('inbox.blocked.goVerify' | translate) : ''">
+          <span class="material-symbols-outlined icon-sm" aria-hidden="true">{{ isVerified() ? 'assignment' : 'lock' }}</span>
           {{ 'inbox.tabs.roleRequest' | translate }}
-          <span *ngIf="!isVerified()" class="locked-icon">🔒</span>
         </button>
       </nav>
 
@@ -106,11 +112,11 @@
         <div *ngIf="activeSection() === 'role-requests'" class="tab-panel">
           <!-- <span class="material-symbols-outlined icon-sm">check_circle</span> Mensaje si no está verificado -->
           <div *ngIf="!isVerified()" class="blocked-section">
-            <div class="blocked-icon">🔒</div>
+            <div class="material-symbols-outlined blocked-icon" aria-hidden="true">lock</div>
             <h2>{{ 'inbox.blocked.title' | translate }}</h2>
             <p>{{ 'inbox.blocked.desc' | translate }}</p>
             <button class="btn btn-primary" (click)="setActiveSection('user-verification')">
-              <span class="icon"><span class="material-symbols-outlined icon-sm">check_circle</span></span>
+              <span class="icon"><span class="material-symbols-outlined icon-sm" aria-hidden="true">check_circle</span></span>
               {{ 'inbox.blocked.goVerify' | translate }}
             </button>
           </div>
@@ -121,7 +127,7 @@
 
             <!-- <span class="material-symbols-outlined icon-sm">check_circle</span> Alerta si el perfil no está completo -->
             <div class="alert alert-warning" *ngIf="!hasCompleteProfile()">
-              <strong><span class="material-symbols-outlined icon-sm">warning</span> {{ 'account.completeProfileBanner.title' | translate }}</strong>
+              <strong><span class="material-symbols-outlined icon-sm" aria-hidden="true">warning</span> {{ 'account.completeProfileBanner.title' | translate }}</strong>
               <p>
                 {{ 'account.completeProfileBanner.desc' | translate }}
                 <a routerLink="/mi-cuenta">{{ 'nav.myAccount' | translate }}</a>
@@ -130,7 +136,7 @@
                 <p><strong>{{ 'clients.stats.filteredLabel' | translate }}</strong></p>
                 <ul>
                   <li *ngFor="let suggestion of getProfileSuggestions()">
-                    {{ suggestion }}
+                    <span class="material-symbols-outlined icon-sm" aria-hidden="true">info</span> {{ suggestion }}
                   </li>
                 </ul>
               </div>
@@ -154,7 +160,7 @@
          ======================================== -->
     <ng-container *ngIf="!user()">
       <div class="not-authenticated">
-        <div class="icon">🔒</div>
+        <div class="material-symbols-outlined icon" aria-hidden="true">lock</div>
         <h2>{{ 'inbox.notAuth.title' | translate }}</h2>
         <p>{{ 'inbox.notAuth.desc' | translate }}</p>
         <a routerLink="/login" class="btn btn-primary">{{ 'inbox.notAuth.login' | translate }}</a>

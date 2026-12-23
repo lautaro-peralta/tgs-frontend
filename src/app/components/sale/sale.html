@@ -15,6 +15,7 @@
 
         @if (loadingStats()) {
         <div class="loading">
+          <span class="material-symbols-outlined icon-lg" aria-hidden="true">hourglass_empty</span>
           <p>{{ 'sales.stats.loading' | translate : {} : 'Cargando estadísticas...' }}</p>
         </div>
 
@@ -31,7 +32,7 @@
           </div>
 
           <div class="stat-card">
-            <div class="stat-icon"><span class="material-symbols-outlined icon-sm">shopping_cart</span></div>
+            <div class="stat-icon"><span class="material-symbols-outlined icon-sm" aria-hidden="true">shopping_cart</span></div>
             <div class="stat-content">
               <span class="stat-label">{{ 'sales.stats.totalSales' | translate : {} : 'Total de Ventas' }}</span>
               <span class="stat-value">{{ stats()!.totalSales }}</span>
@@ -39,7 +40,7 @@
           </div>
 
           <div class="stat-card">
-            <div class="stat-icon"><span class="material-symbols-outlined icon-sm">bar_chart</span></div>
+            <div class="stat-icon"><span class="material-symbols-outlined icon-sm" aria-hidden="true">bar_chart</span></div>
             <div class="stat-content">
               <span class="stat-label">{{ 'sales.stats.averageTicket' | translate : {} : 'Importe promedio por venta' }}</span>
               <span class="stat-value">{{ stats()!.averageTicket | currency:'ARS' }}</span>
@@ -59,7 +60,7 @@
 
           <!-- Top Productos -->
           <div class="chart-card">
-            <h3 class="chart-title"><span class="material-symbols-outlined icon-sm">emoji_events</span> {{ 'sales.stats.topProducts' | translate : {} : 'Productos Más Vendidos' }}</h3>
+            <h3 class="chart-title"><span class="material-symbols-outlined icon-sm" aria-hidden="true">emoji_events</span> {{ 'sales.stats.topProducts' | translate : {} : 'Productos Más Vendidos' }}</h3>
             @if (topProductsChartOptions()) {
             <div echarts [options]="topProductsChartOptions()!" [theme]="'dark'" class="chart-container chart-box"></div>
             }
@@ -77,7 +78,7 @@
 
         } @else {
         <div class="empty-state">
-          <div class="empty-icon"><span class="material-symbols-outlined icon-sm">bar_chart</span></div>
+          <div class="empty-icon"><span class="material-symbols-outlined icon-sm" aria-hidden="true">bar_chart</span></div>
           <h3>{{ 'sales.stats.noData' | translate : {} : 'No hay estadísticas disponibles' }}</h3>
           <p>{{ 'sales.stats.noDataDesc' | translate : {} : 'Las estadísticas aparecerán aquí una vez que haya datos
             disponibles.' }}</p>
@@ -124,11 +125,11 @@
 
         <div class="actions-row">
           <button class="btn btn-primary" type="button" (click)="applyFilters()">
-            <span class="material-symbols-outlined icon-sm">search</span> {{ 'common.search' | translate }}
+            <span class="material-symbols-outlined icon-sm" aria-hidden="true">search</span> {{ 'common.search' | translate }}
           </button>
           <button class="btn ghost" type="button" (click)="clearFilters()"
             *ngIf="fTextApplied() || fClientDniApplied()">
-            <span class="material-symbols-outlined icon-sm">delete</span> {{ 'common.clear' | translate }}
+            <span class="material-symbols-outlined icon-sm" aria-hidden="true">delete</span> {{ 'common.clear' | translate }}
           </button>
         </div>
       </div>
@@ -192,7 +193,7 @@
               <td class="cell-flush" colspan="6">
                 <div class="detail-panel">
                   <h4 class="detail-panel__title">
-                    {{ 'sales.lineItems' | translate }}
+                    <span class="material-symbols-outlined icon-sm" aria-hidden="true">inventory_2</span> {{ 'sales.lineItems' | translate }}
                   </h4>
                   <div class="stack-sm">
                     @for (d of getDetails(v); track d.productId) {
@@ -200,7 +201,7 @@
                       <div class="u-grow">
                         <div class="detail-line__name">{{ detailDescription(d) }}</div>
                         <div class="muted detail-line__meta">
-                          💰 {{ detailPrice(d) | currency:'$' }} c/u
+                          <span class="material-symbols-outlined icon-sm" aria-hidden="true">payments</span> {{ detailPrice(d) | currency:'$' }} c/u
                         </div>
                       </div>
                       <div class="detail-qty detail-qty--tight">
@@ -239,7 +240,9 @@
     <div class="new-sale-overlay__panel glass-dark card" appDialog [dialogOpen]="isNewOpen" (dialogClose)="toggleNew()" (click)="$event.stopPropagation()">
       <div class="header compact">
         <h2 class="title">{{ 'sales.newTitle' | translate }}</h2>
-        <button type="button" class="btn-close" (click)="toggleNew()" [attr.aria-label]="'common.close' | translate">&times;</button>
+        <button type="button" class="btn-close" (click)="toggleNew()" [attr.aria-label]="'common.close' | translate">
+          <span class="material-symbols-outlined icon-md" aria-hidden="true">close</span>
+        </button>
       </div>
 
       <form [formGroup]="form" (ngSubmit)="save()" class="form-grid">
@@ -250,7 +253,7 @@
         <!-- Client Selector con diseño de tarjetas -->
         <div class="form-full">
           <label class="label">
-            <span class="text-accent"><span class="material-symbols-outlined icon-sm">person</span> {{ 'sales.form.client' | translate }} *</span>
+            <span class="text-accent"><span class="material-symbols-outlined icon-sm" aria-hidden="true">person</span> {{ 'sales.form.client' | translate }} *</span>
             <input
               class="input"
               type="text"
@@ -263,7 +266,7 @@
           <div class="pick-box pick-box--ok-soft pick-box--spaced" *ngIf="filteredClients().length > 0">
             <button class="pick-toggle pick-toggle--ok" type="button" (click)="toggleClientsOpen()" [attr.aria-expanded]="clientsOpen()">
               <span>Clientes disponibles ({{ filteredClients().length }})</span>
-              <span class="pick-toggle__chevron" aria-hidden="true">{{ clientsOpen() ? '▾' : '▸' }}</span>
+              <span class="material-symbols-outlined pick-toggle__chevron" aria-hidden="true">{{ clientsOpen() ? 'expand_more' : 'chevron_right' }}</span>
             </button>
             <div class="scroll-list scroll-list--sm scroll-list--spaced" *ngIf="clientsOpen()">
               <div *ngFor="let c of filteredClients(); trackBy: trackByClientDni"
@@ -272,7 +275,7 @@
                 [class.selected]="selectedClientDni() === c.dni">
                 <div class="row-between">
                   <div class="pick-selected">{{ c.name }}</div>
-                  <span class="pick-check" *ngIf="selectedClientDni() === c.dni"><span class="material-symbols-outlined icon-sm">check</span></span>
+                  <span class="pick-check" *ngIf="selectedClientDni() === c.dni"><span class="material-symbols-outlined icon-sm" aria-hidden="true">check</span></span>
                 </div>
                 <div class="mono-hint">
                   DNI: {{ c.dni }}
@@ -292,14 +295,14 @@
           <div class="line-card__head line-card__head--tight">
             <h4 class="line-card__title">Producto {{ i + 1 }}</h4>
             <button class="btn danger btn--icon" type="button" (click)="removeLine(i)"
-              [attr.title]="'sales.form.removeLineTitle' | translate">
-              <span class="material-symbols-outlined icon-sm">delete</span>
+              [attr.aria-label]="'sales.form.removeLineTitle' | translate" [attr.title]="'sales.form.removeLineTitle' | translate">
+              <span class="material-symbols-outlined icon-sm" aria-hidden="true">delete</span>
             </button>
           </div>
 
           <!-- Búsqueda de productos -->
           <label class="label">
-            <span class="text-accent"><span class="material-symbols-outlined icon-sm">inventory_2</span> {{ 'sales.form.product' | translate }}</span>
+            <span class="text-accent"><span class="material-symbols-outlined icon-sm" aria-hidden="true">inventory_2</span> {{ 'sales.form.product' | translate }}</span>
             <input
               class="input"
               type="text"
@@ -313,7 +316,7 @@
           <div class="pick-box pick-box--info-soft pick-box--spaced" *ngIf="filteredProductOffers().length > 0">
             <button class="pick-toggle pick-toggle--info" type="button" (click)="toggleProductOpen(i)" [attr.aria-expanded]="isProductOpen(i)">
               <span>Productos disponibles ({{ filteredProductOffers().length }})</span>
-              <span class="pick-toggle__chevron pick-toggle__chevron--end" aria-hidden="true">{{ isProductOpen(i) ? '▾' : '▸' }}</span>
+              <span class="material-symbols-outlined pick-toggle__chevron pick-toggle__chevron--end" aria-hidden="true">{{ isProductOpen(i) ? 'expand_more' : 'chevron_right' }}</span>
             </button>
             <div class="scroll-list scroll-list--spaced" *ngIf="isProductOpen(i)">
               <div *ngFor="let offer of filteredProductOffers(); trackBy: trackByOfferId"
@@ -322,7 +325,7 @@
                 [class.selected]="l.productId === offer.productId && l.distributorDni === offer.distributorDni">
                 <div class="row-between">
                   <div class="pick-selected pick-selected--info">{{ offer.description }}</div>
-                  <span class="pick-check pick-check--info" *ngIf="l.productId === offer.productId && l.distributorDni === offer.distributorDni"><span class="material-symbols-outlined icon-sm">check</span></span>
+                  <span class="pick-check pick-check--info" *ngIf="l.productId === offer.productId && l.distributorDni === offer.distributorDni"><span class="material-symbols-outlined icon-sm" aria-hidden="true">check</span></span>
                 </div>
                 <div class="pick-hint">
                   <span class="u-mono">ID: {{ offer.productId }}</span> •
@@ -331,17 +334,17 @@
                 </div>
                 <div class="hint-xs">
                   <span class="tag tag--info">
-                    🚚 {{ offer.distributorName }}
+                    <span class="material-symbols-outlined icon-sm" aria-hidden="true">local_shipping</span> {{ offer.distributorName }}
                   </span>
                   <span class="tag tag--special tag--inline" *ngIf="offer.zone?.name">
-                    <span class="material-symbols-outlined icon-sm">location_on</span> {{ offer.zone?.name }}
+                    <span class="material-symbols-outlined icon-sm" aria-hidden="true">location_on</span> {{ offer.zone?.name }}
                   </span>
                 </div>
               </div>
             </div>
           </div>
           <div class="empty-inline empty-inline--spaced" *ngIf="filteredProductOffers().length === 0">
-            <p class="u-flush">{{ 'sales.noProducts' | translate }}</p>
+            <p class="u-flush"><span class="material-symbols-outlined icon-sm" aria-hidden="true">search_off</span> {{ 'sales.noProducts' | translate }}</p>
           </div>
 
           @if (offerForLine(l); as selectedOffer) {

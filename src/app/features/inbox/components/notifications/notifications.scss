@@ -1,4 +1,5 @@
 @use 'sass:color';
+@use '../../../../../styles/glass' as glass;
 
 /* ====== Variables - Paleta GarrSYS ====== */
 $primary-color: #c3a462;
@@ -243,13 +244,11 @@ $spacing-xl: 32px;
 
 /* ====== Notification Card ====== */
 .notification-card {
-  background: $glass-bg;
-  border: 1px solid $border-glass;
+  @include glass.surface(light);
   border-radius: $border-radius;
   padding: $spacing-md;
   cursor: pointer;
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  backdrop-filter: blur(12px);
   position: relative;
   overflow: hidden;
 
@@ -278,7 +277,7 @@ $spacing-xl: 32px;
 
   &.unread {
     border-left: 4px solid $info-color;
-    background: linear-gradient(135deg, rgba(59, 130, 246, 0.08), rgba(59, 130, 246, 0.04));
+    background: linear-gradient(135deg, rgba(59, 130, 246, .08), transparent), var(--glass-light);
   }
 
   &.expanded {
@@ -568,56 +567,37 @@ $spacing-xl: 32px;
                   animation: pulse 2s ease-in-out infinite;
                 }
 
-                .role-badge.role-remove {
-                  background: linear-gradient(135deg, rgba($danger-color, 0.3), rgba($danger-color, 0.2));
-                  border: 1px solid rgba($danger-color, 0.5);
-                  color: $danger-color;
+                .role-badge {
                   position: relative;
-                  padding-right: 1rem; // Espacio extra para el icono
+                  padding-right: 1rem;
 
-                  &::before {
-                    content: '×';
+                  .role-symbol {
                     position: absolute;
                     top: -6px;
                     right: -6px;
-                    width: 14px;
-                    height: 14px;
-                    background: $danger-color;
-                    color: white;
                     border-radius: 50%;
-                    display: flex;
-                    align-items: center;
-                    justify-content: center;
-                    font-size: 0.7rem;
-                    font-weight: bold;
-                    line-height: 1;
+                    color: white;
+                    font-size: 14px;
                   }
-                }
 
-                .role-badge.role-new {
-                  background: linear-gradient(135deg, rgba($success-color, 0.3), rgba($success-color, 0.2));
-                  border: 1px solid rgba($success-color, 0.5);
-                  color: $success-color;
-                  position: relative;
-                  box-shadow: 0 0 12px rgba($success-color, 0.3);
-                  padding-right: 1rem; // Espacio extra para el icono
+                  &.role-remove {
+                    background: linear-gradient(135deg, rgba($danger-color, 0.3), rgba($danger-color, 0.2));
+                    border: 1px solid rgba($danger-color, 0.5);
+                    color: $danger-color;
 
-                  &::before {
-                    content: '✓';
-                    position: absolute;
-                    top: -6px;
-                    right: -6px;
-                    width: 14px;
-                    height: 14px;
-                    background: $success-color;
-                    color: white;
-                    border-radius: 50%;
-                    display: flex;
-                    align-items: center;
-                    justify-content: center;
-                    font-size: 0.65rem;
-                    font-weight: bold;
-                    line-height: 1;
+                    .role-symbol {
+                      background: $danger-color;
+                    }
+                  }
+
+                  &.role-new {
+                    background: linear-gradient(135deg, rgba($success-color, 0.3), rgba($success-color, 0.2));
+                    border: 1px solid rgba($success-color, 0.5);
+                    color: $success-color;
+
+                    .role-symbol {
+                      background: $success-color;
+                    }
                   }
                 }
               }

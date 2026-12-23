@@ -1,3 +1,4 @@
+@use '../../../styles/glass' as glass;
 .legal-page {
   background: transparent;
 }
@@ -47,8 +48,7 @@
 
 /* Content */
 .legal-content {
-  background: var(--bg-elev);
-  border: 1px solid var(--border);
+  @include glass.surface;
   border-radius: var(--radius);
   padding: var(--panel-padding);
   margin-bottom: var(--sp-6);
@@ -97,12 +97,11 @@
   line-height: 1.6;
 }
 
-.section-list li::before {
-  content: '→';
+.section-list li .material-symbols-outlined {
+  top: .2em;
   position: absolute;
   left: 0;
   color: var(--accent);
-  font-weight: 700;
 }
 
 /* Footer CTA */

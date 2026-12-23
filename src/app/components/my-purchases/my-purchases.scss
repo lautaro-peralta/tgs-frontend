@@ -1,3 +1,5 @@
+@use '../../../styles/glass' as glass;
+
 /* =========================================
    Mis Compras - Diseño unificado glassmorphism
    ========================================= */
@@ -6,7 +8,6 @@ $radius-card: 18px;
 $radius-inner: 14px;
 $radius-input: 12px;
 $radius-btn: 12px;
-$glass-bg: rgba(20, 22, 28, 0.35);
 $glass-input-bg: rgba(24, 26, 32, 0.35);
 $glass-border: rgba(255, 255, 255, .12);
 $glass-border-strong: rgba(255, 255, 255, .16);
@@ -141,6 +142,9 @@ $shadow-input-focus: inset 0 1px 0 rgba(255, 255, 255, .08), 0 0 0 3px rgba(195,
 
 /* Filters */
 .filters-section {
+  @include glass.surface;
+  padding: var(--panel-padding);
+  border-radius: var(--radius);
   display: flex;
   gap: var(--sp-3, 12px);
   align-items: flex-end;
@@ -186,19 +190,6 @@ $shadow-input-focus: inset 0 1px 0 rgba(255, 255, 255, .08), 0 0 0 3px rgba(195,
     transition: all .2s ease;
     white-space: nowrap;
 
-    &.btn-primary {
-      border: 1px solid $glass-border;
-      background: linear-gradient(180deg, rgba(255, 255, 255, .10), rgba(0, 0, 0, .18)),
-        linear-gradient(180deg, var(--accent, #c3a462), var(--accent-700, #a68b4f));
-      color: #1a1308;
-      box-shadow: 0 6px 16px rgba(195, 164, 98, .22);
-
-      &:hover {
-        box-shadow: 0 10px 22px rgba(195, 164, 98, .30);
-        transform: translateY(-1px);
-      }
-    }
-
     &.ghost {
       background: rgba(255, 255, 255, .05);
       border: 1px solid $glass-border;
@@ -217,9 +208,8 @@ $shadow-input-focus: inset 0 1px 0 rgba(255, 255, 255, .08), 0 0 0 3px rgba(195,
 .no-results {
   text-align: center;
   padding: 4rem 2rem;
-  @include glass($glass-bg, $glass-border);
+  @include glass.surface;
   border-radius: $radius-card;
-  box-shadow: $shadow-card;
 
   .empty-icon,
   .no-results-icon {
@@ -248,27 +238,23 @@ $shadow-input-focus: inset 0 1px 0 rgba(255, 255, 255, .08), 0 0 0 3px rgba(195,
     padding: 10px 20px;
     border-radius: $radius-btn;
     border: 1px solid $glass-border;
-    background: linear-gradient(180deg, rgba(255, 255, 255, .10), rgba(0, 0, 0, .18)),
-      linear-gradient(180deg, var(--accent, #c3a462), var(--accent-700, #a68b4f));
-    color: #1a1308;
+    background: var(--accent);
+    color: var(--on-accent);
     font-weight: 600;
     cursor: pointer;
-    box-shadow: 0 6px 16px rgba(195, 164, 98, .22);
-    transition: all .2s ease;
+    transition: background-color .2s ease;
 
     &:hover {
-      box-shadow: 0 10px 22px rgba(195, 164, 98, .30);
-      transform: translateY(-1px);
+      background: var(--accent-hover);
     }
   }
 }
 
 /* Table */
 .table-container {
-  @include glass($glass-bg, $glass-border-strong, 14px);
+  @include glass.surface;
   border-radius: $radius-card;
   overflow: hidden;
-  box-shadow: $shadow-card;
   position: relative;
 
   &::before {

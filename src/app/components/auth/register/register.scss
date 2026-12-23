@@ -30,12 +30,6 @@
               0 4px 12px rgba(255, 59, 59, 0.15);
   animation: shake 0.5s ease-out;
   line-height: 1.5;
-
-  &::before {
-    content: '⚠️  ';
-    font-size: 1.1rem;
-    margin-right: 0.5rem;
-  }
 }
 
 @keyframes fadeIn {

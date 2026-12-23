@@ -19,8 +19,7 @@
        role="status"
        aria-live="polite">
     <div class="toast-icon">
-      <span *ngIf="successKey === 'notifications.roleRequestApproved'"><span class="material-symbols-outlined icon-sm">check</span></span>
-      <span *ngIf="successKey === 'notifications.roleRequestRejected'">ℹ</span>
+      <span class="material-symbols-outlined icon-md" aria-hidden="true">{{ successKey === 'notifications.roleRequestApproved' ? 'check' : 'info' }}</span>
     </div>
     <div class="toast-content">
       <strong class="toast-title">
@@ -28,7 +27,9 @@
       </strong>
       <p class="toast-message">{{ successKey | translate }}</p>
     </div>
-    <button class="toast-close" (click)="successKey = null" [attr.aria-label]="'common.closeNotification' | translate">×</button>
+    <button class="toast-close" (click)="successKey = null" [attr.aria-label]="'common.closeNotification' | translate">
+      <span class="material-symbols-outlined icon-sm" aria-hidden="true">close</span>
+    </button>
   </div>
 
   <div *ngIf="loading" class="requests-list skeleton-loading" aria-hidden="true">
@@ -36,7 +37,7 @@
   </div>
 
   <div *ngIf="error && !loading" class="error-message">
-    <span class="icon"><span class="material-symbols-outlined icon-sm">cancel</span></span>
+    <span class="icon"><span class="material-symbols-outlined icon-sm" aria-hidden="true">cancel</span></span>
     {{ error }}
     <button class="btn-link" (click)="loadRequests()">{{ 'roleRequests.adminInbox.errorRetry' | translate }}</button>
   </div>
@@ -66,13 +67,13 @@
     </div>
 
     <button class="btn btn-secondary btn-sm" (click)="loadRequests()">
-      <span class="icon">🔄</span>
+      <span class="material-symbols-outlined icon" aria-hidden="true">refresh</span>
       {{ 'roleRequests.adminInbox.refresh' | translate }}
     </button>
   </div>
 
   <div *ngIf="!loading && !error && filteredRequests.length === 0" class="empty-state">
-    <div class="empty-icon">🔭</div>
+    <div class="material-symbols-outlined empty-icon" aria-hidden="true">search</div>
     <h3>{{ 'roleRequests.adminInbox.empty.title' | translate }}</h3>
     <p>{{ 'roleRequests.adminInbox.empty.desc' | translate }}</p>
   </div>

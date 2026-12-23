@@ -130,7 +130,9 @@
         <h2 class="title">
           {{ isEdit() ? ('partner.edit' | translate) : ('partner.create' | translate) }}
         </h2>
-        <button type="button" class="btn-close" (click)="toggleNew()" [attr.aria-label]="'common.close' | translate">&times;</button>
+        <button type="button" class="btn-close" (click)="toggleNew()" [attr.aria-label]="'common.close' | translate">
+          <span class="material-symbols-outlined" aria-hidden="true">close</span>
+        </button>
       </div>
 
       <form [formGroup]="form" (ngSubmit)="save()" class="form-grid">
@@ -174,7 +176,10 @@
                       <div class="mono-hint">DNI: {{
                         getUserPerson(u)?.dni }} • {{ u.email }}</div>
                       <div class="hint-sm">
-                        <span class="tag tag--ok">{{ 'users.verifiedBadge' | translate }}</span>
+                        <span class="tag tag--ok">
+                          <span class="material-symbols-outlined icon-sm" aria-hidden="true">check</span>
+                          {{ 'users.verifiedBadge' | translate }}
+                        </span>
                         <span class="tag tag--info">{{ 'users.profileFull' | translate }}</span>
                       </div>
                     </div>
@@ -251,8 +256,9 @@
                     />
                   <button class="input-action-btn" type="button"
                     (click)="togglePasswordVisibility()"
-                    [title]="showPassword() ? 'Ocultar contraseña' : 'Mostrar contraseña'">
-                    {{ showPassword() ? '👁️' : '👁️‍🗨️' }}
+                    [title]="(showPassword() ? 'home.password.hide' : 'home.password.show') | translate"
+                    [attr.aria-label]="(showPassword() ? 'home.password.hide' : 'home.password.show') | translate">
+                    <span class="material-symbols-outlined icon-sm" aria-hidden="true">{{ showPassword() ? 'visibility_off' : 'visibility' }}</span>
                   </button>
                 </div>
                 <small class="hint" *ngIf="form.controls.password.invalid && form.controls.password.touched">

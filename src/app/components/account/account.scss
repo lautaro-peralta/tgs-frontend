@@ -1,3 +1,5 @@
+@use '../../../styles/glass' as glass;
+
 /* account.scss - Diseño profesional de carnet/credencial */
 
 $radius-card: 18px;
@@ -295,8 +297,8 @@ form.profile-form {
 .credential-card {
   width: min(100%, 850px);
   margin-inline: auto;
-  background: var(--bg-elev);
-  border: 1px solid var(--accent-900);
+  @include glass.surface;
+  border-color: $gold-border;
   border-radius: var(--radius);
   overflow: hidden;
   position: relative;
@@ -903,11 +905,8 @@ form.profile-form {
 .edit-modal {
   width: 90%;
   max-width: 550px;
-  @include glass(rgba(15, 17, 22, 0.95), rgba(195, 164, 98, 0.5), 24px, 130%);
+  @include glass.surface(strong);
   border-radius: 20px;
-  box-shadow:
-    0 30px 80px rgba(0, 0, 0, 0.9),
-    0 0 0 1px rgba(195, 164, 98, 0.3);
   animation: slideUp 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 
   @keyframes slideUp {
@@ -1047,13 +1046,10 @@ form.profile-form {
 .complete-profile-form {
   max-width: 700px;
   margin: 0 auto;
-  @include glass(rgba(15, 17, 22, 0.85), rgba(195, 164, 98, 0.4), 24px, 130%);
+  @include glass.surface;
+  border-color: $gold-border;
   border-radius: 18px;
   padding: 2rem;
-  box-shadow:
-    0 20px 60px rgba(0, 0, 0, 0.7),
-    0 0 0 1.5px rgba(195, 164, 98, 0.3),
-    inset 0 2px 0 rgba(255, 255, 255, 0.08);
 
   .form-grid {
     display: grid;

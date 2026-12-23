@@ -100,12 +100,6 @@
     animation: shake 0.5s ease-out;
     line-height: 1.5;
 
-    &::before {
-      content: '⚠️  ';
-      font-size: 1.1rem;
-      margin-right: 0.5rem;
-    }
-
     .btn-link {
       margin-left: auto;
       background: none;

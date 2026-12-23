@@ -1,3 +1,4 @@
+@use '../styles/glass' as glass;
 .auth-veil {
   position: fixed;
   inset: 0;
@@ -5,7 +6,9 @@
   display: grid;
   place-items: center;
   padding: var(--page-gutter);
-  background: rgb(8 11 15 / 60%);
+  background: rgb(8 11 15 / 40%);
+  -webkit-backdrop-filter: var(--glass-filter);
+  backdrop-filter: var(--glass-filter);
 }
 
 .veil-card {
@@ -14,11 +17,10 @@
   gap: var(--sp-3);
   max-width: 100%;
   padding: var(--sp-4) var(--sp-5);
-  border: 1px solid var(--border);
+  @include glass.surface;
   border-radius: var(--radius);
-  background: var(--bg-elev);
   color: var(--text);
-  box-shadow: var(--shadow);
+  animation: welcome-in .3s cubic-bezier(.25, .6, .3, 1) both;
   overflow-wrap: anywhere;
 }
 
@@ -38,6 +40,11 @@
 .veil-check {
   color: var(--accent);
   font-size: 24px;
+}
+
+@keyframes welcome-in {
+  from { opacity: 0; transform: translateY(8px) scale(.98); }
+  to { opacity: 1; transform: none; }
 }
 
 @keyframes veil-spin {

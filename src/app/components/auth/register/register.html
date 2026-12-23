@@ -1,13 +1,13 @@
 <section class="auth-card">
   <h2>{{ 'register.title' | translate }}</h2>
 
-  <!-- 🔄 Banner de espera de verificación -->
+  <!-- Banner de espera de verificación -->
   <div class="waiting-verification" *ngIf="waitingForVerification() && !loading()" role="status">
     <div class="spinner-small"></div>
     <div class="waiting-content">
       <strong>{{ 'register.waitingVerification' | translate }}</strong>
       <p *ngIf="!error()">{{ 'register.emailSentHint' | translate }}</p>
-      <p *ngIf="error()" class="error" role="alert">{{ error() }}</p>
+      <p *ngIf="error()" class="error" role="alert"><span class="material-symbols-outlined icon-sm" aria-hidden="true">warning</span> {{ error() }}</p>
 
       <!-- Botón de reenvío con temporizador -->
       <div class="resend-section">
@@ -16,17 +16,18 @@
           class="btn-resend"
           (click)="resendVerificationEmail()"
           [disabled]="!canResend() || resendingEmail()">
+          <span class="material-symbols-outlined icon-sm" aria-hidden="true">{{ resendingEmail() ? 'hourglass_empty' : 'mail' }}</span>
           <span *ngIf="resendingEmail()">{{ 'common.sendingEllipsis' | translate }}</span>
-          <span *ngIf="!resendingEmail() && !canResend()">📧 Reenviar email ({{ resendCooldown() }}s)</span>
+          <span *ngIf="!resendingEmail() && !canResend()">{{ 'home.verification.resend.buttonWithTimer' | translate:{ seconds: resendCooldown() } }}</span>
           <span *ngIf="!resendingEmail() && canResend()">{{ 'login.resendEmail' | translate }}</span>
         </button>
       </div>
     </div>
   </div>
 
-  <!-- <span class="material-symbols-outlined icon-sm">check_circle</span> Banner de éxito de registro -->
+  <!-- Banner de éxito de registro -->
   <div class="success-message" *ngIf="registrationSuccess() && needsEmailVerification()" role="alert">
-    <div class="success-icon"><span class="material-symbols-outlined icon-sm">check</span></div>
+    <div class="success-icon"><span class="material-symbols-outlined icon-sm" aria-hidden="true">check</span></div>
     <div class="success-content">
       <strong>{{ 'register.created' | translate }}</strong>
       <p>{{ 'register.verifyToContinue' | translate }}</p>
@@ -53,6 +54,6 @@
       </button>
     </div>
 
-    <div class="error" *ngIf="error() && !waitingForVerification()">{{ error() }}</div>
+    <div class="error" *ngIf="error() && !waitingForVerification()"><span class="material-symbols-outlined icon-sm" aria-hidden="true">warning</span> {{ error() }}</div>
   </form>
 </section>

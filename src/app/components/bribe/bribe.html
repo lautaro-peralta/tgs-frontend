@@ -176,7 +176,7 @@
 
               <!-- Si YA está pagado: Badge indicador -->
               <div *ngIf="b.paid && canPay()" class="paid-status" [attr.title]="'bribes.status.alreadyPaid' | translate">
-                <span class="paid-icon">🔒</span>
+                <span class="material-symbols-outlined paid-icon" aria-hidden="true">lock</span>
                 <span class="paid-text">{{ 'bribes.paid' | translate }}</span>
               </div>
 

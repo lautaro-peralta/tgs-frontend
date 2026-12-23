@@ -9,6 +9,7 @@ import { EmailVerificationSyncService } from '../../services/email-verification-
 import { AuthTransitionService } from '../../services/ui/auth-transition';
 import { AuthService } from '../../services/auth/auth';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { AuthExamples } from './auth-examples';
 import { ActivatedRoute } from '@angular/router';
 
 type IntroItem = { titleKey: string; detailKey: string };
@@ -16,7 +17,7 @@ type IntroItem = { titleKey: string; detailKey: string };
 @Component({
   standalone: true,
   selector: 'app-home',
-  imports: [CommonModule, ReactiveFormsModule, TranslateModule, RouterLink],
+  imports: [CommonModule, ReactiveFormsModule, TranslateModule, RouterLink, AuthExamples],
   templateUrl: './home.html',
   styleUrls: ['./home.scss'],
 })

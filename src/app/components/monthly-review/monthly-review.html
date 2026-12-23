@@ -18,11 +18,12 @@
     type="button"
     class="charts-toggle-mobile u-hidden"
     [class.collapsed]="chartsCollapsed()"
+    [attr.aria-expanded]="!chartsCollapsed()"
     (click)="toggleCharts()">
-    <span><span class="material-symbols-outlined icon-sm">bar_chart</span> {{ chartsCollapsed()
+    <span><span class="material-symbols-outlined icon-sm" aria-hidden="true">bar_chart</span> {{ chartsCollapsed()
       ? ('monthlyReview.charts.showCharts' | translate : {} : 'Mostrar Gráficos')
       : ('monthlyReview.charts.hideCharts' | translate : {} : 'Ocultar Gráficos') }}</span>
-    <span class="charts-toggle-icon">▼</span>
+    <span class="material-symbols-outlined charts-toggle-icon" aria-hidden="true">expand_more</span>
   </button>
 
   <!-- CONTENEDOR COLAPSABLE DE GRÁFICOS (FUERA DEL GRID) -->
@@ -71,7 +72,7 @@
             <div class="row-between row-between--top">
               <div>
                 <h4 class="chart-card__title">
-                  <span class="material-symbols-outlined icon-sm">bar_chart</span> {{ 'monthlyReview.charts.decisionsImpact' | translate : {} : 'Impacto de Decisiones en Ventas' }}
+                  <span class="material-symbols-outlined icon-sm" aria-hidden="true">bar_chart</span> {{ 'monthlyReview.charts.decisionsImpact' | translate : {} : 'Impacto de Decisiones en Ventas' }}
                 </h4>
                 <p class="hint-muted">
                   {{ 'monthlyReview.charts.decisionsImpactDesc' | translate : {} : 'Evolución de ventas y decisiones estratégicas a lo largo del tiempo' }}
@@ -92,13 +93,14 @@
             <div class="row-between row-between--top">
               <div>
                 <h4 class="chart-card__title">
-                  <span class="material-symbols-outlined icon-sm">bar_chart</span> {{ 'monthlyReview.charts.decisionsImpact' | translate : {} : 'Impacto de Decisiones en Ventas' }}
+                  <span class="material-symbols-outlined icon-sm" aria-hidden="true">bar_chart</span> {{ 'monthlyReview.charts.decisionsImpact' | translate : {} : 'Impacto de Decisiones en Ventas' }}
                 </h4>
                 <p class="hint-muted">
                   {{ 'monthlyReview.charts.decisionsImpactDesc' | translate : {} : 'Evolución de ventas y decisiones estratégicas a lo largo del tiempo' }}
                 </p>
               </div>
               <span class="chart-badge chart-badge--warn chart-badge--sm" *ngIf="usingMockDecisions()">
+                <span class="material-symbols-outlined icon-sm" aria-hidden="true">science</span>
                 {{ 'monthlyReview.sampleData' | translate }}
               </span>
             </div>
@@ -106,7 +108,7 @@
             </div>
             <div class="chart-note chart-note--tight chart-note--blue-strong" *ngIf="usingMockDecisions()">
               <p class="chart-note__text">
-                <span class="material-symbols-outlined icon-sm">lightbulb</span> <strong>{{ 'monthlyReview.charts.noteLabel' | translate : {} : 'Nota:' }}</strong>
+                <span class="material-symbols-outlined icon-sm" aria-hidden="true">lightbulb</span> <strong>{{ 'monthlyReview.charts.noteLabel' | translate : {} : 'Nota:' }}</strong>
                 {{ 'monthlyReview.charts.decisionsImpactNote' | translate : {} : 'Este gráfico muestra datos de ejemplo.' }}
               </p>
             </div>
@@ -118,7 +120,7 @@
             <div class="row-between row-between--top">
               <div>
                 <h4 class="chart-card__title">
-                  <span class="material-symbols-outlined icon-sm">magic_button</span> {{ 'monthlyReview.charts.salesPrediction' | translate : {} : 'Predicción de Ventas Futuras' }}
+                  <span class="material-symbols-outlined icon-sm" aria-hidden="true">query_stats</span> {{ 'monthlyReview.charts.salesPrediction' | translate : {} : 'Predicción de Ventas Futuras' }}
                 </h4>
                 <p class="hint-muted">
                   {{ 'monthlyReview.charts.salesPredictionDesc' | translate : {} : 'Proyección de ventas para los próximos 6 meses usando regresión lineal' }}
@@ -139,13 +141,14 @@
             <div class="row-between row-between--top">
               <div>
                 <h4 class="chart-card__title">
-                  <span class="material-symbols-outlined icon-sm">magic_button</span> {{ 'monthlyReview.charts.salesPrediction' | translate : {} : 'Predicción de Ventas Futuras' }}
+                  <span class="material-symbols-outlined icon-sm" aria-hidden="true">query_stats</span> {{ 'monthlyReview.charts.salesPrediction' | translate : {} : 'Predicción de Ventas Futuras' }}
                 </h4>
                 <p class="hint-muted">
                   {{ 'monthlyReview.charts.salesPredictionDesc' | translate : {} : 'Proyección de ventas para los próximos 6 meses usando regresión lineal' }}
                 </p>
               </div>
               <span class="chart-badge chart-badge--purple chart-badge--sm" *ngIf="usingMockPrediction()">
+                <span class="material-symbols-outlined icon-sm" aria-hidden="true">science</span>
                 {{ 'monthlyReview.sampleDataAlt' | translate }}
               </span>
             </div>
@@ -153,7 +156,7 @@
             </div>
             <div class="chart-note chart-note--tight chart-note--sky-strong" *ngIf="usingMockPrediction()">
               <p class="chart-note__text">
-                <span class="material-symbols-outlined icon-sm">lightbulb</span> <strong>{{ 'monthlyReview.charts.noteLabel' | translate : {} : 'Nota:' }}</strong>
+                <span class="material-symbols-outlined icon-sm" aria-hidden="true">lightbulb</span> <strong>{{ 'monthlyReview.charts.noteLabel' | translate : {} : 'Nota:' }}</strong>
                 {{ 'monthlyReview.charts.salesPredictionNote' | translate : {} : 'Este gráfico muestra una proyección basada en regresión lineal.' }}
               </p>
             </div>
@@ -165,7 +168,7 @@
             <div class="chart-panel chart-panel--spaced"
              >
               <h4 class="chart-heading">
-                <span class="material-symbols-outlined icon-sm">push_pin</span> {{ 'monthlyReview.charts.statusDistribution' | translate : {} : 'Distribución por Estado' }}
+                <span class="material-symbols-outlined icon-sm" aria-hidden="true">push_pin</span> {{ 'monthlyReview.charts.statusDistribution' | translate : {} : 'Distribución por Estado' }}
               </h4>
               <div class="chart-box chart-box--sm" echarts *ngIf="statusChartOptions()" [options]="statusChartOptions()!" [theme]="'dark'"
                   ></div>
@@ -175,7 +178,7 @@
             <div class="chart-panel"
               *ngIf="productSalesChartOptions()">
               <h4 class="chart-heading">
-                <span class="material-symbols-outlined icon-sm">emoji_events</span> {{ 'monthlyReview.charts.topProducts' | translate : {} : 'Top Productos por Ventas' }}
+                <span class="material-symbols-outlined icon-sm" aria-hidden="true">emoji_events</span> {{ 'monthlyReview.charts.topProducts' | translate : {} : 'Top Productos por Ventas' }}
               </h4>
               <div class="chart-box chart-box--md" echarts [options]="productSalesChartOptions()!" [theme]="'dark'"
                   ></div>
@@ -227,11 +230,11 @@
 
             <div class="actions-row">
               <button class="btn btn-primary u-grow" type="button" (click)="applyFilters()">
-                <span class="material-symbols-outlined icon-sm">search</span> {{ 'common.search' | translate }}
+                <span class="material-symbols-outlined icon-sm" aria-hidden="true">search</span> {{ 'common.search' | translate }}
               </button>
-              <button class="btn ghost" type="button" (click)="clearFilters()"
+              <button class="btn ghost" type="button" (click)="clearFilters()" [attr.aria-label]="'common.clear' | translate"
                 *ngIf="fMonthApplied() || fStatusApplied()">
-                <span class="material-symbols-outlined icon-sm">delete</span>
+                <span class="material-symbols-outlined icon-sm" aria-hidden="true">delete</span>
               </button>
             </div>
           </div>
@@ -245,7 +248,7 @@
         <section>
           <h3 class="section-heading"
            >
-            <span class="material-symbols-outlined icon-sm">content_paste</span> {{ 'monthlyReview.list' | translate : {} : 'Listado de Revisiones' }}
+            <span class="material-symbols-outlined icon-sm" aria-hidden="true">content_paste</span> {{ 'monthlyReview.list' | translate : {} : 'Listado de Revisiones' }}
           </h3>
 
           <div class="table-wrap">
@@ -288,12 +291,12 @@
                   <td class="right" [attr.data-label]="('monthlyReview.table.totalCount' | translate : {} : 'Ventas')">{{ it.totalSalesCount || 0 }}</td>
                   <td class="right" [attr.data-label]="('common.actions' | translate : {} : 'Acciones')">
                     <button class="btn ghost btn--icon" type="button" (click)="edit(it)"
-                      [attr.title]="'common.edit' | translate : {} : 'Editar'">
-                      <span class="material-symbols-outlined icon-sm">edit</span>
+                      [attr.aria-label]="'common.edit' | translate : {} : 'Editar'" [attr.title]="'common.edit' | translate : {} : 'Editar'">
+                      <span class="material-symbols-outlined icon-sm" aria-hidden="true">edit</span>
                     </button>
                     <button class="btn danger btn--icon" type="button" (click)="delete(it)"
-                      [attr.title]="'common.delete' | translate : {} : 'Eliminar'">
-                      <span class="material-symbols-outlined icon-sm">delete</span>
+                      [attr.aria-label]="'common.delete' | translate : {} : 'Eliminar'" [attr.title]="'common.delete' | translate : {} : 'Eliminar'">
+                      <span class="material-symbols-outlined icon-sm" aria-hidden="true">delete</span>
                     </button>
                   </td>
                  </tr>
@@ -328,10 +331,12 @@
       <h2 class="title">
         {{ isEdit()
         ? ('monthlyReview.form.titleEdit' | translate : { id: form.value.id } : ('Editar #' + form.value.id))
-        : ('monthlyReview.form.titleCreate' | translate : {} : 'Crear Revisi�n Mensual') }}
+        : ('monthlyReview.form.titleCreate' | translate : {} : 'Crear Revisión Mensual') }}
       </h2>
       <button type="button" class="btn-close" (click)="cancel()"
-        [attr.aria-label]="'common.close' | translate : {} : 'Cerrar'">&times;</button>
+        [attr.aria-label]="'common.close' | translate : {} : 'Cerrar'">
+        <span class="material-symbols-outlined icon-md" aria-hidden="true">close</span>
+      </button>
     </div>
 
     <div class="error" *ngIf="error()">{{ error() }}</div>
@@ -339,7 +344,7 @@
     <form [formGroup]="form" class="form-grid" (ngSubmit)="save()">
       <!-- DNI del Socio Revisor -->
       <label class="label col-2">
-        <span><span class="material-symbols-outlined icon-sm">person</span> {{ 'monthlyReview.form.fields.partnerDni' | translate : {} : 'Socio Revisor' }} *</span>
+        <span><span class="material-symbols-outlined icon-sm" aria-hidden="true">person</span> {{ 'monthlyReview.form.fields.partnerDni' | translate : {} : 'Socio Revisor' }} *</span>
         <select class="input" formControlName="partnerDni">
           <option value="" disabled>{{ 'monthlyReview.form.hints.selectPartner' | translate : {} : '— Seleccioná un socio —' }}</option>
           <option *ngFor="let p of partners()" [value]="p.dni">
@@ -347,10 +352,10 @@
           </option>
         </select>
         <small class="muted" *ngIf="!partners().length && !loading()">
-          <span class="material-symbols-outlined icon-sm">warning</span> {{ 'monthlyReview.form.hints.noPartnersAvailable' | translate : {} : 'No hay socios disponibles. Creá uno primero.' }}
+          <span class="material-symbols-outlined icon-sm" aria-hidden="true">warning</span> {{ 'monthlyReview.form.hints.noPartnersAvailable' | translate : {} : 'No hay socios disponibles. Creá uno primero.' }}
         </small>
         <small class="error" *ngIf="form.controls.partnerDni.invalid && form.controls.partnerDni.touched">
-          <span class="material-symbols-outlined icon-sm">cancel</span> {{ 'monthlyReview.form.errors.partnerDni' | translate : {} : 'Socio requerido' }}
+          <span class="material-symbols-outlined icon-sm" aria-hidden="true">cancel</span> {{ 'monthlyReview.form.errors.partnerDni' | translate : {} : 'Socio requerido' }}
         </small>
       </label>
 
@@ -358,26 +363,26 @@
       <div class="form-full-split">
         <!-- Fecha de Revisión (extrae automáticamente año y mes) -->
         <label class="label">
-          <span><span class="material-symbols-outlined icon-sm">calendar_month</span> {{ 'monthlyReview.form.fields.reviewDate' | translate : {} : 'Fecha de Revisión' }} *</span>
+          <span><span class="material-symbols-outlined icon-sm" aria-hidden="true">calendar_month</span> {{ 'monthlyReview.form.fields.reviewDate' | translate : {} : 'Fecha de Revisión' }} *</span>
           <input class="input" type="date" formControlName="reviewDate"
             [attr.aria-label]="'monthlyReview.form.fields.reviewDate' | translate : {} : 'Fecha de Revisión'" />
           <small class="muted">
-            <span class="material-symbols-outlined icon-sm">lightbulb</span> {{ 'monthlyReview.form.hints.dateExtraction' | translate : {} : 'El año y mes se extraerán automáticamente de esta fecha' }}
+            <span class="material-symbols-outlined icon-sm" aria-hidden="true">lightbulb</span> {{ 'monthlyReview.form.hints.dateExtraction' | translate : {} : 'El año y mes se extraerán automáticamente de esta fecha' }}
           </small>
           <small class="error" *ngIf="form.controls.reviewDate.invalid && form.controls.reviewDate.touched">
-            <span class="material-symbols-outlined icon-sm">cancel</span> {{ 'monthlyReview.form.errors.dateRequired' | translate : {} : 'Fecha requerida' }}
+            <span class="material-symbols-outlined icon-sm" aria-hidden="true">cancel</span> {{ 'monthlyReview.form.errors.dateRequired' | translate : {} : 'Fecha requerida' }}
           </small>
         </label>
 
         <!-- Estado -->
         <label class="label">
-          <span>🏷️ {{ 'monthlyReview.form.fields.status' | translate : {} : 'Estado' }}</span>
+          <span><span class="material-symbols-outlined icon-sm" aria-hidden="true">label</span> {{ 'monthlyReview.form.fields.status' | translate : {} : 'Estado' }}</span>
           <select class="input" formControlName="status">
-            <option value="PENDING"><span class="material-symbols-outlined icon-sm">hourglass_empty</span> {{ 'status.PENDING' | translate : {} : 'Pendiente' }}</option>
-            <option value="IN_REVIEW"><span class="material-symbols-outlined icon-sm">search</span> {{ 'status.IN_REVIEW' | translate : {} : 'En Revisión' }}</option>
-            <option value="COMPLETED"><span class="material-symbols-outlined icon-sm">check_circle</span> {{ 'status.COMPLETED' | translate : {} : 'Completado' }}</option>
-            <option value="APPROVED"><span class="material-symbols-outlined icon-sm">thumb_up</span> {{ 'status.APPROVED' | translate : {} : 'Aprobado' }}</option>
-            <option value="REJECTED"><span class="material-symbols-outlined icon-sm">cancel</span> {{ 'status.REJECTED' | translate : {} : 'Rechazado' }}</option>
+            <option value="PENDING">{{ 'status.PENDING' | translate : {} : 'Pendiente' }}</option>
+            <option value="IN_REVIEW">{{ 'status.IN_REVIEW' | translate : {} : 'En Revisión' }}</option>
+            <option value="COMPLETED">{{ 'status.COMPLETED' | translate : {} : 'Completado' }}</option>
+            <option value="APPROVED">{{ 'status.APPROVED' | translate : {} : 'Aprobado' }}</option>
+            <option value="REJECTED">{{ 'status.REJECTED' | translate : {} : 'Rechazado' }}</option>
           </select>
           <small class="muted u-invisible">{{ 'monthlyReview.placeholder' | translate }}</small>
         </label>
@@ -385,16 +390,16 @@
 
       <!-- Observaciones -->
       <label class="label col-2">
-        <span>📝 {{ 'monthlyReview.form.fields.observations' | translate : {} : 'Observaciones' }}</span>
+        <span><span class="material-symbols-outlined icon-sm" aria-hidden="true">edit_note</span> {{ 'monthlyReview.form.fields.observations' | translate : {} : 'Observaciones' }}</span>
         <textarea class="input" rows="3" formControlName="observations"
-          [placeholder]="'monthlyReview.form.placeholders.observations' | translate : {} : '💭 Observaciones sobre las ventas del período...'"></textarea>
+          [placeholder]="'monthlyReview.form.placeholders.observations' | translate : {} : 'Observaciones sobre las ventas del período...'"></textarea>
       </label>
 
       <!-- Recomendaciones -->
       <label class="label col-2">
-        <span><span class="material-symbols-outlined icon-sm">lightbulb</span> {{ 'monthlyReview.form.fields.recommendations' | translate : {} : 'Recomendaciones' }}</span>
+        <span><span class="material-symbols-outlined icon-sm" aria-hidden="true">lightbulb</span> {{ 'monthlyReview.form.fields.recommendations' | translate : {} : 'Recomendaciones' }}</span>
         <textarea class="input" rows="3" formControlName="recommendations"
-          [placeholder]="'monthlyReview.form.placeholders.recommendations' | translate : {} : '💡 Recomendaciones o acciones a tomar...'"></textarea>
+          [placeholder]="'monthlyReview.form.placeholders.recommendations' | translate : {} : 'Recomendaciones o acciones a tomar...'"></textarea>
       </label>
 
       <!-- Botones de acci�n -->

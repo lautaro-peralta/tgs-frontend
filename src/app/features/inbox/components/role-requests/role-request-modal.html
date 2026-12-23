@@ -25,7 +25,9 @@
           </p>
         </div>
       </div>
-      <button class="close-btn" type="button" (click)="onClose()" [disabled]="isSubmitting">×</button>
+      <button class="close-btn" type="button" (click)="onClose()" [disabled]="isSubmitting" [attr.aria-label]="'roleRequests.reviewModal.closeAria' | translate">
+        <span class="material-symbols-outlined icon-md" aria-hidden="true">close</span>
+      </button>
     </div>
 
     <!-- ========== PASO 1: Selección de Rol ========== -->
@@ -33,7 +35,7 @@
 
       <!-- Error message con diseño mejorado -->
       <div *ngIf="error" class="alert alert-error">
-        <span class="alert-icon"><span class="material-symbols-outlined icon-sm">warning</span></span>
+        <span class="alert-icon"><span class="material-symbols-outlined icon-sm" aria-hidden="true">warning</span></span>
         <div class="alert-content">
           <strong>{{ 'roleRequests.modal.error' | translate }}</strong>
           <p>{{ error }}</p>
@@ -45,7 +47,7 @@
       <!-- Roles Grid - Diseño de tarjetas mejorado -->
       <div class="form-section">
         <label class="section-label">
-          <span class="icon"><span class="material-symbols-outlined icon-sm">target</span></span>
+          <span class="icon"><span class="material-symbols-outlined icon-sm" aria-hidden="true">target</span></span>
           {{ 'roleRequests.modal.requestedRole' | translate }}
           <span class="required">*</span>
         </label>
@@ -66,13 +68,13 @@
               class="sr-only"
             />
             <div class="role-card-content">
-              <div class="role-icon">{{ role.icon }}</div>
+              <div class="material-symbols-outlined role-icon" aria-hidden="true">{{ role.icon }}</div>
               <div class="role-info">
                 <h3 class="role-title">{{ role.label }}</h3>
                 <p class="role-description">{{ role.description }}</p>
               </div>
               <div class="role-check">
-                <span class="checkmark"><span class="material-symbols-outlined icon-sm">check</span></span>
+                <span class="checkmark"><span class="material-symbols-outlined icon-sm" aria-hidden="true">check</span></span>
               </div>
             </div>
           </label>
@@ -80,7 +82,7 @@
 
         <!-- Empty state cuando no hay roles disponibles -->
         <div *ngIf="availableRoles.length === 0" class="empty-state-small">
-          <span class="icon">ℹ️</span>
+          <span class="material-symbols-outlined icon" aria-hidden="true">info</span>
           <p>
             {{ isRoleChange
               ? ('roleRequests.modal.selectRoleFirst' | translate)
@@ -94,7 +96,7 @@
       <!-- <span class="material-symbols-outlined icon-sm">check_circle</span> NO mostrar para AUTHORITY ya que remueve TODOS los roles automáticamente -->
       <div *ngIf="isRoleChange && removableRoles.length > 0 && requestedRole !== 'AUTHORITY'" class="form-section">
         <label class="section-label">
-          <span class="icon">🔻</span>
+          <span class="material-symbols-outlined icon" aria-hidden="true">remove_circle</span>
           {{ 'roleRequests.modal.roleToRemoveRequired' | translate }}
           <span class="required">*</span>
         </label>
@@ -114,12 +116,12 @@
               class="sr-only"
             />
             <div class="role-card-content">
-              <div class="role-icon-small">{{ getRoleInfo(role)?.icon }}</div>
+              <div class="material-symbols-outlined role-icon-small" aria-hidden="true">{{ getRoleInfo(role)?.icon }}</div>
               <div class="role-info">
                 <h4 class="role-title-small">{{ getRoleInfo(role)?.label || role }}</h4>
               </div>
               <div class="role-check">
-                <span class="checkmark"><span class="material-symbols-outlined icon-sm">check</span></span>
+                <span class="checkmark"><span class="material-symbols-outlined icon-sm" aria-hidden="true">check</span></span>
               </div>
             </div>
           </label>
@@ -147,7 +149,7 @@
       <!-- Justificación -->
       <div class="form-section">
         <label class="section-label">
-          <span class="icon">💭</span>
+          <span class="material-symbols-outlined icon" aria-hidden="true">comment</span>
           {{ 'roleRequests.modal.justification' | translate }}
           <span class="optional">{{ 'roleRequests.modal.justificationOptional' | translate }}</span>
         </label>
@@ -171,7 +173,7 @@
               {{ 'roleRequests.modal.minCharacters' | translate }}
             </span>
             <span *ngIf="justification.length>= 20" class="validation-hint success">
-              {{ 'roleRequests.modal.valid' | translate }}
+              <span class="material-symbols-outlined icon-sm" aria-hidden="true">check</span> {{ 'roleRequests.modal.valid' | translate }}
             </span>
           </div>
         </div>
@@ -196,7 +198,7 @@
           class="btn btn-cancel"
           (click)="onClose()"
           [disabled]="isSubmitting">
-          <span class="btn-icon">✕</span>
+          <span class="material-symbols-outlined btn-icon" aria-hidden="true">close</span>
           {{ 'roleRequests.modal.actions.cancel' | translate }}
         </button>
 
@@ -205,9 +207,7 @@
           class="btn btn-submit"
           [disabled]="isSubmitting || !requestedRole || (isRoleChange && !roleToRemove) ||
                       (justification.length >  0 && justification.length < 20)">
-          <span class="btn-icon" *ngIf="!isSubmitting">
-            {{ requiresAdditionalData ? '→' : '✓' }}
-          </span>
+          <span class="btn-icon material-symbols-outlined" aria-hidden="true" *ngIf="!isSubmitting">{{ requiresAdditionalData ? 'arrow_forward' : 'check' }}</span>
           <span class="spinner-small" *ngIf="isSubmitting"></span>
           {{ requiresAdditionalData
             ? ('roleRequests.modal.continue' | translate)
@@ -224,7 +224,7 @@
 
       <!-- Error message -->
       <div *ngIf="error" class="alert alert-error">
-        <span class="alert-icon"><span class="material-symbols-outlined icon-sm">warning</span></span>
+        <span class="alert-icon"><span class="material-symbols-outlined icon-sm" aria-hidden="true">warning</span></span>
         <div class="alert-content">
           <strong>{{ 'roleRequests.modal.error' | translate }}</strong>
           <p>{{ error }}</p>
@@ -237,7 +237,7 @@
       <ng-container *ngIf="requestedRole === 'DISTRIBUTOR'">
         <div class="form-section">
           <label class="section-label">
-            <span class="icon"><span class="material-symbols-outlined icon-sm">location_on</span></span>
+            <span class="icon"><span class="material-symbols-outlined icon-sm" aria-hidden="true">location_on</span></span>
             {{ 'roleRequests.modal.distributor.zone' | translate }}
             <span class="required">*</span>
           </label>
@@ -259,7 +259,7 @@
 
         <div class="form-section">
           <label class="section-label">
-            <span class="icon">🏠</span>
+            <span class="material-symbols-outlined icon" aria-hidden="true">home</span>
             {{ 'roleRequests.modal.distributor.address' | translate }}
             <span class="required">*</span>
           </label>
@@ -284,7 +284,7 @@
       <ng-container *ngIf="requestedRole === 'AUTHORITY'">
         <div class="form-section">
           <label class="section-label">
-            <span class="icon"><span class="material-symbols-outlined icon-sm">star</span></span>
+            <span class="icon"><span class="material-symbols-outlined icon-sm" aria-hidden="true">star</span></span>
             {{ 'roleRequests.modal.authority.rank' | translate }}
             <span class="required">*</span>
           </label>
@@ -306,7 +306,7 @@
 
         <div class="form-section">
           <label class="section-label">
-            <span class="icon"><span class="material-symbols-outlined icon-sm">location_on</span></span>
+            <span class="icon"><span class="material-symbols-outlined icon-sm" aria-hidden="true">location_on</span></span>
             {{ 'roleRequests.modal.authority.zone' | translate }}
             <span class="required">*</span>
           </label>
@@ -334,7 +334,7 @@
           class="btn btn-secondary"
           (click)="backToStep1()"
           [disabled]="isSubmitting">
-          <span class="btn-icon">←</span>
+          <span class="material-symbols-outlined btn-icon" aria-hidden="true">arrow_back</span>
           {{ 'roleRequests.modal.actions.back' | translate }}
         </button>
 
@@ -342,7 +342,7 @@
           type="submit"
           class="btn btn-submit"
           [disabled]="isSubmitting || !additionalDataValid">
-          <span class="btn-icon" *ngIf="!isSubmitting"><span class="material-symbols-outlined icon-sm">check</span></span>
+          <span class="btn-icon" *ngIf="!isSubmitting"><span class="material-symbols-outlined icon-sm" aria-hidden="true">check</span></span>
           <span class="spinner-small" *ngIf="isSubmitting"></span>
           {{ isSubmitting
             ? ('roleRequests.modal.actions.sending' | translate)

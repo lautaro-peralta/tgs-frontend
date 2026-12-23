@@ -6,6 +6,14 @@ export enum NotificationType {
   SYSTEM = 'SYSTEM',
 }
 
+export const NOTIFICATION_ICONS: Readonly<Record<NotificationType, string>> = {
+  [NotificationType.USER_VERIFICATION_APPROVED]: 'check_circle',
+  [NotificationType.USER_VERIFICATION_REJECTED]: 'cancel',
+  [NotificationType.ROLE_REQUEST_APPROVED]: 'verified',
+  [NotificationType.ROLE_REQUEST_REJECTED]: 'warning',
+  [NotificationType.SYSTEM]: 'info',
+};
+
 export enum NotificationStatus {
   UNREAD = 'UNREAD',
   READ = 'READ',

@@ -15,13 +15,13 @@ import {
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterModule, NavigationEnd } from '@angular/router';
-import { trigger, state, style, transition, animate } from '@angular/animations';
 import { filter } from 'rxjs/operators';
 import { AuthService } from '../../services/auth/auth';
 import { Role } from '../../models/user/user.model';
 import { I18nService } from '../../services/i18n/i18n.js';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { AuthTransitionService } from '../../services/ui/auth-transition';
+import { NOTIFICATION_ICONS } from '../../features/inbox/models/notification.model';
 import { NotificationService } from '../../features/inbox/services/notification.service';
 import { LoggerService } from '../../services/logger/logger';
 import { ToastService, ToastType } from '../../shared/services/toast.service';
@@ -38,33 +38,6 @@ type DropdownId = 'lang' | 'mgmt' | 'user';
   templateUrl: './navbar.html',
   styleUrls: ['./navbar.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  animations: [
-    trigger('slideIn', [
-      transition(':enter', [
-        style({
-          opacity: 0,
-          transform: 'translateX(-150px) scale(0.75)',
-          maxWidth: '0px',
-          overflow: 'hidden',
-        }),
-        animate('1200ms 100ms cubic-bezier(0.68, -0.55, 0.265, 1.55)', style({
-          opacity: 1,
-          transform: 'translateX(0) scale(1)',
-          maxWidth: '250px',
-        }))
-      ]),
-      transition(':leave', [
-        style({
-          overflow: 'hidden',
-        }),
-        animate('600ms cubic-bezier(0.6, 0.04, 0.98, 0.335)', style({
-          opacity: 0,
-          transform: 'translateX(-150px) scale(0.75)',
-          maxWidth: '0px',
-        }))
-      ])
-    ])
-  ]
 })
 export class NavbarComponent implements AfterViewInit, OnDestroy {
   private auth = inject(AuthService);
@@ -378,15 +351,6 @@ export class NavbarComponent implements AfterViewInit, OnDestroy {
     }
   }
 
-  // Ícono por defecto según el tipo de notificación del backend
-  private static readonly NOTIFICATION_ICONS: Record<string, string> = {
-    'USER_VERIFICATION_APPROVED': '✅',
-    'USER_VERIFICATION_REJECTED': '❌',
-    'ROLE_REQUEST_APPROVED': '🎉',
-    'ROLE_REQUEST_REJECTED': '⚠️',
-    'SYSTEM': 'ℹ️',
-  };
-
   // Severidad (para role/aria-live del toast) según el tipo de notificación del backend
   private static readonly NOTIFICATION_SEVERITY: Record<string, ToastType> = {
     'USER_VERIFICATION_APPROVED': 'success',
@@ -412,7 +376,7 @@ export class NavbarComponent implements AfterViewInit, OnDestroy {
         this.toastService.show({
           title: latestNotification.title,
           message: latestNotification.message,
-          icon: NavbarComponent.NOTIFICATION_ICONS[latestNotification.type] || 'ℹ️',
+          icon: NOTIFICATION_ICONS[latestNotification.type] ?? 'info',
           type: NavbarComponent.NOTIFICATION_SEVERITY[latestNotification.type] || 'info',
         });
       }

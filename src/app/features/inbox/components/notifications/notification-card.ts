@@ -1,6 +1,6 @@
 import { Component, Input, Output, EventEmitter, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Notification, NotificationType, NotificationStatus } from '../../models/notification.model';
+import { Notification, NotificationType, NotificationStatus, NOTIFICATION_ICONS } from '../../models/notification.model';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
 @Component({
@@ -29,14 +29,7 @@ export class NotificationCardComponent {
   }
 
   getTypeIcon(type: NotificationType): string {
-    const icons: Record<NotificationType, string> = {
-      [NotificationType.USER_VERIFICATION_APPROVED]: '✅',
-      [NotificationType.USER_VERIFICATION_REJECTED]: '❌',
-      [NotificationType.ROLE_REQUEST_APPROVED]: '🎉',
-      [NotificationType.ROLE_REQUEST_REJECTED]: '⚠️',
-      [NotificationType.SYSTEM]: 'ℹ️',
-    };
-    return icons[type];
+    return NOTIFICATION_ICONS[type] ?? 'info';
   }
 
   getTypeColor(type: NotificationType): string {

@@ -1,3 +1,5 @@
+@use '../../../../styles/glass' as glass;
+
 /* ====== Variables ====== */
 $primary-color: #c3a462;
 $success-color: #10b981;
@@ -126,11 +128,19 @@ $spacing-xl: 32px;
   display: flex;
   gap: $spacing-sm;
   margin-bottom: $spacing-xl;
-  padding-bottom: $spacing-md;
-  border-bottom: 1px solid $border-glass;
+  @include glass.surface;
+  padding: $spacing-xs;
+  border-radius: $border-radius;
 
   button {
-    padding: $spacing-md $spacing-lg;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: $spacing-sm;
+    min-width: 0;
+    border-radius: 8px;
+    overflow-wrap: anywhere;
+    padding: $spacing-md min(2vw, $spacing-lg);
     background: transparent;
     border: none;
     border-bottom: 2px solid transparent;
@@ -141,7 +151,7 @@ $spacing-xl: 32px;
     transition: all 0.2s ease;
     font-family: var(--font-mono);
     position: relative;
-    white-space: nowrap;
+    white-space: normal;
 
     &::after {
       content: '';
@@ -177,11 +187,6 @@ $spacing-xl: 32px;
         background: transparent;
         color: $text-muted;
       }
-
-      .locked-icon {
-        margin-left: $spacing-xs;
-        font-size: 0.85rem;
-      }
     }
   }
 
@@ -191,7 +196,10 @@ $spacing-xl: 32px;
       font-size: 0.875rem;
       flex: 1;
       text-align: center;
-      min-width: fit-content;
+      gap: $spacing-xs;
+      flex-direction: column;
+      justify-content: flex-start;
+      text-wrap: balance;
     }
   }
 }
@@ -221,10 +229,8 @@ $spacing-xl: 32px;
   .section-header {
     margin-bottom: $spacing-xl;
     padding: $spacing-lg;
-    background: linear-gradient(180deg, $bg-glass, rgba(255, 255, 255, 0.02));
-    border: 1px solid $border-glass;
+    @include glass.surface;
     border-radius: $border-radius;
-    backdrop-filter: blur(12px);
 
     h2 {
       margin: 0 0 $spacing-sm;
@@ -290,10 +296,13 @@ $spacing-xl: 32px;
 
       ul {
         margin: $spacing-sm 0 0;
-        padding-left: $spacing-lg;
+        padding: 0;
+        list-style: none;
         color: #fde047;
 
         li {
+          display: flex;
+          gap: $spacing-xs;
           margin-bottom: $spacing-xs;
           line-height: 1.4;
         }
@@ -306,10 +315,8 @@ $spacing-xl: 32px;
 .placeholder {
   text-align: center;
   padding: $spacing-xl * 3;
-  background: linear-gradient(180deg, $bg-glass, rgba(255, 255, 255, 0.02));
-  border: 1px solid $border-glass;
+  @include glass.surface;
   border-radius: $border-radius;
-  backdrop-filter: blur(12px);
 
   h2 {
     margin: 0 0 $spacing-md;
@@ -336,10 +343,8 @@ $spacing-xl: 32px;
 .not-authenticated {
   text-align: center;
   padding: $spacing-xl * 3;
-  background: linear-gradient(180deg, $bg-glass, rgba(255, 255, 255, 0.02));
-  border: 1px solid $border-glass;
+  @include glass.surface;
   border-radius: $border-radius;
-  backdrop-filter: blur(12px);
 
   .icon {
     font-size: 4rem;
@@ -442,28 +447,16 @@ $spacing-xl: 32px;
       border-radius: 6px 6px 0 0;
       text-align: center;
       min-height: 48px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
       font-weight: 600;
 
       &::after {
         bottom: -$spacing-sm;
       }
 
-      .locked-icon {
-        font-size: 0.75rem;
-        margin-left: 3px;
-      }
-
       /* Estado deshabilitado más visible en mobile */
       &:disabled {
         opacity: 0.5;
         background: rgba(255, 255, 255, 0.03);
-
-        .locked-icon {
-          opacity: 0.8;
-        }
       }
     }
   }
@@ -481,7 +474,6 @@ $spacing-xl: 32px;
 
     .suggestions {
       ul {
-        padding-left: $spacing-md;
         font-size: 0.85rem;
       }
     }
@@ -581,11 +573,12 @@ $spacing-xl: 32px;
   }
 
   .inbox-tabs {
-    gap: 5px;
+    gap: $spacing-xs;
 
     button {
-      padding: 10px 4px;
-      font-size: 0.7rem;
+      padding: 10px 2px;
+      font-family: var(--font-body);
+      font-size: 0.75rem;
       line-height: 1.25;
       border-radius: 4px 4px 0 0;
       min-height: 44px;
@@ -593,11 +586,6 @@ $spacing-xl: 32px;
 
       &::after {
         height: 2px;
-      }
-
-      .locked-icon {
-        font-size: 0.65rem;
-        margin-left: 2px;
       }
     }
   }
@@ -652,6 +640,9 @@ $spacing-xl: 32px;
 
 /* ====== Verification Badge ====== */
 .verification-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: $spacing-xs;
   padding: $spacing-xs $spacing-sm;
   background: linear-gradient(180deg, rgba(239, 68, 68, 0.3), rgba(239, 68, 68, 0.2));
   border: 1px solid rgba(239, 68, 68, 0.4);
@@ -662,29 +653,14 @@ $spacing-xl: 32px;
   text-transform: uppercase;
   letter-spacing: 0.5px;
 
+  .material-symbols-outlined {
+    font-size: 1.25em;
+  }
+
   &.verified {
     background: linear-gradient(180deg, rgba(16, 185, 129, 0.3), rgba(16, 185, 129, 0.2));
     border-color: rgba(16, 185, 129, 0.4);
     color: #6ee7b7;
-  }
-}
-
-/* ====== Tabs - Disabled State ====== */
-.inbox-tabs button {
-  &:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-    color: $text-muted;
-
-    &:hover {
-      background: transparent;
-      color: $text-muted;
-    }
-
-    .locked-icon {
-      margin-left: $spacing-xs;
-      font-size: 0.85rem;
-    }
   }
 }
 
@@ -751,10 +727,8 @@ $spacing-xl: 32px;
 .section-header {
   margin-bottom: $spacing-xl;
   padding: $spacing-lg;
-  background: linear-gradient(180deg, $bg-glass, rgba(255, 255, 255, 0.02));
-  border: 1px solid $border-glass;
+  @include glass.surface;
   border-radius: $border-radius;
-  backdrop-filter: blur(12px);
 
   h2 {
     margin: 0 0 $spacing-sm;

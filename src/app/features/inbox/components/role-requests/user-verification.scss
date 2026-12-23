@@ -91,12 +91,6 @@ $spacing-xl: 32px;
     animation: shake 0.5s ease-out;
     line-height: 1.5;
 
-    &::before {
-      content: '⚠️  ';
-      font-size: 1.1rem;
-      margin-right: 0.5rem;
-    }
-
     .icon {
       flex-shrink: 0;
       font-size: 1.5rem;
@@ -167,13 +161,22 @@ $spacing-xl: 32px;
 
       ul {
         margin: 0;
-        padding-left: $spacing-lg;
+        padding: 0;
+        list-style: none;
         color: $text-light;
 
         li {
+          display: flex;
+          align-items: flex-start;
+          gap: $spacing-sm;
           margin-bottom: $spacing-sm;
           line-height: 1.6;
           font-weight: 500;
+
+          .material-symbols-outlined {
+            margin-top: 0.2em;
+            color: $success-color;
+          }
 
           &:last-child {
             margin-bottom: 0;
@@ -641,12 +644,6 @@ $spacing-xl: 32px;
                 0 4px 12px rgba(255, 59, 59, 0.15);
     animation: shake 0.5s ease-out;
     line-height: 1.5;
-
-    &::before {
-      content: '⚠️  ';
-      font-size: 1.1rem;
-      margin-right: 0.5rem;
-    }
 
     .btn-link {
       margin-left: auto;

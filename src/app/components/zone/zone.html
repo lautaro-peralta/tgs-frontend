@@ -130,7 +130,7 @@
         ? ('zones.form.createTitle' | translate)
         : ('zones.form.editTitle' | translate: { id: editId() }) }}
       </h2>
-      <button type="button" class="btn-close" (click)="toggleForm()" [attr.aria-label]="'common.close' | translate">&times;</button>
+      <button type="button" class="btn-close" (click)="toggleForm()" [attr.aria-label]="'common.close' | translate"><span class="material-symbols-outlined" aria-hidden="true">close</span></button>
     </div>
 
     <form [formGroup]="form" (ngSubmit)="save()" class="form-grid">

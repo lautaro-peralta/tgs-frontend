@@ -173,35 +173,6 @@
   gap: var(--sp-2);
 }
 
-/* Loading state para stats */
-.loading {
-  text-align: center;
-  padding: var(--sp-8);
-  color: var(--muted);
-}
-
-.loading::before {
-  content: '⏳';
-  display: block;
-  font-size: 3rem;
-  margin-bottom: var(--sp-3);
-  animation: pulse 1.5s ease-in-out infinite;
-}
-
-@keyframes pulse {
-
-  0%,
-  100% {
-    opacity: 1;
-    transform: scale(1);
-  }
-
-  50% {
-    opacity: 0.6;
-    transform: scale(1.1);
-  }
-}
-
 /* Líneas de producto (existente, mejorado) */
 .linea {
   border: 1px solid var(--border);
@@ -392,35 +363,6 @@
   display: flex;
   align-items: center;
   gap: var(--sp-2);
-}
-
-/* Loading state para stats */
-.loading {
-  text-align: center;
-  padding: var(--sp-8);
-  color: var(--muted);
-}
-
-.loading::before {
-  content: '⏳';
-  display: block;
-  font-size: 3rem;
-  margin-bottom: var(--sp-3);
-  animation: pulse 1.5s ease-in-out infinite;
-}
-
-@keyframes pulse {
-
-  0%,
-  100% {
-    opacity: 1;
-    transform: scale(1);
-  }
-
-  50% {
-    opacity: 0.6;
-    transform: scale(1.1);
-  }
 }
 
 /* Líneas de producto (existente, mejorado) */
@@ -615,35 +557,6 @@
   display: flex;
   align-items: center;
   gap: var(--sp-2);
-}
-
-/* Loading state para stats */
-.loading {
-  text-align: center;
-  padding: var(--sp-8);
-  color: var(--muted);
-}
-
-.loading::before {
-  content: '⏳';
-  display: block;
-  font-size: 3rem;
-  margin-bottom: var(--sp-3);
-  animation: pulse 1.5s ease-in-out infinite;
-}
-
-@keyframes pulse {
-
-  0%,
-  100% {
-    opacity: 1;
-    transform: scale(1);
-  }
-
-  50% {
-    opacity: 0.6;
-    transform: scale(1.1);
-  }
 }
 
 /* Líneas de producto (existente, mejorado) */
@@ -852,35 +765,6 @@
   display: flex;
   align-items: center;
   gap: var(--sp-2);
-}
-
-/* Loading state para stats */
-.loading {
-  text-align: center;
-  padding: var(--sp-8);
-  color: var(--muted);
-}
-
-.loading::before {
-  content: '⏳';
-  display: block;
-  font-size: 3rem;
-  margin-bottom: var(--sp-3);
-  animation: pulse 1.5s ease-in-out infinite;
-}
-
-@keyframes pulse {
-
-  0%,
-  100% {
-    opacity: 1;
-    transform: scale(1);
-  }
-
-  50% {
-    opacity: 0.6;
-    transform: scale(1.1);
-  }
 }
 
 /* Líneas de producto (existente, mejorado) */
@@ -1095,35 +979,6 @@
   display: flex;
   align-items: center;
   gap: var(--sp-2);
-}
-
-/* Loading state para stats */
-.loading {
-  text-align: center;
-  padding: var(--sp-8);
-  color: var(--muted);
-}
-
-.loading::before {
-  content: '⏳';
-  display: block;
-  font-size: 3rem;
-  margin-bottom: var(--sp-3);
-  animation: pulse 1.5s ease-in-out infinite;
-}
-
-@keyframes pulse {
-
-  0%,
-  100% {
-    opacity: 1;
-    transform: scale(1);
-  }
-
-  50% {
-    opacity: 0.6;
-    transform: scale(1.1);
-  }
 }
 
 /* Líneas de producto (existente, mejorado) */
@@ -1393,10 +1248,7 @@
   color: var(--muted);
 }
 
-.loading::before {
-  content: '⏳';
-  display: block;
-  font-size: 3rem;
+.loading .material-symbols-outlined {
   margin-bottom: var(--sp-3);
   animation: pulse 1.5s ease-in-out infinite;
 }

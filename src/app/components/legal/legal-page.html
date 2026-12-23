@@ -3,7 +3,7 @@
     <!-- Header -->
     <header class="legal-header">
       <a routerLink="/" class="back-link">
-        ← {{ 'legal.backHome' | translate }}
+        <span class="material-symbols-outlined icon-sm" aria-hidden="true">arrow_back</span> {{ 'legal.backHome' | translate }}
       </a>
       <h1 class="legal-title">{{ title }}</h1>
       <p class="legal-updated" *ngIf="lastUpdated">
@@ -21,7 +21,10 @@
         </p>
 
         <ul *ngIf="section.list" class="section-list">
-          <li *ngFor="let item of section.list; trackBy: trackByIndex">{{ item }}</li>
+          <li *ngFor="let item of section.list; trackBy: trackByIndex">
+            <span class="material-symbols-outlined icon-sm" aria-hidden="true">arrow_forward</span>
+            {{ item }}
+          </li>
         </ul>
       </section>
     </div>

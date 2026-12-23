@@ -129,7 +129,7 @@ describe('Products/Store Flow', () => {
           cy.wait(500);
 
           // Try to find increment button
-          const incrementBtn = $body.find('button:contains("+"), button[aria-label*="increase" i]').first();
+          const incrementBtn = $body.find('[data-cy="cart-increase"]').first();
           if (incrementBtn.length > 0) {
             cy.wrap(incrementBtn).click({ force: true });
             cy.log('✅ Cart quantity updated');

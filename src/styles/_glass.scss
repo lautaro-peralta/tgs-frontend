@@ -1,0 +1,11 @@
+// Shared by cards, panels and dialogs. A filter on a parent of a fixed
+// overlay changes its containing block, so those parents opt out of blur.
+@mixin surface($tone: normal, $blur: true) {
+  background: var(--glass-#{$tone});
+  border: 1px solid var(--glass-edge);
+  box-shadow: var(--glass-shadow);
+  @if $blur {
+    -webkit-backdrop-filter: var(--glass-filter);
+    backdrop-filter: var(--glass-filter);
+  }
+}

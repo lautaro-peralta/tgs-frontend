@@ -167,9 +167,17 @@ La scrollbar del sistema está estilizada para mantener coherencia con el tema o
 
 ---
 
+## Vidrio y fondo
+
+El mixin de [superficies de vidrio](../src/styles/_glass.scss) comparte el fondo, el borde y la sombra entre secciones. Usá `glass.surface` para paneles, `glass.surface(light)` para tarjetas y `glass.surface(strong)` para diálogos. Dentro de un panel que ya desenfoca el fondo, `$blur: false` evita sumar un filtro por cada elemento. También evita que el filtro cambie la posición de elementos fijos en su interior.
+
+La aplicación incluye una adaptación de [Particle Rays de React Bits](https://www.reactbits.dev/backgrounds/particle-rays) de David Haz. El [aviso de licencia](../src/assets/react-bits-LICENSE.md) se entrega junto con el sitio. La licencia MIT con Commons Clause admite su inclusión en la aplicación y restringe la redistribución por separado del componente o sus adaptaciones.
+
+El lienzo de fondo usa WebGL 2 y se carga de forma diferida fuera de la zona de Angular. En `src/styles.scss`, `--rays-opacity` vale 0,34 en la portada, el acceso y el registro, y 0,15 en las demás páginas. Cuando WebGL 2 está desactivado quedan las luces fijas del fondo CSS. El lienzo se pausa al ocultar la pestaña. Con movimiento reducido dibuja una imagen estática y los campos de acceso conservan sus etiquetas sin animar los ejemplos.
+
 ## Animaciones
 
-Todas las animaciones de la aplicación están implementadas en **SCSS puro**, mediante `@keyframes` definidos en los archivos de estilos de cada componente y el partial dedicado `src/app/features/inbox/components/role-requests/styles/_animations.scss`.
+Las transiciones de los paneles están definidas en SCSS. La directiva `AuthExamples` escribe ejemplos en los atributos `placeholder` del formulario activo, los borra en orden inverso y se detiene al enfocar un campo. Los valores del formulario solo contienen los datos introducidos o autocompletados por el usuario.
 
 ### Keyframes Globales Más Utilizados
 
@@ -179,7 +187,7 @@ Todas las animaciones de la aplicación están implementadas en **SCSS puro**, m
 | `slideDown` | Expansión de `max-height` con fade | Acordeones y secciones colapsables |
 | `slideUp` | Entrada desde abajo con fade | Modales y overlays |
 | `slideInDown` / `slideOutUp` | Entrada/salida con escala y traslación vertical | Navbar, notificaciones |
-| `fall` | Caída continua con rotación | Partículas decorativas del fondo de la home |
+| `welcome-in` | Entrada suave con un desplazamiento de 8 px | Cuadro de bienvenida |
 | `layoutFadeIn` | Aparición suave de la vista completa | Transición entre rutas |
 | `shake` | Vibración horizontal | Feedback de error en formularios |
 | `spin` | Rotación continua | Indicadores de carga (spinner) |

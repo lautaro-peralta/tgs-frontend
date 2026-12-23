@@ -9,7 +9,7 @@
     [attr.aria-live]="ariaLiveFor(toast.type)"
   >
     <div class="toast-floating-icon">
-      <span>{{ toast.icon }}</span>
+      <span class="material-symbols-outlined icon-md" aria-hidden="true">{{ toast.icon }}</span>
     </div>
     <div class="toast-floating-content">
       <strong class="toast-floating-title" *ngIf="toast.title">{{ toast.title }}</strong>
@@ -20,6 +20,8 @@
       class="toast-floating-close"
       (click)="dismiss(toast.id)"
       [attr.aria-label]="'common.close' | translate"
-    >×</button>
+    >
+      <span class="material-symbols-outlined icon-sm" aria-hidden="true">close</span>
+    </button>
   </div>
 </div>

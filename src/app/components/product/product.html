@@ -14,7 +14,7 @@
 
     <!-- Mensajes -->
     <div class="success alert-inline alert-inline--success" *ngIf="success()">
-      <span class="alert-inline__icon">✔</span>
+      <span class="material-symbols-outlined alert-inline__icon" aria-hidden="true">check</span>
       <strong>{{ success() }}</strong>
     </div>
 
@@ -121,7 +121,7 @@
                   </span>
                 </td>
                 <!-- <span class="material-symbols-outlined icon-sm">check_circle</span> NUEVA CELDA: Mostrar distribuidores (admins y socios) -->
-                <td *ngIf="isAdmin() || isPartner()" data-label="Distribuidor(es)">
+                <td *ngIf="isAdmin() || isPartner()" class="distributor-prices" [attr.data-label]="'product.distributors' | translate">
                   @for (distributor of p.distributors; track distributor.dni) {
                     <div>{{ distributor.name }} · {{ distributorPrice(p, distributor) | currency:'ARS' }}</div>
                   } @empty {
@@ -193,7 +193,7 @@
         : ('product.editTitle' | translate : { id: editId() } : ('Editar producto #' + editId())) }}
       </h2>
       <button type="button" class="btn-close" (click)="toggleNew()" [attr.aria-label]="'common.close' | translate">
-        ×
+        <span class="material-symbols-outlined" aria-hidden="true">close</span>
       </button>
     </div>
 
@@ -294,7 +294,9 @@
           <p class="muted u-flush">{{ selectedProduct.description }}</p>
         </div>
         <button type="button" class="btn-close" (click)="closePriceEditor()"
-          [disabled]="savingPrice()" [attr.aria-label]="'common.close' | translate">×</button>
+          [disabled]="savingPrice()" [attr.aria-label]="'common.close' | translate">
+          <span class="material-symbols-outlined" aria-hidden="true">close</span>
+        </button>
       </header>
 
       <form class="stack-md" (ngSubmit)="saveDistributorPrice()">

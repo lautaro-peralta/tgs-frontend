@@ -6,6 +6,13 @@ export enum UserVerificationStatus {
   CANCELLED = 'cancelled',
 }
 
+export const VERIFICATION_ICONS: Readonly<Record<UserVerificationStatus, string>> = {
+  [UserVerificationStatus.PENDING]: 'schedule',
+  [UserVerificationStatus.VERIFIED]: 'check_circle',
+  [UserVerificationStatus.EXPIRED]: 'alarm_off',
+  [UserVerificationStatus.CANCELLED]: 'cancel',
+};
+
 export interface UserVerification {
   id: number;
   email: string;

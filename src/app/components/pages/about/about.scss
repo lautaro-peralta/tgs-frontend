@@ -1,3 +1,4 @@
+@use '../../../../styles/glass' as glass;
 @use '../../../../styles/variables' as theme;
 
 @include theme.info-page;
@@ -33,9 +34,8 @@
 }
 
 .card {
-  border: 1px solid rgba(255, 255, 255, .14);
+  @include glass.surface(light);
   border-radius: .9rem;
-  background: var(--bg-elev);
   padding: var(--panel-padding);
   transition: transform .18s ease, background .2s ease, border-color .2s ease;
 }
@@ -93,9 +93,8 @@
   grid-template-columns: auto 1fr;
   gap: .75rem;
   align-items: center;
-  border: 1px solid rgba(255, 255, 255, .14);
+  @include glass.surface(light);
   border-radius: .9rem;
-  background: var(--bg-elev);
   padding: .85rem 1rem;
 }
 
