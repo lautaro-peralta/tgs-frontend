@@ -1,0 +1,28 @@
+<section class="welcome" aria-labelledby="greeting">
+  <h1 id="greeting">{{ 'home.member.greeting' | translate: { name: name() } }}</h1>
+  <p>{{ 'home.member.invitation' | translate }}</p>
+  <div class="actions">
+    <a routerLink="/mi-cuenta" class="btn">
+      <span class="material-symbols-outlined" aria-hidden="true">badge</span>
+      {{ (member().hasPersonalInfo ? 'home.member.credential' : 'home.member.complete') | translate }}
+    </a>
+    <a routerLink="/inbox" class="btn btn--ghost">
+      <span class="material-symbols-outlined" aria-hidden="true">inbox</span>
+      {{ 'home.member.inbox' | translate }}
+    </a>
+  </div>
+</section>
+
+<nav aria-labelledby="shortcuts-title">
+  <h2 id="shortcuts-title">{{ 'home.member.shortcuts' | translate }}</h2>
+  <div class="shortcuts">
+    @for (item of shortcuts(); track item.route) {
+      <a class="shortcut" [routerLink]="item.route">
+        <span class="material-symbols-outlined symbol" aria-hidden="true">{{ item.icon }}</span>
+        <span class="material-symbols-outlined arrow" aria-hidden="true">arrow_forward</span>
+        <h3>{{ 'home.member.' + item.key + '.title' | translate }}</h3>
+        <p>{{ 'home.member.' + item.key + '.detail' | translate }}</p>
+      </a>
+    }
+  </div>
+</nav>

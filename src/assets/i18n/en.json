@@ -414,7 +414,54 @@
     "member": "Member Credential"
   },
   "home": {
-    "welcome": "Welcome,",
+    "member": {
+      "greeting": "Hi, {{name}}!",
+      "invitation": "Good to see you. Where would you like to start?",
+      "credential": "My member card",
+      "complete": "Complete my profile",
+      "inbox": "My inbox",
+      "shortcuts": "Quick links",
+      "sales": {
+        "title": "View sales",
+        "detail": "Filter past sales by client and check the amounts."
+      },
+      "products": {
+        "title": "Browse products",
+        "detail": "Find a product and check its price and stock."
+      },
+      "clients": {
+        "title": "Find clients",
+        "detail": "Look up contact details for your clients."
+      },
+      "decisions": {
+        "title": "View decisions",
+        "detail": "Review decisions and the topics discussed."
+      },
+      "reviews": {
+        "title": "Monthly reviews",
+        "detail": "See the results for each month."
+      },
+      "agreements": {
+        "title": "View agreements",
+        "detail": "Review the terms and parties to each agreement."
+      },
+      "store": {
+        "title": "Visit the store",
+        "detail": "Choose a distributor and fill your cart."
+      },
+      "purchases": {
+        "title": "My purchases",
+        "detail": "Review your orders and see what you bought."
+      },
+      "help": {
+        "title": "Frequently asked questions",
+        "detail": "Find answers about your account and how to use the site."
+      },
+      "contact": {
+        "title": "Contact us",
+        "detail": "Find contact details and support hours."
+      }
+    },
     "tagline": "Sales, stock and distribution management",
     "pill": "GarrSYS in a nutshell",
     "intro": {
@@ -2041,15 +2088,44 @@
     "title": "Contact",
     "lead": "Contact the GarrSYS team about the project, privacy, or security.",
     "sections": {
-      "channels": "Project email",
+      "channels": "Main Channels",
+      "hours": "Business Hours",
+      "location": "Location",
       "usefulLinksTitle": "Useful Links",
       "usefulLinksLead": "Quick access to documentation and resources"
     },
     "channels": {
       "email": {
         "label": "Email",
-        "value": "thegarrisonsystem@gmail.com"
+        "value": "thegarrisonsystem@gmail.com",
+        "hint": "We reply within about 24 business hours"
+      },
+      "phone": {
+        "label": "Phone",
+        "value": "+54 341 555-1234",
+        "hint": "Mon to Fri · 09:00–18:00"
+      },
+      "whatsapp": {
+        "label": "WhatsApp",
+        "value": "+54 9 341 555-1234",
+        "hint": "Quick response"
       }
+    },
+    "hours": {
+      "support": {
+        "label": "Support",
+        "value": "Mon to Fri · 09:00–18:00"
+      },
+      "commercial": {
+        "label": "Sales",
+        "value": "Mon to Fri · 10:00–17:00"
+      }
+    },
+    "location": {
+      "address": "Zeballos 1341, S2000 Rosario, Santa Fe, Argentina"
+    },
+    "actions": {
+      "viewOnMaps": "View on Google Maps"
     },
     "links": {
       "github": {
@@ -2061,6 +2137,11 @@
         "label": "UTN Rosario",
         "value": "frro.utn.edu.ar",
         "hint": "Rosario Regional Faculty"
+      },
+      "techSupport": {
+        "label": "Technical Support",
+        "value": "thegarrisonsystem@gmail.com",
+        "hint": "Direct email contact"
       }
     }
   },

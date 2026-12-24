@@ -429,7 +429,54 @@
     }
   },
   "home": {
-    "welcome": "Bienvenido/a,",
+    "member": {
+      "greeting": "¡Hola, {{name}}!",
+      "invitation": "Qué bueno verte por acá. ¿Por dónde querés empezar?",
+      "credential": "Mi credencial",
+      "complete": "Completar mi perfil",
+      "inbox": "Mi bandeja",
+      "shortcuts": "Accesos rápidos",
+      "sales": {
+        "title": "Ver ventas",
+        "detail": "Filtrá el historial por cliente y consultá los importes."
+      },
+      "products": {
+        "title": "Ver productos",
+        "detail": "Revisá los precios y el stock disponible."
+      },
+      "clients": {
+        "title": "Buscar clientes",
+        "detail": "Encontrá un teléfono, un correo o una dirección."
+      },
+      "decisions": {
+        "title": "Ver decisiones",
+        "detail": "Revisá las decisiones y los temas tratados."
+      },
+      "reviews": {
+        "title": "Revisiones mensuales",
+        "detail": "Consultá los resultados de cada mes."
+      },
+      "agreements": {
+        "title": "Ver acuerdos",
+        "detail": "Consultá las partes y los detalles de cada acuerdo."
+      },
+      "store": {
+        "title": "Ir a la tienda",
+        "detail": "Elegí un distribuidor y armá tu carrito."
+      },
+      "purchases": {
+        "title": "Mis compras",
+        "detail": "Revisá tus pedidos y el detalle de cada compra."
+      },
+      "help": {
+        "title": "Preguntas frecuentes",
+        "detail": "Resolvé dudas sobre tu cuenta y el uso del sitio."
+      },
+      "contact": {
+        "title": "Contactar al equipo",
+        "detail": "Consultá los canales y horarios de atención."
+      }
+    },
     "tagline": "Gestión de ventas, inventario y distribución",
     "pill": "GarrSYS en pocas palabras",
     "intro": {
@@ -2038,19 +2085,45 @@
     "title": "Contacto",
     "lead": "Escribile al equipo de GarrSYS por consultas sobre el proyecto, privacidad o seguridad.",
     "sections": {
-      "channels": "Correo del proyecto",
-      "usefulLinksTitle": "Enlaces Útiles",
+      "channels": "Canales de contacto",
+      "hours": "Horarios de atención",
+      "location": "Ubicación",
+      "usefulLinksTitle": "Enlaces útiles",
       "usefulLinksLead": "Acceso rápido a documentación y recursos"
     },
     "channels": {
       "email": {
         "label": "Email",
-        "value": "thegarrisonsystem@gmail.com"
+        "value": "thegarrisonsystem@gmail.com",
+        "hint": "Respondemos en unas 24 horas hábiles"
+      },
+      "phone": {
+        "label": "Teléfono",
+        "value": "+54 341 555-1234",
+        "hint": "Lun a vie · 09:00–18:00"
+      },
+      "whatsapp": {
+        "label": "WhatsApp",
+        "value": "+54 9 341 555-1234",
+        "hint": "Respuesta rápida"
       }
+    },
+    "hours": {
+      "support": {
+        "label": "Soporte",
+        "value": "Lun a vie · 09:00–18:00"
+      },
+      "commercial": {
+        "label": "Comercial",
+        "value": "Lun a vie · 10:00–17:00"
+      }
+    },
+    "location": {
+      "address": "Zeballos 1341, S2000 Rosario, Santa Fe, Argentina"
     },
     "links": {
       "github": {
-        "label": "GitHub del Proyecto",
+        "label": "GitHub del proyecto",
         "value": "github.com/lautaro-peralta/garrsys",
         "hint": "Código fuente y documentación"
       },
@@ -2058,7 +2131,15 @@
         "label": "UTN Rosario",
         "value": "frro.utn.edu.ar",
         "hint": "Facultad Regional Rosario"
+      },
+      "techSupport": {
+        "label": "Soporte técnico",
+        "value": "thegarrisonsystem@gmail.com",
+        "hint": "Contacto directo por email"
       }
+    },
+    "actions": {
+      "viewOnMaps": "Ver en Google Maps"
     }
   },
   "faqs": {
