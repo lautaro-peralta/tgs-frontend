@@ -1,40 +1,75 @@
-<!-- contact.html (i18n aplicado) -->
 <div class="page">
-  <!-- Encabezado -->
   <header class="hero glass">
     <div class="hero__head">
       <h1>{{ 'contact.title' | translate }}</h1>
       <p class="lead">{{ 'contact.lead' | translate }}</p>
     </div>
     <div class="crumb">
-      {{ 'nav.home' | translate }} <span aria-hidden="true">/</span>
+      <a routerLink="/">{{ 'nav.home' | translate }}</a>
+      <span aria-hidden="true"> / </span>
       <strong>{{ 'contact.title' | translate }}</strong>
     </div>
   </header>
 
-  <section class="glass block">
-    <h2 class="section-title">{{ 'contact.sections.channels' | translate }}</h2>
-    <a class="link with-icon email-text" [href]="'mailto:' + email">
-      <span class="material-symbols-outlined" aria-hidden="true">mail</span>
-      {{ email }}
-    </a>
-  </section>
+  <div class="contact-grid">
+    <section class="glass channels">
+      <h2>{{ 'contact.sections.channels' | translate }}</h2>
+      <ul>
+        @for (channel of channels; track channel.key) {
+          <li>
+            <a class="channel" [href]="channel.href" rel="noreferrer">
+              <span class="material-symbols-outlined" aria-hidden="true">{{ channel.icon }}</span>
+              <span class="label">{{ 'contact.channels.' + channel.key + '.label' | translate }}</span>
+              <strong>{{ 'contact.channels.' + channel.key + '.value' | translate }}</strong>
+              <span class="hint">{{ 'contact.channels.' + channel.key + '.hint' | translate }}</span>
+            </a>
+          </li>
+        }
+      </ul>
+    </section>
 
-  <!-- Enlaces útiles -->
-  <section class="glass block">
-    <header class="sub-head">
-      <h3>{{ 'contact.sections.usefulLinksTitle' | translate }}</h3>
-      <p class="muted">{{ 'contact.sections.usefulLinksLead' | translate }}</p>
-    </header>
+    <section class="glass">
+      <h2>
+        <span class="material-symbols-outlined" aria-hidden="true">schedule</span>
+        {{ 'contact.sections.hours' | translate }}
+      </h2>
+      <dl>
+        @for (area of ['support', 'commercial']; track area) {
+          <div class="hours-row">
+            <dt>{{ 'contact.hours.' + area + '.label' | translate }}</dt>
+            <dd>{{ 'contact.hours.' + area + '.value' | translate }}</dd>
+          </div>
+        }
+      </dl>
+    </section>
 
-    <div class="links-grid">
-      <a class="quick" *ngFor="let link of links" [href]="link.href" target="_blank" rel="noopener noreferrer">
-        <span class="material-symbols-outlined" aria-hidden="true">{{ link.icon }}</span>
-        <span class="quick__title">{{ 'contact.links.' + link.key + '.label' | translate }}</span>
-        <span class="quick__value">{{ 'contact.links.' + link.key + '.value' | translate }}</span>
-        <span class="chev" aria-hidden="true"></span>
-        <span class="quick__hint muted">{{ 'contact.links.' + link.key + '.hint' | translate }}</span>
+    <section class="glass">
+      <h2>
+        <span class="material-symbols-outlined" aria-hidden="true">location_on</span>
+        {{ 'contact.sections.location' | translate }}
+      </h2>
+      <address>{{ 'contact.location.address' | translate }}</address>
+      <a class="map-link" href="https://maps.app.goo.gl/us7wsEg9MFs9cfky7" target="_blank" rel="noopener noreferrer">
+        {{ 'contact.actions.viewOnMaps' | translate }}
+        <span class="material-symbols-outlined icon-sm" aria-hidden="true">open_in_new</span>
       </a>
+    </section>
+  </div>
+
+  <section class="glass resources">
+    <h2>{{ 'contact.sections.usefulLinksTitle' | translate }}</h2>
+    <p>{{ 'contact.sections.usefulLinksLead' | translate }}</p>
+    <div class="links-grid">
+      @for (link of links; track link.key) {
+        <a class="quick" [href]="link.href" [attr.target]="link.key === 'techSupport' ? null : '_blank'"
+          rel="noopener noreferrer">
+          <span class="material-symbols-outlined" aria-hidden="true">{{ link.icon }}</span>
+          <strong>{{ 'contact.links.' + link.key + '.label' | translate }}</strong>
+          <span class="material-symbols-outlined icon-sm" aria-hidden="true">{{ link.key === 'techSupport' ? 'mail' : 'open_in_new' }}</span>
+          <span class="quick__value">{{ 'contact.links.' + link.key + '.value' | translate }}</span>
+          <span class="hint">{{ 'contact.links.' + link.key + '.hint' | translate }}</span>
+        </a>
+      }
     </div>
   </section>
 </div>

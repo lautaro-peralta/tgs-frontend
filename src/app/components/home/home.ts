@@ -9,6 +9,7 @@ import { EmailVerificationSyncService } from '../../services/email-verification-
 import { AuthTransitionService } from '../../services/ui/auth-transition';
 import { AuthService } from '../../services/auth/auth';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { MemberHomeComponent } from './member-home';
 import { AuthExamples } from './auth-examples';
 import { ActivatedRoute } from '@angular/router';
 
@@ -17,7 +18,7 @@ type IntroItem = { titleKey: string; detailKey: string };
 @Component({
   standalone: true,
   selector: 'app-home',
-  imports: [CommonModule, ReactiveFormsModule, TranslateModule, RouterLink, AuthExamples],
+  imports: [CommonModule, ReactiveFormsModule, TranslateModule, RouterLink, AuthExamples, MemberHomeComponent],
   templateUrl: './home.html',
   styleUrls: ['./home.scss'],
 })
@@ -46,7 +47,7 @@ export class HomeComponent implements OnDestroy {
   readonly canResend = this.cooldown.canResend;
 
   // --- Auth panel / animaciones de entrada/salida ---
-  showAuthPanel = true;
+  showAuthPanel = !this.user();
   entering = false;
   hiding = false;
 

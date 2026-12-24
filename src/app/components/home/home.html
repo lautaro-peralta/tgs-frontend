@@ -1,6 +1,9 @@
+@if (!showAuthPanel && user(); as member) {
+  <app-member-home [member]="member" />
+} @else {
 <div class="home">
-  <div class="layout" [class.logged-in]="isLoggedIn() && !showAuthPanel">
-    <section *ngIf="showAuthPanel" class="auth-panel glass" [class.registering]="mode() === 'register'" [class.hiding]="hiding" [class.enter]="entering"
+  <div class="layout">
+    <section class="auth-panel glass" [class.registering]="mode() === 'register'" [class.hiding]="hiding" [class.enter]="entering"
       [attr.aria-label]="'home.ariaAuth' | translate">
       <div class="auth-tabs" role="group" [attr.aria-label]="'home.ariaAuth' | translate">
         <button type="button" class="auth-tab" [class.active]="mode() === 'login'"
@@ -125,14 +128,14 @@
               <a routerLink="/forgot-password">{{ 'home.accountHelp' | translate }}</a>
             </div>
 
+            <p class="auth-error" role="alert" *ngIf="errorLogin && !needsEmailVerification()">
+              <span class="material-symbols-outlined icon-sm" aria-hidden="true">warning</span> {{ errorLogin }}
+            </p>
+
             <button type="submit" [disabled]="loadingLogin" class="btn btn-main" [class.is-loading]="loadingLogin" data-cy="login-button">
               <span class="btn-label">{{ 'auth.login.submit' | translate }}</span>
               <span class="spinner" *ngIf="loadingLogin" aria-hidden="true"></span>
             </button>
-
-            <p class="auth-error" *ngIf="errorLogin && !needsEmailVerification()">
-              <span class="material-symbols-outlined icon-sm" aria-hidden="true">warning</span> {{ errorLogin }}
-            </p>
           </form>
         </div>
 
@@ -256,22 +259,17 @@
               </div>
             </label>
 
-            <button type="submit" class="btn" [disabled]="loadingRegister" data-cy="register-button">{{ 'auth.register.submit' | translate }}</button>
-
-            <p class="auth-error" *ngIf="errorRegister">
+            <p class="auth-error" role="alert" *ngIf="errorRegister">
               <span class="material-symbols-outlined icon-sm" aria-hidden="true">warning</span> {{ errorRegister }}
             </p>
+
+            <button type="submit" class="btn" [disabled]="loadingRegister" data-cy="register-button">{{ 'auth.register.submit' | translate }}</button>
           </form>
         </div>
       </div>
     </section>
 
-    <!-- DERECHA: Brand / Bienvenida -->
     <section class="brand-plain" [attr.aria-label]="'home.ariaBranding' | translate">
-      <p class="welcome" *ngIf="isLoggedIn() && !showAuthPanel">
-        {{ 'home.welcome' | translate }} <strong>{{ user()?.username || ('auth.user' | translate) }}</strong>
-      </p>
-
       <div class="brand-head">
         <h1 class="wordmark">GarrSYS</h1>
         <img *ngIf="logoOk" class="logo" src="/logo-dark.svg" alt="" (error)="onLogoError()" />
@@ -304,3 +302,4 @@
     </div>
   </section>
 </div>
+}

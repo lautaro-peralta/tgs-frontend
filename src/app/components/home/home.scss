@@ -28,10 +28,6 @@
   }
 }
 
-.layout.logged-in {
-  grid-template-columns: 1fr;
-}
-
 .glass {
   @include glass.surface;
   border-radius: 1.1rem;
@@ -266,7 +262,7 @@
   --button-border: rgb(255 255 255 / 16%);
   min-height: 44px;
   border-radius: .7rem;
-  margin-top: var(--sp-1);
+  margin-top: auto;
   width: 100%;
 }
 
@@ -415,16 +411,6 @@
   gap: var(--sp-4);
   padding: var(--section-gap) 0;
   text-align: center;
-}
-
-.welcome {
-  margin: 0;
-  color: var(--muted);
-  overflow-wrap: anywhere;
-}
-
-.welcome strong {
-  color: var(--accent-hover);
 }
 
 .brand-head {
