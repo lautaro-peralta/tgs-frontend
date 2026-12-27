@@ -825,12 +825,14 @@
 .intro-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  align-items: start;
   gap: var(--sp-3);
 }
 
 .intro-card {
   display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--sp-3);
   width: 100%;
   padding: var(--sp-4);
   @include glass.surface(light);
@@ -845,9 +847,17 @@
   }
 }
 
+// Ambas vistas ocupan la misma celda. La más alta determina el espacio
+// necesario para cada idioma, incluso cuando está oculta.
+.card-head,
+.card-detail {
+  grid-area: 1 / 1;
+  overflow-wrap: anywhere;
+}
+
 .card-head {
   display: grid;
-  grid-template-columns: auto 1fr auto;
+  grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
   gap: var(--sp-3);
 }
@@ -865,54 +875,50 @@
 .card-title {
   font-family: var(--font-heading);
   font-weight: 700;
-  overflow-wrap: anywhere;
 }
 
 .chev {
   color: var(--accent-hover);
 }
 
-// La fila se adapta a la longitud del texto en ambos idiomas.
 .card-detail {
   display: grid;
-  grid-template-rows: 0fr;
-  opacity: 0;
-  visibility: hidden;
+  gap: var(--sp-1);
+  font-size: .9375rem;
+  line-height: 1.5;
   color: var(--muted);
-  line-height: 1.55;
+}
 
-  > span {
-    overflow: hidden;
+.detail-title {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font: 700 .875rem/1.35 var(--font-heading);
+  color: var(--accent-hover);
 
-    &::before {
-      content: '';
-      display: block;
-      height: 1px;
-      margin-block: var(--sp-3);
-      background: linear-gradient(90deg, var(--accent), var(--border));
-      transform-origin: left;
-      transform: scaleX(0);
-    }
+  &::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, var(--accent-700), transparent);
+    transform-origin: left;
+    transform: scaleX(0);
   }
 }
 
-.intro-card.expanded {
-  .card-icon {
-    background: rgb(195 164 98 / 19%);
-  }
+.intro-card:not(.expanded) .card-detail,
+.intro-card.expanded .card-head {
+  opacity: 0;
+  visibility: hidden;
+}
 
+.intro-card.expanded {
   .chev {
     transform: rotate(180deg);
   }
 
-  .card-detail {
-    grid-template-rows: 1fr;
-    visibility: visible;
-    opacity: 1;
-
-    > span::before {
-      transform: scaleX(1);
-    }
+  .detail-title::after {
+    transform: scaleX(1);
   }
 }
 
@@ -922,23 +928,30 @@
   }
 
   .intro-card {
-    transition: border-color .2s, translate .2s;
+    transition: border-color .2s;
   }
 
+  .card-head,
   .card-detail {
-    transition: grid-template-rows .32s ease, opacity .24s, visibility .32s;
+    transition: opacity .16s ease .1s, transform .24s ease-out .1s, visibility 0s .1s;
+  }
 
-    > span::before {
-      transition: transform .35s ease-out;
-    }
+  .intro-card:not(.expanded) .card-detail,
+  .intro-card.expanded .card-head {
+    transition: opacity .12s, transform .16s, visibility 0s .12s;
+    transform: translateY(6px);
+  }
+
+  .intro-card.expanded .card-head {
+    transform: translateY(-6px);
+  }
+
+  .detail-title::after {
+    transition: transform .3s ease-out .12s;
   }
 
   .chev {
     transition: transform .3s ease;
-  }
-
-  .card-icon {
-    transition: background-color .2s;
   }
 
   // Un gesto breve por interacción, también al tocar la tarjeta.
@@ -947,12 +960,8 @@
   }
 
   @media (hover: hover) {
-    .intro-card:hover {
-      translate: 0 -2px;
-
-      [data-icon] {
-        animation: iconGesture .48s ease-out;
-      }
+    .intro-card:hover [data-icon] {
+      animation: iconGesture .48s ease-out;
     }
   }
 
@@ -974,7 +983,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .intro-card, .intro-card *, .intro-card *::before {
+  .intro-card, .intro-card *, .intro-card *::after {
     transition-property: none;
   }
 }

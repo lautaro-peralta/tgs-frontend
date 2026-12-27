@@ -68,7 +68,7 @@ describe('Home registration', () => {
 });
 
 describe('Home feature cards', () => {
-  it('keeps each detail in the DOM for closing motion and exposes only expanded content', () => {
+  function renderCards() {
     TestBed.configureTestingModule({
       imports: [HomeComponent, HttpClientTestingModule, TranslateModule.forRoot()],
       providers: [provideRouter([])],
@@ -77,7 +77,31 @@ describe('Home feature cards', () => {
     fixture.detectChanges();
 
     const page: HTMLElement = fixture.nativeElement;
-    const cards = page.querySelectorAll<HTMLButtonElement>('button.intro-card');
+    const grid = page.querySelector<HTMLElement>('.intro-grid')!;
+    const cards = grid.querySelectorAll<HTMLButtonElement>('button.intro-card');
+    return { fixture, grid, cards };
+  }
+
+  it('keeps all cards in place when toggling details independently', () => {
+    const { fixture, grid, cards } = renderCards();
+    const layout = () => {
+      // Measure the final layout of each state without waiting for CSS transitions.
+      grid.getAnimations({ subtree: true }).forEach(animation => animation.finish());
+      return Array.from(cards, card => [card.offsetLeft, card.offsetTop, card.offsetWidth, card.offsetHeight]);
+    };
+    const initial = layout();
+    expect(cards[0].offsetHeight).toBeGreaterThan(0);
+    expect(cards[5].offsetTop).toBeGreaterThan(cards[0].offsetTop);
+
+    for (const index of [0, 4, 0, 4]) {
+      cards[index].click();
+      fixture.detectChanges();
+      expect(layout()).withContext('Toggled card ' + index).toEqual(initial);
+    }
+  });
+
+  it('keeps each detail in the DOM for closing motion and exposes only expanded content', () => {
+    const { fixture, cards } = renderCards();
     expect(cards.length).toBe(6);
     const firstDetail = cards[0].querySelector<HTMLElement>('.card-detail')!;
     expect(firstDetail.getAttribute('aria-hidden')).toBe('true');

@@ -298,11 +298,12 @@
                 <span class="material-symbols-outlined" [attr.data-icon]="item.icon">{{ item.icon }}</span>
               </span>
               <span class="card-title">{{ item.titleKey | translate }}</span>
-              <span class="material-symbols-outlined chev" aria-hidden="true">expand_more</span>
             </span>
             <span class="card-detail" [id]="'intro-detail-' + i" [attr.aria-hidden]="!item.expanded">
+              <span class="detail-title" aria-hidden="true">{{ item.titleKey | translate }}</span>
               <span>{{ item.detailKey | translate }}</span>
             </span>
+            <span class="material-symbols-outlined chev" aria-hidden="true">expand_more</span>
           </button>
         }
       </div>
