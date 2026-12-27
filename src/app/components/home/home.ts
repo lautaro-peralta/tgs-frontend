@@ -1,5 +1,5 @@
 /** Portada, acceso, registro y verificación de correo. */
-import { Component, computed, effect, inject, signal, OnDestroy } from '@angular/core';
+import { Component, computed, effect, ElementRef, inject, signal, OnDestroy, viewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
@@ -12,8 +12,6 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { MemberHomeComponent } from './member-home';
 import { AuthExamples } from './auth-examples';
 import { ActivatedRoute } from '@angular/router';
-
-type IntroItem = { titleKey: string; detailKey: string };
 
 @Component({
   standalone: true,
@@ -98,36 +96,29 @@ export class HomeComponent implements OnDestroy {
 
   private welcomeTimer?: ReturnType<typeof setTimeout>;
 
-  // ==========================
-  // Intro cards (diseño original)
-  // ==========================
-  introItems: IntroItem[] = [
-    { titleKey: 'home.intro.cards.1.title', detailKey: 'home.intro.cards.1.detail' },
-    { titleKey: 'home.intro.cards.2.title', detailKey: 'home.intro.cards.2.detail' },
-    { titleKey: 'home.intro.cards.3.title', detailKey: 'home.intro.cards.3.detail' },
-    { titleKey: 'home.intro.cards.4.title', detailKey: 'home.intro.cards.4.detail' },
-    { titleKey: 'home.intro.cards.5.title', detailKey: 'home.intro.cards.5.detail' },
-    { titleKey: 'home.intro.cards.6.title', detailKey: 'home.intro.cards.6.detail' },
-  ];
+  readonly introItems = [
+    { icon: 'inventory_2', titleKey: 'home.intro.cards.1.title', detailKey: 'home.intro.cards.1.detail' },
+    { icon: 'shopping_cart', titleKey: 'home.intro.cards.2.title', detailKey: 'home.intro.cards.2.detail' },
+    { icon: 'local_shipping', titleKey: 'home.intro.cards.3.title', detailKey: 'home.intro.cards.3.detail' },
+    { icon: 'monitoring', titleKey: 'home.intro.cards.4.title', detailKey: 'home.intro.cards.4.detail' },
+    { icon: 'manage_accounts', titleKey: 'home.intro.cards.5.title', detailKey: 'home.intro.cards.5.detail' },
+    { icon: 'code', titleKey: 'home.intro.cards.6.title', detailKey: 'home.intro.cards.6.detail' },
+  ].map(item => ({ ...item, expanded: false }));
 
-  // Set con índices de tarjetas "flipped"/expandibles
-  flipped = new Set<number>();
+  // Esperamos a que se vea la mayor parte de la primera tarjeta antes de animar.
+  private readonly introGrid = viewChild<ElementRef<HTMLElement>>('introGrid');
+  private readonly introEntrance = effect(onCleanup => {
+    const grid = this.introGrid()?.nativeElement;
+    if (!grid || typeof IntersectionObserver === 'undefined') return;
 
-  toggleFlip(i: number, ev?: Event) {
-    ev?.preventDefault();
-    ev?.stopPropagation();
-    if (this.flipped.has(i)) this.flipped.delete(i);
-    else this.flipped.add(i);
-  }
-
-  onCardKey(i: number, ev: KeyboardEvent) {
-    // Soporta Enter y Space para accesibilidad
-    if (ev.key === 'Enter' || ev.key === ' ') {
-      ev.preventDefault();
-      this.toggleFlip(i);
-    }
-  }
-  // ==========================
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      grid.classList.add('in-view');
+      observer.disconnect();
+    }, { rootMargin: '0px 0px -48px 0px' });
+    observer.observe(grid);
+    onCleanup(() => observer.disconnect());
+  });
 
   // --- Ocultar panel al loguearse con animación ---
   isLoggedIn = computed(() => !!this.user());

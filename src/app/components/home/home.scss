@@ -831,7 +831,6 @@
 
 .intro-card {
   display: grid;
-  gap: var(--sp-3);
   width: 100%;
   padding: var(--sp-4);
   @include glass.surface(light);
@@ -840,47 +839,151 @@
   font: inherit;
   text-align: left;
   cursor: pointer;
-  transition: border-color .16s ease, background-color .16s ease;
-}
 
-.intro-card:hover {
-  border-color: rgb(225 238 255 / 34%);
-  background-color: rgb(255 255 255 / 6%);
-}
-
-.intro-card.expanded {
-  border-color: var(--accent-700);
+  &:is(:hover, :focus-visible, .expanded) {
+    border-color: var(--accent-700);
+  }
 }
 
 .card-head {
-  display: flex;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
   align-items: center;
   gap: var(--sp-3);
-  min-height: 24px;
+}
+
+.card-icon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  color: var(--accent-hover);
+  background: rgb(195 164 98 / 10%);
+  border-radius: 10px;
 }
 
 .card-title {
   font-family: var(--font-heading);
   font-weight: 700;
+  overflow-wrap: anywhere;
 }
 
 .chev {
   color: var(--accent-hover);
-  transition: transform .16s ease;
 }
 
-.intro-card.expanded .chev {
-  transform: rotate(180deg);
-}
-
+// La fila se adapta a la longitud del texto en ambos idiomas.
 .card-detail {
-  padding-block-start: var(--sp-3);
-  border-top: 1px solid var(--border);
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  visibility: hidden;
   color: var(--muted);
+  line-height: 1.55;
+
+  > span {
+    overflow: hidden;
+
+    &::before {
+      content: '';
+      display: block;
+      height: 1px;
+      margin-block: var(--sp-3);
+      background: linear-gradient(90deg, var(--accent), var(--border));
+      transform-origin: left;
+      transform: scaleX(0);
+    }
+  }
+}
+
+.intro-card.expanded {
+  .card-icon {
+    background: rgb(195 164 98 / 19%);
+  }
+
+  .chev {
+    transform: rotate(180deg);
+  }
+
+  .card-detail {
+    grid-template-rows: 1fr;
+    visibility: visible;
+    opacity: 1;
+
+    > span::before {
+      transform: scaleX(1);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .intro-grid.in-view .intro-card {
+    animation: introEnter .42s ease-out calc(var(--order) * 65ms) backwards;
+  }
+
+  .intro-card {
+    transition: border-color .2s, translate .2s;
+  }
+
+  .card-detail {
+    transition: grid-template-rows .32s ease, opacity .24s, visibility .32s;
+
+    > span::before {
+      transition: transform .35s ease-out;
+    }
+  }
+
+  .chev {
+    transition: transform .3s ease;
+  }
+
+  .card-icon {
+    transition: background-color .2s;
+  }
+
+  // Un gesto breve por interacción, también al tocar la tarjeta.
+  .intro-card:is(:focus-visible, .expanded) [data-icon] {
+    animation: iconGesture .48s ease-out;
+  }
+
+  @media (hover: hover) {
+    .intro-card:hover {
+      translate: 0 -2px;
+
+      [data-icon] {
+        animation: iconGesture .48s ease-out;
+      }
+    }
+  }
+
+  [data-icon="inventory_2"] { --gesture: translateY(-4px) rotate(-8deg); }
+  [data-icon="shopping_cart"] { --gesture: translateX(3px) rotate(-12deg); }
+  [data-icon="local_shipping"] { --gesture: translateX(5px); }
+  [data-icon="monitoring"] { --gesture: translate(2px, -3px) scale(1.1); }
+  [data-icon="manage_accounts"] { --gesture: rotate(12deg) scale(1.1); }
+  [data-icon="code"] { --gesture: scaleX(1.3); }
+
+  @keyframes introEnter {
+    from { opacity: .25; transform: translateY(12px); }
+  }
+
+  @keyframes iconGesture {
+    40% { transform: var(--gesture); }
+    75% { transform: scale(.96); }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intro-card, .intro-card *, .intro-card *::before {
+    transition-property: none;
+  }
 }
 
 @media (max-width: 1024px) {
+  .intro-v2 {
+    scroll-margin-block-start: var(--nav-h-mobile);
+  }
+
   .intro-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
