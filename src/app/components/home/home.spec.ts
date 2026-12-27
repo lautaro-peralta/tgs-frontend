@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
-import { ActivatedRoute, Router } from '@angular/router';
-import { TranslateService } from '@ngx-translate/core';
+import { ActivatedRoute, provideRouter, Router } from '@angular/router';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { HomeComponent } from './home';
 
 describe('Home registration', () => {
@@ -64,5 +64,61 @@ describe('Home registration', () => {
     expect(component.loginForm.controls.password.value).toBeFalsy();
     expect(localStorage.length).toBe(0);
     expect(sessionStorage.length).toBe(0);
+  });
+});
+
+describe('Home feature cards', () => {
+  function renderCards() {
+    TestBed.configureTestingModule({
+      imports: [HomeComponent, HttpClientTestingModule, TranslateModule.forRoot()],
+      providers: [provideRouter([])],
+    });
+    const fixture = TestBed.createComponent(HomeComponent);
+    fixture.detectChanges();
+
+    const page: HTMLElement = fixture.nativeElement;
+    const grid = page.querySelector<HTMLElement>('.intro-grid')!;
+    const cards = grid.querySelectorAll<HTMLButtonElement>('button.intro-card');
+    return { fixture, grid, cards };
+  }
+
+  it('keeps all cards in place when toggling details independently', () => {
+    const { fixture, grid, cards } = renderCards();
+    const layout = () => {
+      // Measure the final layout of each state without waiting for CSS transitions.
+      grid.getAnimations({ subtree: true }).forEach(animation => animation.finish());
+      return Array.from(cards, card => [card.offsetLeft, card.offsetTop, card.offsetWidth, card.offsetHeight]);
+    };
+    const initial = layout();
+    expect(cards[0].offsetHeight).toBeGreaterThan(0);
+    expect(cards[5].offsetTop).toBeGreaterThan(cards[0].offsetTop);
+
+    for (const index of [0, 4, 0, 4]) {
+      cards[index].click();
+      fixture.detectChanges();
+      expect(layout()).withContext('Toggled card ' + index).toEqual(initial);
+    }
+  });
+
+  it('keeps each detail in the DOM for closing motion and exposes only expanded content', () => {
+    const { fixture, cards } = renderCards();
+    expect(cards.length).toBe(6);
+    const firstDetail = cards[0].querySelector<HTMLElement>('.card-detail')!;
+    expect(firstDetail.getAttribute('aria-hidden')).toBe('true');
+    expect(cards[0].hasAttribute('aria-describedby')).toBeFalse();
+
+    cards[0].click();
+    cards[1].click();
+    fixture.detectChanges();
+    expect(cards[0].getAttribute('aria-expanded')).toBe('true');
+    expect(cards[0].getAttribute('aria-describedby')).toBe(firstDetail.id);
+    expect(firstDetail.getAttribute('aria-hidden')).toBe('false');
+
+    cards[0].click();
+    fixture.detectChanges();
+    expect(cards[0].querySelector('.card-detail')).toBe(firstDetail);
+    expect(firstDetail.getAttribute('aria-hidden')).toBe('true');
+    expect(cards[0].getAttribute('aria-expanded')).toBe('false');
+    expect(cards[1].getAttribute('aria-expanded')).toBe('true');
   });
 });

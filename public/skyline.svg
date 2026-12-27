@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 690 250">
+  <defs>
+    <radialGradient id="haze">
+      <stop stop-color="#ffce7f" stop-opacity=".52"/>
+      <stop offset=".49" stop-color="#d09451" stop-opacity=".23"/>
+      <stop offset="1" stop-color="#ad7848" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="sun" x2="0" y2="1">
+      <stop stop-color="#ffe1a2"/>
+      <stop offset="1" stop-color="#ca8441" stop-opacity=".18"/>
+    </linearGradient>
+    <linearGradient id="water" x2="0" y2="1">
+      <stop stop-color="#66503d"/>
+      <stop offset=".55" stop-color="#25303b"/>
+      <stop offset="1" stop-color="#101b29"/>
+    </linearGradient>
+    <pattern id="windows" width="10" height="15" patternUnits="userSpaceOnUse">
+      <path fill="#edb762" d="M2 8V3q1.6-3 3.2 0v5z"/>
+    </pattern>
+    <pattern id="rail" width="5" height="6" patternUnits="userSpaceOnUse">
+      <path stroke="#c79e67" stroke-width=".7" d="M1 0v6M0 .5h5"/>
+    </pattern>
+    <path id="chimney" d="M-6 0l2-86h-1v-5H5v5H4L6 0Z"/>
+    <g id="mill">
+      <path d="M0 0v-56l18-11 18 11 18-11 18 11V0z"/>
+      <path fill="url(#windows)" opacity=".53" d="M6-52h60v46H6z"/>
+      <path stroke="#c69755" stroke-width="1" fill="none" d="M0-56l18-11 18 11 18-11 18 11"/>
+    </g>
+    <g id="lamp">
+      <path stroke="#0a1520" stroke-width="1.8" d="M0 0v-18"/>
+      <path fill="#f8d292" stroke="#19212a" d="M-2-15l-1-6 3-3 3 3-1 6z"/>
+      <circle cy="-19" r="12" fill="url(#haze)"/>
+    </g>
+  </defs>
+
+  <!-- Atardecer detrás de las torres -->
+  <ellipse cx="423" cy="132" rx="316" ry="132" fill="url(#haze)"/>
+  <g fill="none" stroke="#d3a866" stroke-width=".8">
+    <circle cx="425" cy="127" r="103" opacity=".24"/>
+    <circle cx="425" cy="127" r="88" opacity=".48"/>
+    <circle cx="425" cy="127" r="84" opacity=".32"/>
+  </g>
+  <circle cx="425" cy="127" r="67" fill="url(#sun)"/>
+  <g fill="#f6d999" opacity=".76">
+    <circle cx="222" cy="82" r="1"/><circle cx="160" cy="61" r="1.2"/>
+    <circle cx="308" cy="45" r="1.3"/><circle cx="378" cy="18" r="1"/>
+    <circle cx="520" cy="32" r="1"/><circle cx="613" cy="75" r="1.4"/>
+    <path d="M266 60l1 4 4 1-4 1-1 4-1-4-4-1 4-1zM565 49l1 3 3 1-3 1-1 3-1-3-3-1 3-1z"/>
+  </g>
+  <g stroke="#392e26" stroke-width="1.4" fill="none" stroke-linecap="round">
+    <path d="M394 91q6-1 10 4 2-6 10-8m-1 15q4-1 7 3 2-4 6-5m-49 8q5 0 7 3 2-4 6-5"/>
+  </g>
+  <path fill="#d9ad73" opacity=".24" d="M141 120l105-10 96 4-80 2zm284-10 137-11 89 6-104 2zm-77 16 117-6 80 8z"/>
+  <path fill="#c5b28e" opacity=".16" d="M305 80c-5-27-69-1-86-29 27 20 98-8 93 29zm258 22c-9-27-38-12-70-33 40 15 75-6 75 33zm90-44c-10-22-55-4-74-28 33 18 81-10 81 28z"/>
+
+  <!-- Techos, chimeneas y reloj -->
+  <path fill="#584b40" opacity=".73" d="M0 182l200-59 40 10 16-8 30 7 57-4 21 11 18-8 13 8v-15h11v7h16v-17h4v17h8v-14h5v14h60l55-16 136 22v78H0z"/>
+  <g fill="#303238">
+    <use href="#chimney" transform="translate(309 170)"/>
+    <use href="#chimney" transform="translate(565 170) scale(.76)"/>
+    <use href="#mill" x="243" y="195"/>
+    <use href="#mill" x="312" y="195"/>
+    <use href="#mill" x="499" y="190"/>
+    <path d="M439 163v-23h21v-9h57v32zM367 167v-14l11-10 11 10v-28h4v26h16v16z"/>
+  </g>
+  <g transform="translate(473 0)" fill="#1b252e">
+    <path d="M-14 164V96h-3v-5h3l4-9h2L0 45l8 37h2l4 9h3v5h-3v68z"/>
+    <path stroke="#d4ab69" fill="none" stroke-width="1" d="M-13 91l4-9h1L0 45l8 37h1l4 9m-26 5h26m-26 25h26m-21 7v23m8-23v23m8-23v23"/>
+    <path stroke="#1b252e" d="M0 39v18"/>
+    <circle cy="108" r="8.5" fill="#e9bb79"/>
+    <path stroke="#19212b" stroke-width="1.5" fill="none" d="M0 102v6l4 2"/>
+  </g>
+  <g fill="#182633">
+    <use href="#chimney" transform="translate(657 179) scale(1.35)"/>
+    <use href="#chimney" transform="translate(623 181) scale(1.05)"/>
+    <use href="#mill" x="568" y="198"/>
+    <use href="#mill" x="638" y="198"/>
+    <use href="#mill" x="200" y="211"/>
+  </g>
+
+  <!-- Viaducto y reflejos sobre el canal -->
+  <path fill="url(#water)" d="M0 184h690v66H0z"/>
+  <path fill="#101a25" d="M265 161h315v31h-8c-1-30-72-30-73 0h-9c-1-34-94-34-95 0h-9c-1-30-72-30-73 0h-48z"/>
+  <path fill="url(#rail)" d="M265 156h315v6H265z"/>
+  <path stroke="#d1a05d" stroke-width="1.3" fill="none" d="M275 162h313m-277 25c8-28 69-28 77 0m5 0c8-32 90-32 99 0m5 0c8-28 69-28 77 0"/>
+  <use href="#lamp" x="309" y="161"/><use href="#lamp" x="390" y="161"/>
+  <use href="#lamp" x="495" y="161"/><use href="#lamp" x="575" y="161"/>
+  <g stroke="#edba71" fill="none" stroke-linecap="round">
+    <path opacity=".8" d="M419 190h48m-64 3h29m7 0h15m-22 4h44m-67 4h38m7 0h6m-42 5h17m8 2h31m-51 5h27m-40 8h23m-3 7h35m-7 8h9"/>
+    <path opacity=".4" d="M308 193h35m-6 6h23m8 7h17m167-15h-36m-17 7h58m-75 7h31m3 7h22m-162 7h14m107-1h-26m-74 13h-28m157 0h-41m-22 13h-76"/>
+  </g>
+  <path fill="#0b1521" d="M0 183l150-28 33 19v-34h9v38h48v-15l27-14 27 14v35l71 10-120 7 195 35H0zm690-67-38 12v39h-46v-14h-20v24h-44v20l-36 6 117 5-72 13 55 4-103 25h187z"/>
+  <path fill="url(#windows)" d="M252 166h35v23h-35zm355 9h33v15h-33zm54-41h29v47h-29z" opacity=".56"/>
+  <path stroke="#b98c55" stroke-width=".9" fill="none" d="M239 164l28-15 27 14v35l71 10m229-12-88 7m146-71 38-13"/>
+</svg>
